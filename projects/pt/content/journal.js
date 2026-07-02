@@ -10,12 +10,12 @@ window.STUDY_CONTENT.journal = {
   prompts: [
    // WEEK 1
    ["Write the 4 greetings for the 4 times of day, in order.","Bom dia! Boa tarde! Boa noite! Olá — a qualquer hora!"],
-   ["Introduce yourself in writing: name + city.","{Eu me chamo||Chamo-me} Marek. Sou de Varsóvia."],
+   ["Introduce yourself in writing: name + city.","{Eu me chamo||Chamo-me} Mark. Sou de Londres."],
    ["Write a 3-line mini-dialogue: greeting → tudo bem? → answer.","— Olá! Tudo bem?\n— Tudo bem, obrigada. E você?\n— Mais ou menos…"],
    ["Write out, in words, three numbers you saw today (a price, a time, anything).","Sete. Quinze. Vinte e três."],
    ["Write your age and the age of someone you know.","Tenho trinta anos. A minha mãe tem sessenta e um anos."],
-   ["Test day: write your full self-introduction — name, origin, age.","{Eu me chamo||Chamo-me} Ana, sou da {Polônia||Polónia} e tenho vinte e nove anos."],
-   ["Copy your favourite sentence from this week's story — then change ONE word in it.","Sou da {Polônia||Polónia}, de Varsóvia. → Sou da {Polônia||Polónia}, de Cracóvia."],
+   ["Test day: write your full self-introduction — name, origin, age.","{Eu me chamo||Chamo-me} Ana, sou da Inglaterra e tenho vinte e nove anos."],
+   ["Copy your favourite sentence from this week's story — then change ONE word in it.","Sou da Inglaterra, de Londres. → Sou da Inglaterra, de Manchester."],
    // WEEK 2
    ["Write today's day and tomorrow's day.","Hoje é terça-feira. Amanhã é quarta-feira."],
    ["Write your birthday as a full date.","O meu aniversário é no dia dez de maio."],
@@ -25,15 +25,15 @@ window.STUDY_CONTENT.journal = {
    ["Test day: write the café scene — order, price question, thanks.","Queria um chá e um pastel, por favor. Quanto custa? São três euros. Obrigado!"],
    ["Write 3 sentences about your perfect Saturday using only week 1–2 words.","No sábado, não trabalho. Um café, um bolo, e… mais um café. O sábado é bom!"],
    // WEEK 3
-   ["Write 3 true sentences with SER: who you are, where from, one trait.","Sou engenheira. Sou da {Polônia||Polónia}. Sou simpática — acho eu!"],
+   ["Write 3 true sentences with SER: who you are, where from, one trait.","Sou engenheira. Sou da Inglaterra. Sou simpática — acho eu!"],
    ["Write 3 true sentences with ESTAR: feeling + location + one more.","Estou cansado. Estou em casa. Estou feliz com o meu português."],
    ["List 6 objects around you WITH their articles.","o telefone, a mesa, o livro, a chave, a janela, o café"],
    ["Describe your family in 2 lines: who exists + one age.","A minha família é pequena: os meus pais e uma irmã. A minha irmã tem vinte e seis anos."],
    ["Describe two people with two adjectives each (mind the gender!).","O meu pai é alto e engraçado. A minha amiga é inteligente e simpática."],
-   ["Test day: describe yourself in 3 lines mixing ser and estar.","Sou polaco e sou estudante. Sou baixo, mas simpático. Hoje estou muito feliz."],
+   ["Test day: describe yourself in 3 lines mixing ser and estar.","Sou inglês e sou estudante. Sou baixo, mas simpático. Hoje estou muito feliz."],
    ["Write 3 lines about your home: size + one room detail + your feeling.","A minha casa é pequena, mas bonita. Tenho uma mesa grande e muitos livros. Estou bem em casa."],
    // WEEK 4
-   ["Write 3 true -AR sentences: live, work/study, speak.","Moro em Varsóvia. Trabalho num escritório. Falo inglês e um pouco de português."],
+   ["Write 3 true -AR sentences: live, work/study, speak.","Moro em Londres. Trabalho num escritório. Falo inglês e um pouco de português."],
    ["Write what you eat and drink in the morning.","De manhã, como pão com queijo e bebo dois cafés."],
    ["Write how you get to work/school and one thing you have.","Vou ao trabalho de {ônibus||autocarro}. Tenho uma bicicleta, mas está frio!"],
    ["Write one wish and one permission question.","Quero aprender português bem. Posso fazer uma pausa?"],
@@ -66,7 +66,7 @@ window.STUDY_CONTENT.journal = {
    ["Write a 3-line postcard from an imaginary trip.","Olá de Lisboa! Está sol e está calor. Ontem comi um pastel excelente. Adoro esta cidade!"],
    // WEEK 8
    ["Write your 3 weakest topics — in Portuguese, as sentences you got wrong, now corrected.","Ontem FUI ao mercado (não: fui no). Ela ESTÁ cansada (não: é). Gosto DE ler (não: gosto ler)."],
-   ["Write your answers to conversation questions 1–5 (name, origin, home, age, work).","{Eu me chamo||Chamo-me} … Sou da {Polônia||Polónia}. Moro em Varsóvia. Tenho … anos. Trabalho como …"],
+   ["Write your answers to conversation questions 1–5 (name, origin, home, age, work).","{Eu me chamo||Chamo-me} … Sou da Inglaterra. Moro em Londres. Tenho … anos. Trabalho como …"],
    ["Write your 5 questions for THEM.","De onde você é? O que você faz? Você gosta de música? O que você fez ontem? Vamos tomar um café?"],
    ["Write the 5 rescue phrases from memory — no peeking.","Mais devagar, por favor. Pode repetir? Como se diz…? Não {entendo||percebo}. Um momento…"],
    ["Write 3 sentences you WANT to say in the conversation.","Estudo português há oito semanas. Adoro a língua. Quero visitar o seu país!"],

@@ -16,10 +16,10 @@ Complete day-by-day content of the student's A1 course. Variant-specific forms a
 
 ### Day 2 — Introducing yourself
 - **Focus:** My name is… / I'm from…
-- **Key points:** Eu me chamo (BR) /  Chamo-me (EU) + name = my name is. Even simpler: Sou o João / Sou a Ana (o for men, a for women). | Sou de + city: Sou de Varsóvia. Sou da Polônia (BR) / Polónia (EU) = I'm from Poland. | Prazer! = nice to meet you. E você? = and you?
-- **Vocabulary:** Eu me chamo… (BR) / Chamo-me… (EU) = my name is…; Qual é o seu nome? = what is your name?; sou de… = I am from… (city); a Polônia (BR) / Polónia (EU) = Poland; prazer = nice to meet you; e você? = and you?
-- **Exercises (Q → A):** Say: My name is [your name]. → Eu me chamo (BR) / Chamo-me (EU) … · Say: I am from Warsaw. → Sou de Varsóvia · Someone says Prazer! You reply… → Prazer! · Ask: what is your name? → Qual é o seu nome? · Say: I am from Poland. → Sou da Polônia (BR) / Polónia (EU)
-- **Listening text:** — Olá! Qual é o seu nome? / — Eu me chamo (BR) / Chamo-me (EU) Marta. E você? / — Sou o Pedro. Prazer! / — Prazer! De onde você é? / — Sou de Lisboa. E você? / — Sou da Polônia (BR) / Polónia (EU), de Varsóvia.
+- **Key points:** Eu me chamo (BR) /  Chamo-me (EU) + name = my name is. Even simpler: Sou o João / Sou a Ana (o for men, a for women). | Sou de + city: Sou de Londres. Sou da Inglaterra = I'm from England. | Prazer! = nice to meet you. E você? = and you?
+- **Vocabulary:** Eu me chamo… (BR) / Chamo-me… (EU) = my name is…; Qual é o seu nome? = what is your name?; sou de… = I am from… (city); a Inglaterra = England; prazer = nice to meet you; e você? = and you?
+- **Exercises (Q → A):** Say: My name is [your name]. → Eu me chamo (BR) / Chamo-me (EU) … · Say: I am from London. → Sou de Londres · Someone says Prazer! You reply… → Prazer! · Ask: what is your name? → Qual é o seu nome? · Say: I am from England. → Sou da Inglaterra
+- **Listening text:** — Olá! Qual é o seu nome? / — Eu me chamo (BR) / Chamo-me (EU) Marta. E você? / — Sou o Pedro. Prazer! / — Prazer! De onde você é? / — Sou de Lisboa. E você? / — Sou da Inglaterra, de Londres.
 - **Speaking task:** Your real 3-sentence introduction, out loud, twice: name → city → Prazer! Then record it on your phone and listen back once.
 
 ### Day 3 — How are you? + courtesy
@@ -49,19 +49,19 @@ Complete day-by-day content of the student's A1 course. Variant-specific forms a
 ### Day 6 — TEST 1
 - **Focus:** Week 1 test — 10 questions, no peeking
 - **Key points:** Score yourself: 8–10 = paint on! · 5–7 = redo days 2 and 5 tomorrow morning · 0–4 = repeat the week (that IS progress).
-- **Test (Q → A):** Good afternoon → → boa tarde · My name is Ana → → Eu me chamo (BR) / Chamo-me (EU) Ana · I am from Poland → → Sou da Polônia (BR) / Polónia (EU) · Reply to: Tudo bem? → → Tudo bem! / Estou bem, obrigado(a) · Thank you (you are a woman) → → obrigada · 14 → → catorze · 68 → → sessenta e oito · I am 30 years old → → Tenho trinta anos · Excuse me (passing by) → → com licença · See you later → → até logo
-- **Listening text:** — Olá! Qual é o seu nome? / — Eu me chamo (BR) / Chamo-me (EU) Marta. E você? / — Sou o Pedro. Prazer! / — Prazer! De onde você é? / — Sou de Lisboa. E você? / — Sou da Polônia (BR) / Polónia (EU), de Varsóvia.
+- **Test (Q → A):** Good afternoon → → boa tarde · My name is Ana → → Eu me chamo (BR) / Chamo-me (EU) Ana · I am from England → → Sou da Inglaterra · Reply to: Tudo bem? → → Tudo bem! / Estou bem, obrigado(a) · Thank you (you are a woman) → → obrigada · 14 → → catorze · 68 → → sessenta e oito · I am 30 years old → → Tenho trinta anos · Excuse me (passing by) → → com licença · See you later → → até logo
+- **Listening text:** — Olá! Qual é o seu nome? / — Eu me chamo (BR) / Chamo-me (EU) Marta. E você? / — Sou o Pedro. Prazer! / — Prazer! De onde você é? / — Sou de Lisboa. E você? / — Sou da Inglaterra, de Londres.
 - **Speaking task:** Dictation drill: play this dialogue in ElevenReader WITHOUT reading, and write down what you hear. Then compare with the text. Every mismatch = a pronunciation rule to review from Day 1.
 
 ### Day 7 — Story day
 - **Focus:** Your first full Portuguese paragraph
 - **Key points:** Today is pure listening + shadowing. Copy the story below into ElevenReader, listen 3 times: 1st just listen, 2nd read along, 3rd pause and repeat each sentence.
-- **Listening text:** Olá! Eu me chamo (BR) / Chamo-me (EU) Marta. Sou da Polônia (BR) / Polónia (EU), de Varsóvia. Tenho trinta anos. Estou bem hoje, obrigada. O meu amigo Pedro é de Lisboa. Ele tem vinte e oito anos. / — Bom dia, Pedro! Tudo bem? / — Tudo bem, Marta! Até logo! / — Tchau (BR) / Adeus (EU)!
+- **Listening text:** Olá! Eu me chamo (BR) / Chamo-me (EU) Marta. Sou da Inglaterra, de Londres. Tenho trinta anos. Estou bem hoje, obrigada. O meu amigo Pedro é de Lisboa. Ele tem vinte e oito anos. / — Bom dia, Pedro! Tudo bem? / — Tudo bem, Marta! Até logo! / — Tchau (BR) / Adeus (EU)!
 - **Speaking task:** After the third listen: retell the story about YOU (your name, city, age) plus one imaginary friend. Out loud, of course.
 
 **Weekly extras:**
-- Episódio 1 (podcast): Olá! Bom dia! Eu me chamo (BR) / Chamo-me (EU) Paulo. E você? Como você se chama (BR) / te chamas (EU)? Prazer! Eu sou de Lisboa. Você é da Polônia (BR) / Polónia (EU)? Que bom! Eu tenho quarenta anos. Quarenta! Sim, quarenta. E você? Quantos anos você tem? Vinte? Trinta? Não importa! Hoje estou bem. Estou muito bem, obrigado. E você, tudo bem? Tudo bem? Que bom! Agora, vamos contar: um, dois, três, quatro, cinco, seis, sete, oito, nove, dez! Muito bem! Agora mais: vinte, trinta, quarenta, cinquenta… cem! Excelente! Uma palavra nova para a próxima semana: café. Eu adoro café. Um café, por favor! Obrigado. Até logo! Tchau (BR) / Adeus (EU)!
-- Dictation pack: 1. Boa tarde! Tudo bem? 2. Eu me chamo (BR) / Chamo-me (EU) Ana e sou da Polônia (BR) / Polónia (EU). 3. Tenho vinte e cinco anos. 4. Ele tem trinta e três anos. 5. Muito obrigado e até logo!
+- Episódio 1 (podcast): Olá! Bom dia! Eu me chamo (BR) / Chamo-me (EU) Paulo. E você? Como você se chama (BR) / te chamas (EU)? Prazer! Eu sou de Lisboa. Você é da Inglaterra? Que bom! Eu tenho quarenta anos. Quarenta! Sim, quarenta. E você? Quantos anos você tem? Vinte? Trinta? Não importa! Hoje estou bem. Estou muito bem, obrigado. E você, tudo bem? Tudo bem? Que bom! Agora, vamos contar: um, dois, três, quatro, cinco, seis, sete, oito, nove, dez! Muito bem! Agora mais: vinte, trinta, quarenta, cinquenta… cem! Excelente! Uma palavra nova para a próxima semana: café. Eu adoro café. Um café, por favor! Obrigado. Até logo! Tchau (BR) / Adeus (EU)!
+- Dictation pack: 1. Boa tarde! Tudo bem? 2. Eu me chamo (BR) / Chamo-me (EU) Ana e sou da Inglaterra. 3. Tenho vinte e cinco anos. 4. Ele tem trinta e três anos. 5. Muito obrigado e até logo!
 - Surprise scene "O vizinho no elevador": You step into the elevator and meet your new Portuguese-speaking neighbour. Greet them, exchange names, ask how they are, say goodbye. Model dialogue: — Olá! Bom dia! / — Bom dia! Tudo bem? / — Tudo bem, obrigado. Eu me chamo (BR) / Chamo-me (EU) Marta. E você? / — Sou o Rui. Prazer! / — Prazer! Até logo! / — Até logo!
 
 ## Week 2 — Polite survival kit
@@ -130,9 +130,9 @@ Complete day-by-day content of the student's A1 course. Variant-specific forms a
 
 ### Day 15 — SER — who you are
 - **Focus:** Identity: profession, origin, personality
-- **Key points:** ser = to be (permanent things): eu sou · você/ele/ela é · nós somos · eles/elas são. | Use it for identity: Sou estudante. Ela é médica. Somos da Polônia (BR) / Polónia (EU). | Professions change with gender: professor/professora, engenheiro/engenheira, médico/médica. estudante stays the same.
+- **Key points:** ser = to be (permanent things): eu sou · você/ele/ela é · nós somos · eles/elas são. | Use it for identity: Sou estudante. Ela é médica. Somos da Inglaterra. | Professions change with gender: professor/professora, engenheiro/engenheira, médico/médica. estudante stays the same.
 - **Vocabulary:** eu sou = I am; você é / ele é / ela é = you are / he is / she is; nós somos = we are; eles são = they are; o professor / a professora = teacher; o médico / a médica = doctor; o engenheiro / a engenheira = engineer; o/a estudante = student
-- **Exercises (Q → A):** I am a student → → Sou estudante · She is a doctor → → Ela é médica · We are from Poland → → Somos da Polônia (BR) / Polónia (EU) · You are nice → → Você é simpático/simpática · They are teachers → → Eles são professores
+- **Exercises (Q → A):** I am a student → → Sou estudante · She is a doctor → → Ela é médica · We are from England → → Somos da Inglaterra · You are nice → → Você é simpático/simpática · They are teachers → → Eles são professores
 - **Listening text:** Eu sou estudante de português. A minha professora é muito simpática. O meu amigo é engenheiro. Nós somos amigos. E você, o que você faz? É estudante? É professor?
 - **Speaking task:** Three true SER sentences about yourself: profession or role, nationality, one personality trait.
 
@@ -140,7 +140,7 @@ Complete day-by-day content of the student's A1 course. Variant-specific forms a
 - **Focus:** States, feelings, locations
 - **Key points:** estar = to be (temporary states & locations): estou · está · estamos · estão. | The contrast: Sou médico (that's what I am) vs Estou doente (that's how I am today). | Location always takes estar: Estou em casa. Ela está no trabalho.
 - **Vocabulary:** estou / está / estamos = I am / you-he-she is / we are (state); cansado / cansada = tired; feliz = happy; triste = sad; doente = sick; em casa = at home; no trabalho = at work
-- **Exercises (Q → A):** I am tired → → Estou cansado/cansada · She is at home → → Ela está em casa · We are happy → → Estamos felizes · He is sick → → Ele está doente · Choose ser or estar: Eu ___ da Polônia (BR) / Polónia (EU). → sou
+- **Exercises (Q → A):** I am tired → → Estou cansado/cansada · She is at home → → Ela está em casa · We are happy → → Estamos felizes · He is sick → → Ele está doente · Choose ser or estar: Eu ___ da Inglaterra. → sou
 - **Listening text:** Hoje estou cansada, mas estou feliz. O meu irmão está doente — está em casa. A minha mãe está no trabalho. E você, como está hoje?
 - **Speaking task:** Answer the story's question with three true ESTAR sentences: how you feel + where you are.
 
@@ -154,10 +154,10 @@ Complete day-by-day content of the student's A1 course. Variant-specific forms a
 
 ### Day 18 — Family
 - **Focus:** pai, mãe, and everyone else
-- **Key points:** o pai, a mãe, o irmão, a irmã, o filho, a filha, o avô, a avó, o marido, a mulher. | My = o meu / a minha (matches the noun, not you!): o meu pai, a minha mãe. | To give someone's name without fancy grammar: O nome do meu irmão é Piotr.
+- **Key points:** o pai, a mãe, o irmão, a irmã, o filho, a filha, o avô, a avó, o marido, a mulher. | My = o meu / a minha (matches the noun, not you!): o meu pai, a minha mãe. | To give someone's name without fancy grammar: O nome do meu irmão é Peter.
 - **Vocabulary:** o pai / a mãe = father / mother; o irmão / a irmã = brother / sister; o filho / a filha = son / daughter; o avô / a avó = grandfather / grandmother; o marido / a mulher = husband / wife; o meu / a minha = my
 - **Exercises (Q → A):** My mother → → a minha mãe · Give your sibling's (or friend's) name. → O nome do meu irmão / da minha irmã é … · My grandparents → → os meus avós · I have two sisters → → Tenho duas irmãs · irmã vs filha — which is daughter? → filha
-- **Listening text:** A minha família é pequena. O meu pai tem sessenta e dois anos. A minha mãe tem cinquenta e oito. Tenho um irmão. O nome do meu irmão é Piotr. A minha avó tem oitenta e cinco anos — e é muito engraçada!
+- **Listening text:** A minha família é pequena. O meu pai tem sessenta e dois anos. A minha mãe tem cinquenta e oito. Tenho um irmão. O nome do meu irmão é Peter. A minha avó tem oitenta e cinco anos — e é muito engraçada!
 - **Speaking task:** Describe your real family: who exists + their ages. Tenho…, o meu pai tem…
 
 ### Day 19 — Describing people
@@ -184,24 +184,24 @@ Complete day-by-day content of the student's A1 course. Variant-specific forms a
 **Weekly extras:**
 - Episódio 3 (podcast): Bom dia! Como está? Eu estou muito bem. Hoje falo da minha família. A minha família não é grande. O nome do meu pai é António. Ele é alto e simpático. Tem sessenta e oito anos. A minha mãe é professora. Ela é inteligente e muito engraçada. Tenho uma irmã. Ela é baixa, mas o marido dela é enorme! Eles têm uma filha. A filha é pequena e muito bonita. E a casa deles? A casa é grande, com um jardim bonito. Eu estou feliz com a minha família. E você? Como é a sua família? É grande? É pequena? Uma frase para a próxima semana: eu falo português. Falo um pouco… mas falo! Até logo!
 - Dictation pack: 1. A minha irmã é alta e simpática. 2. Eu sou estudante e estou cansado. 3. A casa é pequena, mas bonita. 4. Os livros estão na mesa. 5. O meu avô tem oitenta anos.
-- Surprise scene "O táxi": You get into a taxi. Give an address (street + number), and make small talk: where you are from, who you are here with. Pay at the end. Model dialogue: — Boa tarde! Para onde? / — Para a Rua das Flores, número vinte, por favor. / — Certo! Você é daqui? / — Não, sou da Polônia (BR) / Polónia (EU). Estou aqui com a minha família. / — Que bom! A sua família é grande? / — Não, é pequena: o meu marido e a minha filha. / — Chegamos! São oito euros. / — Obrigado! Tchau (BR) / Adeus (EU)!
+- Surprise scene "O táxi": You get into a taxi. Give an address (street + number), and make small talk: where you are from, who you are here with. Pay at the end. Model dialogue: — Boa tarde! Para onde? / — Para a Rua das Flores, número vinte, por favor. / — Certo! Você é daqui? / — Não, sou da Inglaterra. Estou aqui com a minha família. / — Que bom! A sua família é grande? / — Não, é pequena: o meu marido e a minha filha. / — Chegamos! São oito euros. / — Obrigado! Tchau (BR) / Adeus (EU)!
 
 ## Week 4 — Verbs in the present
 **Goal:** By day 7: describe your typical day in six correct sentences with times.
 
 ### Day 22 — -AR verbs
 - **Focus:** The biggest verb family: falar, morar, trabalhar
-- **Key points:** Pattern for -ar verbs: eu falo · você/ele/ela fala · nós falamos · eles falam. | Same music for all of them: morar (to live), trabalhar (to work), estudar (to study), cozinhar (to cook). | Moro em Varsóvia = I live in Warsaw.
+- **Key points:** Pattern for -ar verbs: eu falo · você/ele/ela fala · nós falamos · eles falam. | Same music for all of them: morar (to live), trabalhar (to work), estudar (to study), cozinhar (to cook). | Moro em Londres = I live in London.
 - **Vocabulary:** falar → falo, fala = to speak → I speak, he/she speaks; morar → moro = to live → I live; trabalhar → trabalho = to work → I work; estudar → estudo = to study → I study; cozinhar → cozinho = to cook → I cook; todos os dias = every day
-- **Exercises (Q → A):** I live in Warsaw → → Moro em Varsóvia · She works a lot → → Ela trabalha muito · We study Portuguese → → Estudamos português · They speak English → → Eles falam inglês · I cook → → Eu cozinho
-- **Listening text:** Eu moro em Varsóvia e trabalho num escritório. A minha amiga Sofia mora em Lisboa. Ela fala três línguas! Nós estudamos português todos os dias. Eu cozinho mal, mas estudo bem.
+- **Exercises (Q → A):** I live in London → → Moro em Londres · She works a lot → → Ela trabalha muito · We study Portuguese → → Estudamos português · They speak English → → Eles falam inglês · I cook → → Eu cozinho
+- **Listening text:** Eu moro em Londres e trabalho num escritório. A minha amiga Sofia mora em Lisboa. Ela fala três línguas! Nós estudamos português todos os dias. Eu cozinho mal, mas estudo bem.
 - **Speaking task:** Four TRUE -ar sentences about you: where you live, where you work/study, what you speak, one more.
 
 ### Day 23 — -ER and -IR verbs
 - **Focus:** comer, beber, abrir, escrever
 - **Key points:** -er pattern: como · come · comemos · comem. -ir is almost identical: abro, abre, abrimos, abrem. | ler (to read) is slightly rebel: eu leio, ele lê. | Now you can say what you eat, drink, read, and write.
 - **Vocabulary:** comer → como = to eat → I eat; beber → bebo = to drink → I drink; viver → vivo = to live → I live; abrir → abro = to open → I open; escrever → escrevo = to write → I write; ler → leio = to read → I read
-- **Exercises (Q → A):** I eat bread → → Como pão · He drinks coffee → → Ele bebe café · We live in Poland → → Vivemos na Polônia (BR) / Polónia (EU) · They write emails → → Eles escrevem emails · I open the window → → Abro a janela
+- **Exercises (Q → A):** I eat bread → → Como pão · He drinks coffee → → Ele bebe café · We live in England → → Vivemos na Inglaterra · They write emails → → Eles escrevem emails · I open the window → → Abro a janela
 - **Listening text:** De manhã, como pão com queijo e bebo um café grande. O meu colega bebe chá. Nós comemos juntos no escritório. À noite, leio um livro e escrevo no meu diário. Escrevo em português — com muitos erros!
 - **Speaking task:** Three true sentences: what you eat and drink today, and one thing you read or write.
 
@@ -232,7 +232,7 @@ Complete day-by-day content of the student's A1 course. Variant-specific forms a
 ### Day 27 — TEST 4
 - **Focus:** Week 4 test — 10 questions
 - **Key points:** If the conjugation question (nr 10) wobbled: write out falar, comer, ter, ir from memory tomorrow morning, then check with Claude.
-- **Test (Q → A):** I live in Warsaw → → Moro em Varsóvia · They eat a lot → → Eles comem muito · I have two brothers → → Tenho dois irmãos · We are going home → → Vamos para casa · I want to speak Portuguese → → Quero falar português · May I…? → → Posso…? · What do you do? → → O que você faz? · I wake up at 6 → → Acordo às seis (horas) · She drinks tea in the morning → → Ela bebe chá de manhã · Conjugate falar: eu…, ele…, nós…, eles… → falo, fala, falamos, falam
+- **Test (Q → A):** I live in London → → Moro em Londres · They eat a lot → → Eles comem muito · I have two brothers → → Tenho dois irmãos · We are going home → → Vamos para casa · I want to speak Portuguese → → Quero falar português · May I…? → → Posso…? · What do you do? → → O que você faz? · I wake up at 6 → → Acordo às seis (horas) · She drinks tea in the morning → → Ela bebe chá de manhã · Conjugate falar: eu…, ele…, nós…, eles… → falo, fala, falamos, falam
 - **Listening text:** Acordo às sete. Tomo o café da manhã (BR) / pequeno-almoço (EU) às sete e meia. Trabalho de manhã e à tarde. Janto às oito e durmo às onze. Nos fins de semana? Acordo… ao meio-dia.
 - **Speaking task:** Dictation drill with the routine text: listen, write, compare.
 
@@ -255,7 +255,7 @@ Complete day-by-day content of the student's A1 course. Variant-specific forms a
 - **Key points:** o que = what · quem = who · onde = where · quando = when · como = how · quanto = how much · por que (BR) / porquê (EU) = why (answer with porque = because). | Word order stays simple: Onde você mora? = where do you live? | You already know two: Quanto custa? Como está?
 - **Vocabulary:** o que = what; quem = who; onde = where; quando = when; como = how; quanto / quantos = how much / how many; por que (BR) / porquê (EU) = why; porque = because
 - **Exercises (Q → A):** Where do you live? → → Onde você mora? · Who is she? → → Quem é ela? · When? → → Quando? · How much does it cost? → → Quanto custa? · Why? … Because I want to! → → Por que (BR) / Porquê (EU)? … Porque quero!
-- **Listening text:** — Onde você mora? / — Em Varsóvia. / — E o que você faz? / — Estudo português. / — Quando estuda? / — Todos os dias, de manhã. / — Como? Todos os dias?! Por que (BR) / Porquê (EU)? / — Porque quero falar com você!
+- **Listening text:** — Onde você mora? / — Em Londres. / — E o que você faz? / — Estudo português. / — Quando estuda? / — Todos os dias, de manhã. / — Como? Todos os dias?! Por que (BR) / Porquê (EU)? / — Porque quero falar com você!
 - **Speaking task:** Interview an imaginary new friend out loud: five different question words, five questions.
 
 ### Day 30 — Saying no + easy future
@@ -332,7 +332,7 @@ Complete day-by-day content of the student's A1 course. Variant-specific forms a
 - **Key points:** fui = I went AND I was (ir and ser share a past — Portuguese's best plot twist). ele/ela foi. | fiz = I did/made (fazer) · ele fez. tive = I had (ter) · ele teve. | estar's past: estive (I was, state/location) · ele esteve.
 - **Vocabulary:** fui / foi = I went, I was / he-she went, was; fiz / fez = I did-made / he-she did-made; tive / teve = I had / he-she had; estive = I was (somewhere); a surpresa = surprise; as compras = shopping
 - **Exercises (Q → A):** I went to the supermarket → → Fui ao supermercado · It was a good day → → Foi um dia bom · I made a cake → → Fiz um bolo · I had a problem → → Tive um problema · She was at home (estar) → → Ela esteve em casa
-- **Listening text:** Ontem fui ao centro da cidade. Fiz compras e tive uma surpresa: encontrei um café polaco! Bebi um café e comi um bolo. Foi um momento perfeito. Depois fui para casa, feliz.
+- **Listening text:** Ontem fui ao centro da cidade. Fiz compras e tive uma surpresa: encontrei um café inglês! Bebi um café e comi um bolo. Foi um momento perfeito. Depois fui para casa, feliz.
 - **Speaking task:** Where did you go yesterday or last weekend? Fui a… Fiz… Tive… — three sentences.
 
 ### Day 39 — Ordering time
@@ -409,7 +409,7 @@ Complete day-by-day content of the student's A1 course. Variant-specific forms a
 - **Key points:** Fill in this skeleton with YOUR truth (write it down): | Olá! Eu me chamo (BR) / Chamo-me (EU) … Tenho … anos e moro em … Sou … / Trabalho como … Gosto de … e adoro … Não gosto de … Nos tempos livres, … Todos os dias, estudo português durante vinte e cinco minutos. Obrigado por ouvir! | Then the trick: paste YOUR filled-in script into ElevenReader with a Portuguese voice — hear a native rhythm speak your own words — and imitate it.
 - **Vocabulary:** durante = during / for (time); obrigado por ouvir = thanks for listening; como = as (trabalho como…); a minha cidade = my city
 - **Exercises (Q → A):** Write your script (6–8 sentences) using the skeleton. → (your own — check it with Claude, prompt below) · Say the whole script once reading, once from memory. → — · Which sentence was hardest to say? Say it five more times. → —
-- **Listening text:** Olá! Eu me chamo (BR) / Chamo-me (EU) Marta. Tenho trinta anos e moro em Varsóvia. Trabalho como designer. Gosto de ler e adoro viajar. Não gosto de acordar cedo. Nos tempos livres, cozinho e ouço música. Todos os dias, estudo português durante vinte e cinco minutos. Obrigado por ouvir!
+- **Listening text:** Olá! Eu me chamo (BR) / Chamo-me (EU) Marta. Tenho trinta anos e moro em Londres. Trabalho como designer. Gosto de ler e adoro viajar. Não gosto de acordar cedo. Nos tempos livres, cozinho e ouço música. Todos os dias, estudo português durante vinte e cinco minutos. Obrigado por ouvir!
 - **Speaking task:** Today's ElevenReader move is special: paste YOUR OWN script (not just the model above), listen 3×, then shadow it sentence by sentence.
 
 ### Day 48 — TEST 7
@@ -487,4 +487,4 @@ Complete day-by-day content of the student's A1 course. Variant-specific forms a
 **Weekly extras:**
 - Episódio 8 (podcast): Olá! Esta é a última semana. Cinquenta e seis dias! Você estudou muito: os números, os dias, a família, a comida, o presente, o passado. Ontem você estudou. Hoje você estuda. Amanhã você vai falar! A conversa não é um teste. É uma conversa: olá, tudo bem, de onde você é, o que você faz, o que você gosta de comer. Você sabe tudo isto! E quando não entende (BR) / percebe (EU)? Mais devagar, por favor. Pode repetir? Não há problema. Uma conversa com erros é uma conversa real. No domingo, você vai dizer: eu falei português. Parabéns! Agora, mais uma vez, com energia: bom dia! Boa tarde! Boa noite! Até a próxima — e boa sorte!
 - Dictation pack: 1. De onde você é e o que você faz? 2. Como é a sua família? 3. O que você fez ontem à noite? 4. Mais devagar, por favor — não entendo (BR) / percebo (EU). 5. Amanhã vou falar português!
-- Surprise scene "O primeiro encontro": A friend of a friend — a native speaker — meets you at a café. The full first conversation: introductions, where you're from, what you do, what you like, what you did yesterday. Model dialogue: — Olá! Você é a amiga da Sofia? Prazer! Eu me chamo (BR) / Chamo-me (EU) Miguel. / — Prazer, Miguel! Sou a Ana. / — De onde você é, Ana? / — Sou da Polônia (BR) / Polónia (EU), de Varsóvia. E você? / — Sou daqui. O que você faz? / — Trabalho num escritório. E nos tempos livres, estudo português! / — Você fala muito bem! / — Obrigada! Falo um pouco. Mais devagar, por favor! / — Claro! Você gosta da cidade? / — Adoro! Ontem fui ao centro e comi um bolo excelente. / — Que bom! Vamos tomar um café? / — Vamos!
+- Surprise scene "O primeiro encontro": A friend of a friend — a native speaker — meets you at a café. The full first conversation: introductions, where you're from, what you do, what you like, what you did yesterday. Model dialogue: — Olá! Você é a amiga da Sofia? Prazer! Eu me chamo (BR) / Chamo-me (EU) Miguel. / — Prazer, Miguel! Sou a Ana. / — De onde você é, Ana? / — Sou da Inglaterra, de Londres. E você? / — Sou daqui. O que você faz? / — Trabalho num escritório. E nos tempos livres, estudo português! / — Você fala muito bem! / — Obrigada! Falo um pouco. Mais devagar, por favor! / — Claro! Você gosta da cidade? / — Adoro! Ontem fui ao centro e comi um bolo excelente. / — Que bom! Vamos tomar um café? / — Vamos!

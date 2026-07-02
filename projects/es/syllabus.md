@@ -11,8 +11,8 @@
 
 ## Day 2 — Me llamo… (introducing yourself)
 - **Focus:** me llamo…, ¿cómo te llamas?, soy de…, mucho gusto.
-- **Vocabulary:** me llamo…, ¿cómo te llamas?, soy de…, Polonia, mucho gusto, ¿y tú?.
-- **Exercises:** introduce yourself (Me llamo Ana. Soy de Varsovia); ask a name (¿Cómo te llamas?); nice to meet you (Mucho gusto).
+- **Vocabulary:** me llamo…, ¿cómo te llamas?, soy de…, Inglaterra, mucho gusto, ¿y tú?.
+- **Exercises:** introduce yourself (Me llamo Ana. Soy de Londres); ask a name (¿Cómo te llamas?); nice to meet you (Mucho gusto).
 - **Speaking:** introduce yourself three times, varying the order.
 
 ## Day 3 — Números y el café (numbers 1–10, ordering)

@@ -20,7 +20,7 @@ window.STUDY_CONTENT.listening = {
   ],
   stories: [
     {w:1,h:"En el café", t:"¡Buenos días! Un café, por favor. ¿Uno? No — ¡dos! Dos cafés. ¿Cuánto cuesta? Son tres euros. Gracias. ¡Hasta mañana!"},
-    {w:1,h:"Mucho gusto", t:"— ¡Hola! Me llamo Sara. ¿Y tú?\n— Me llamo Tomás. Soy de Polonia.\n— ¡Mucho gusto, Tomás! ¿Un café?\n— Sí, por favor. ¡Gracias!"}
+    {w:1,h:"Mucho gusto", t:"— ¡Hola! Me llamo Sara. ¿Y tú?\n— Me llamo Tomás. Soy de Inglaterra.\n— ¡Mucho gusto, Tomás! ¿Un café?\n— Sí, por favor. ¡Gracias!"}
   ],
   dict: [
     {h:"Track 1 — numbers & prices", t:"Tres euros. … Siete euros. … Dos cafés. … Diez euros. … Cinco, seis, siete. … Un euro.",

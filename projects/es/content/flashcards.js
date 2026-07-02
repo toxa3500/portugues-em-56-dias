@@ -12,8 +12,8 @@ window.STUDY_CONTENT.flashcards = {
     {"w":1,"d":1,"pt":"por favor","en":"please","img":"🤲","ex":{"t":"Sí, por favor.","d":1}},
     {"w":1,"d":1,"pt":"adiós","en":"goodbye","ex":{"t":"De nada. ¡Adiós!","d":1}},
     {"w":1,"d":2,"pt":"me llamo…","en":"my name is…","img":"📛","ex":{"t":"Me llamo Marta. ¿Y tú?","d":2}},
-    {"w":1,"d":2,"pt":"soy de…","en":"I am from…","img":"🌍","ex":{"t":"Soy de Polonia.","d":2}},
-    {"w":1,"d":2,"pt":"mucho gusto","en":"nice to meet you","img":"🤝","ex":{"t":"¡Mucho gusto, Piotr!","d":2}},
+    {"w":1,"d":2,"pt":"soy de…","en":"I am from…","img":"🌍","ex":{"t":"Soy de Inglaterra.","d":2}},
+    {"w":1,"d":2,"pt":"mucho gusto","en":"nice to meet you","img":"🤝","ex":{"t":"¡Mucho gusto, Peter!","d":2}},
     {"w":1,"d":3,"pt":"quería un café","en":"I would like a coffee","img":"☕","ex":{"t":"Quería un café, por favor.","d":3}},
     {"w":1,"d":3,"pt":"¿cuánto cuesta?","en":"how much is it?","img":"💰","ex":{"t":"¿Cuánto cuesta? — Son tres euros.","d":3}}
   ]

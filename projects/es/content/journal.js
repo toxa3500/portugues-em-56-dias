@@ -8,7 +8,7 @@ window.STUDY_CONTENT.journal = {
   weekLen: 7,
   prompts: [
     ["Write the four Spanish greetings, in time order.","¡Buenos días! ¡Buenas tardes! ¡Buenas noches! ¡Hola — a cualquier hora!"],
-    ["Introduce yourself in writing: name + where you are from.","Me llamo Marek. Soy de Varsovia, de Polonia."],
+    ["Introduce yourself in writing: name + where you are from.","Me llamo Mark. Soy de Londres, de Inglaterra."],
     ["Write a café order for two things and ask the price.","Quería un café y un té, por favor. ¿Cuánto cuesta?"]
   ],
   check: 'You are my Spanish writing coach (A1, following a short demo course: greetings, introductions, numbers 1–10, café ordering). Below are my journal entries (day numbers included). For each: 1) correct it minimally, keeping MY sentence; 2) explain each fix in a few words; 3) mark anything already perfect with a ✓. End with the ONE pattern I should review.\n\nMY ENTRIES:\n[PASTE YOUR WEEK’S ENTRIES HERE]',

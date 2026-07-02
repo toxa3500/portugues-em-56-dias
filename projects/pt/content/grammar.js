@@ -41,7 +41,7 @@ window.STUDY_CONTENT.grammar = {
     <tr><td>de (of/from)</td><td>do</td><td>da</td><td>dum*</td><td>duma*</td></tr>
     <tr><td>em (in/at)</td><td>no</td><td>na</td><td>num</td><td>numa</td></tr>
   </table>
-  <p class="flagline">*🇧🇷 usually keeps "de um / de uma" unmerged. Examples: vou <b>ao</b> trabalho · estou <b>na</b> mesa · sou <b>da</b> Polônia 🇧🇷 / Polónia 🇵🇹.</p>
+  <p class="flagline">*🇧🇷 usually keeps "de um / de uma" unmerged. Examples: vou <b>ao</b> trabalho · estou <b>na</b> mesa · sou <b>da</b> Inglaterra.</p>
 </section>
 
 <section>
@@ -59,7 +59,7 @@ window.STUDY_CONTENT.grammar = {
 
 <section>
   <h2>4 · SER vs ESTAR — the decision map</h2>
-  <p><b>SER</b> = what it IS (identity, origin, profession, traits, time/dates): Sou médico · Ela é simpática · Hoje é sábado · Somos da Polônia 🇧🇷 / Polónia 🇵🇹.</p>
+  <p><b>SER</b> = what it IS (identity, origin, profession, traits, time/dates): Sou médico · Ela é simpática · Hoje é sábado · Somos da Inglaterra.</p>
   <p><b>ESTAR</b> = how/where it is NOW (states, feelings, location, weather): Estou cansado · Ela está em casa · Está frio.</p>
   <table>
     <tr><th></th><th>ser</th><th>estar</th><th>ser (past)</th><th>estar (past)</th></tr>
@@ -68,7 +68,7 @@ window.STUDY_CONTENT.grammar = {
     <tr><td>nós</td><td>somos</td><td>estamos</td><td>fomos</td><td>estivemos</td></tr>
     <tr><td>eles/elas</td><td>são</td><td>estão</td><td>foram</td><td>estiveram</td></tr>
   </table>
-  <div class="note">Test yourself: doctor = ser. Tired = estar. At home = estar. From Poland = ser. Nice person = ser. Sick today = estar.</div>
+  <div class="note">Test yourself: doctor = ser. Tired = estar. At home = estar. From England = ser. Nice person = ser. Sick today = estar.</div>
 </section>
 
 <section>

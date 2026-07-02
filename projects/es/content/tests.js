@@ -10,7 +10,7 @@ window.STUDY_CONTENT.tests = {
     {w:1,q:[
       ["Good afternoon →","buenas tardes"],
       ["What is your name? →","¿Cómo te llamas?"],
-      ["I am from Warsaw →","Soy de Varsovia"],
+      ["I am from London →","Soy de Londres"],
       ["I would like a coffee, please →","Quería un café, por favor"],
       ["How much is it? →","¿Cuánto cuesta?"]
     ]}
