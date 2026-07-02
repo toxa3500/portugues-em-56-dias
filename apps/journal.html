@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Writing Journal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--cobalt:#17497E;--ink:#0E2A47;--sky:#DCE9F5;--paper:#FAFBFD;--line:#B9CFE4;--tram:#F5B62E;--tram-deep:#C98D0B;--card:#fff;--ink2:#33506E;--muted:#7C93AC;--cobalt-ink:#17497E;--panel:#0E2A47;--claude:#6B4FA1;--testbg:#FFF9EC;--ok:#2E7D53;
+    --display:'Fraunces',Georgia,serif;--body:'Public Sans',sans-serif;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:var(--body);background:var(--paper);color:var(--ink);line-height:1.5;}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px 70px;}
+  .bar{height:8px;background:var(--cobalt);}
+  header{padding:28px 0 8px;}
+  .eyebrow{font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--cobalt-ink);}
+  h1{font-family:var(--display);font-weight:900;font-size:clamp(25px,5vw,38px);margin-top:5px;}
+  h1 em{font-style:italic;color:var(--cobalt-ink);}
+  .sub{font-size:13.5px;color:var(--ink2);margin-top:8px;max-width:64ch;}
+  .topbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;}
+  .pill{font-size:13px;font-weight:600;padding:7px 14px;border-radius:999px;cursor:pointer;border:1.5px solid var(--line);background:var(--card);font-family:var(--body);}
+  .pill.on{background:var(--cobalt);border-color:var(--cobalt);color:#fff;}
+  .copy{font-size:12px;font-weight:700;padding:7px 14px;border-radius:999px;border:1.5px solid var(--claude);background:var(--card);color:var(--claude);cursor:pointer;font-family:var(--body);}
+  .count{font-size:12.5px;font-weight:700;color:var(--cobalt-ink);margin-left:auto;}
+  .wk{font-family:var(--display);font-weight:900;font-size:17px;color:var(--cobalt-ink);margin:26px 0 8px;}
+  .day{background:var(--card);border:1.5px solid var(--line);border-radius:11px;padding:11px 14px;margin-bottom:8px;}
+  .day.done{background:#F3F8FD;border-color:var(--cobalt);}
+  .drow{display:flex;gap:10px;align-items:flex-start;}
+  .drow input{appearance:none;width:18px;height:18px;flex:0 0 18px;margin-top:2px;border:2px solid var(--cobalt);border-radius:5px;cursor:pointer;display:grid;place-content:center;background:var(--card);}
+  .drow input:checked{background:var(--cobalt);}
+  .drow input:checked::after{content:'';width:9px;height:5px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg) translate(0,-1px);}
+  .drow .p{flex:1;font-size:13.5px;}
+  .drow .p b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px;}
+  .day.done .drow .p{color:var(--muted);}
+  .tgl{margin-top:8px;margin-left:28px;font-size:11.5px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--tram-deep);background:var(--card);color:var(--tram-deep);cursor:pointer;font-family:var(--body);}
+  .model{display:none;margin:8px 0 2px 28px;font-size:13px;font-style:italic;background:var(--testbg);border:1.5px dashed var(--tram-deep);border-radius:8px;padding:8px 11px;}
+  .jin{display:block;width:calc(100% - 28px);margin:8px 0 2px 28px;font-family:var(--body);font-size:13px;padding:7px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);resize:vertical;}
+  .jin:focus-visible{outline:3px solid var(--tram);outline-offset:1px;}
+  .jwc{margin-left:28px;font-size:11px;color:var(--muted);min-height:1em;}
+  .wkcopy{font-family:var(--body);font-size:11.5px;font-weight:700;padding:4px 11px;border-radius:999px;border:1.5px solid var(--claude);background:var(--card);color:var(--claude);cursor:pointer;margin-left:8px;vertical-align:2px;}
+  .wkcopy:focus-visible{outline:3px solid var(--tram);outline-offset:2px;}
+  .day.show .model{display:block;}
+  input:focus-visible,.tgl:focus-visible,.pill:focus-visible,.copy:focus-visible{outline:3px solid var(--tram);outline-offset:2px;}
+  footer{margin-top:40px;padding-top:16px;border-top:3px solid var(--cobalt);font-size:13px;color:var(--ink2);}
+  @media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none !important; animation:none !important;}}
+
+  /* ---- v2.1 dark theme ---- */
+  html.dark{--paper:#0B1B2E;--card:#102540;--ink:#E8F0F8;--ink2:#B8CCE0;--muted:#7E97B0;
+    --sky:#14304F;--line:#2A4A70;--tile-line:#2A4A70;--cobalt:#3D77B8;--cobalt-ink:#93C1EE;
+    --claude:#B9A3E3;--testbg:#26200E;--panel:#0A1F38;}
+  html.dark .a{color:#5BBF8F;}
+  #themeBtn{position:fixed;top:10px;right:12px;z-index:60;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 10px;font-size:14px;cursor:pointer;line-height:1;}
+  #themeBtn:focus-visible{outline:3px solid var(--tram);outline-offset:2px;}
+</style>
+<script>try{var _t=localStorage.getItem('study-theme');if(_t==null){_t=localStorage.getItem('portuguese-theme');if(_t!=null)localStorage.setItem('study-theme',_t);}if(_t==='dark'||(_t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.className+=' dark';}catch(e){}</script>
+</head>
+<body>
+<div class="bar"></div>
+<div class="wrap">
+<header>
+  <div class="eyebrow" id="hdEyebrow">Companion to «Português em 56 Dias» · the missing fourth skill</div>
+  <h1 id="hdH1">Writing Journal — <em>two lines a day</em></h1>
+  <p class="sub" id="hdSub">One tiny writing task per course day, matched to that day's topic. Write your 2–3 lines (paper or notes app), peek at the model only afterwards, and once a week paste your collected lines to Claude with the checking prompt. Writing forces precision that speaking lets you fudge.</p>
+  <div class="topbar">
+    <span id="projPills" style="display:contents"></span>
+    <span id="projNote" hidden></span>
+    <span id="varPills" style="display:contents"></span>
+    <button class="copy" id="cpPrompt" type="button">Copy Claude checking prompt</button>
+    <span class="count" id="count">0 / …</span>
+  </div>
+</header>
+<div id="days"></div>
+<footer><b>The weekly ritual:</b> every day 7, gather the week's 6 entries and send them to Claude with the checking prompt. Keep the corrected versions — by day 56 you'll have a 100-line diary written by you, in Portuguese. That document IS your progress.</footer>
+</div>
+
+<script src="../projects/registry.js"></script>
+<script src="../claude-inbox.js"></script>
+<script>
+window.__BOOT=function(M,C){
+  var PID=M.id;
+  if(!C||!C.prompts){document.getElementById('days').textContent='Content missing — expected projects/'+PID+'/'+((M.apps.journal||{}).file||'content/journal.js');return;}
+  document.getElementById('hdEyebrow').textContent=C.eyebrow||'';
+  if(C.h1em)document.getElementById('hdH1').innerHTML='Writing Journal — <em>'+C.h1em+'</em>';
+  if(C.sub)document.getElementById('hdSub').textContent=C.sub;
+  // Variant token {a||b}: a = variants[0], b = variants[1] (manifest order is load-bearing)
+  var VARIDX=0, VAR=(M.variants[0]||{}).id;
+  function varIdx(id){for(var i=0;i<M.variants.length;i++){if(M.variants[i].id===id)return i;}return 0;}
+  function setVar(id){VARIDX=varIdx(id); VAR=M.variants[VARIDX].id;}
+  setVar(M.defaultVariant);
+  function T(s){return s.replace(/\{([^|{}]*)\|\|([^}]*)\}/g,function(m,a,b){return VARIDX===1?b:a;});}
+  function esc(x){return x.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+
+  // [prompt, model answer]
+  var P=C.prompts;
+  var TOTAL=P.length, WLEN=C.weekLen||7;
+
+  var CHECK=C.check;
+
+  var state={variant:M.defaultVariant,done:{},texts:{}};
+  var memoryOnly=false, KEY=M.keys.journal;
+  /* window.storage exists only inside the claude.ai artifact host; elsewhere back it with localStorage */
+  try{if(typeof window.storage==='undefined'&&window.localStorage){window.storage={
+    get:function(k){var v=null;try{v=localStorage.getItem(k)}catch(e){}return Promise.resolve(v==null?null:{value:v})},
+    set:function(k,v){try{localStorage.setItem(k,String(v))}catch(e){}return Promise.resolve()}};}}catch(e){}
+  function hasStorage(){return typeof window.storage!=='undefined'&&window.storage&&window.storage.get;}
+  async function load(){if(!hasStorage()){memoryOnly=true;return;}
+    try{var r=await window.storage.get(KEY); if(r&&r.value){var s=JSON.parse(r.value); state.variant=s.variant||M.defaultVariant; state.done=s.done||{}; state.texts=s.texts||{};}}catch(e){}}
+  async function save(){if(memoryOnly||!hasStorage())return; try{await window.storage.set(KEY,JSON.stringify(state));}catch(e){}}
+
+  var WT=C.weekTitles;
+  function render(){
+    setVar(state.variant);
+    var vpills=document.getElementById('varPills');
+    Array.prototype.forEach.call(vpills.children,function(b){b.classList.toggle('on',b.getAttribute('data-var')===state.variant);});
+    var h='',done=0;
+    P.forEach(function(p,i){
+      var dn=i+1, wi=Math.floor(i/WLEN);
+      if(i%WLEN===0)h+='<div class="wk">Week '+(wi+1)+' — '+(WT[wi]||'')
+        +' <button class="wkcopy" data-wkcopy="'+(wi+1)+'">📋 Send week '+(wi+1)+' to Claude</button></div>';
+      var isDone=!!state.done[dn]; if(isDone)done++;
+      var txt=state.texts[dn]||'', wc=txt.trim()?txt.trim().split(/\s+/).length:0;
+      h+='<div class="day'+(isDone?' done':'')+'" data-day="'+dn+'"><div class="drow">'
+        +'<input type="checkbox" data-id="'+dn+'"'+(isDone?' checked':'')+' aria-label="Day '+dn+' done">'
+        +'<div class="p"><b>Day '+dn+'</b>'+esc(T(p[0]))+'</div></div>'
+        +'<textarea class="jin" data-jin="'+dn+'" rows="2" placeholder="Write your 2–3 lines here — they save automatically…">'+esc(txt)+'</textarea>'
+        +'<div class="jwc" data-jwc="'+dn+'">'+(wc?wc+' words':'')+'</div>'
+        +'<button class="tgl" data-t="'+dn+'">Peek at model</button>'
+        +'<div class="model">'+esc(T(p[1])).replace(/\n/g,'<br>')+'</div></div>';
+    });
+    document.getElementById('days').innerHTML=h;
+    document.getElementById('count').textContent=done+' / '+TOTAL;
+  }
+  document.addEventListener('change',function(e){
+    var cb=e.target.closest('input[data-id]'); if(!cb)return;
+    state.done[cb.getAttribute('data-id')]=cb.checked; render(); save();
+  });
+  /* v2.1: in-app writing, autosaved */
+  var saveTimer=null;
+  document.addEventListener('input',function(e){
+    var ta=e.target.closest('[data-jin]'); if(!ta)return;
+    var dn=ta.getAttribute('data-jin');
+    state.texts[dn]=ta.value;
+    var wc=ta.value.trim()?ta.value.trim().split(/\s+/).length:0;
+    var el=document.querySelector('[data-jwc="'+dn+'"]'); if(el)el.textContent=wc?wc+' words':'';
+    clearTimeout(saveTimer); saveTimer=setTimeout(save,400);
+  });
+  function weekBundle(w){
+    var entries=[];
+    for(var d=(w-1)*WLEN+1; d<=w*WLEN && d<=TOTAL; d++){
+      if((state.texts[d]||'').trim())entries.push('Day '+d+' — '+T(P[d-1][0])+'\n'+state.texts[d].trim());
+    }
+    return entries;
+  }
+  document.addEventListener('click',function(e){
+    var wc=e.target.closest('[data-wkcopy]');
+    if(wc){var w=parseInt(wc.getAttribute('data-wkcopy'),10), entries=weekBundle(w);
+      if(!entries.length){wc.textContent='Nothing written yet!';setTimeout(function(){wc.textContent='📋 Send week '+w+' to Claude';},1600);return;}
+      var base=T(CHECK), txt=base.replace(/\[PASTE YOUR WEEK.S ENTRIES HERE\]/,entries.join('\n\n'));
+      if(txt===base)txt=base+'\n\n'+entries.join('\n\n');
+      var btn=wc;
+      function ok(){btn.textContent='✓ Copied — paste it to Claude';setTimeout(function(){btn.textContent='📋 Send week '+w+' to Claude';},2000);}
+      function fb(){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok();}catch(e2){}document.body.removeChild(ta);}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,fb);}else{fb();}
+      return;}
+    var t=e.target.closest('[data-t]');
+    if(t){var d=document.querySelector('.day[data-day="'+t.getAttribute('data-t')+'"]');
+      d.classList.toggle('show'); t.textContent=d.classList.contains('show')?'Hide model':'Peek at model'; return;}
+  });
+  document.getElementById('cpPrompt').addEventListener('click',function(){
+    var btn=this, txt=T(CHECK);
+    function ok(){btn.textContent='✓ Copied';setTimeout(function(){btn.textContent='Copy Claude checking prompt';},1600);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,fb);}else{fb();}
+    function fb(){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok();}catch(e){}document.body.removeChild(ta);}
+  });
+  (function(){
+    var row=document.getElementById('varPills');
+    if(M.variants.length<2)return;
+    M.variants.forEach(function(v){
+      var b=document.createElement('button'); b.type='button'; b.className='pill';
+      b.textContent=v.short||v.label; b.setAttribute('data-var',v.id);
+      b.addEventListener('click',function(){state.variant=v.id;render();save();});
+      row.appendChild(b);
+    });
+  })();
+  /* ---- Claude Code inbox (command reference: API.md §4) ---- */
+  function loadSeen(){
+    var seen=null;
+    try{seen=JSON.parse(localStorage.getItem('study-inbox-applied')||'null');}catch(e){}
+    if(seen)return seen;
+    seen={};
+    try{var old=JSON.parse(localStorage.getItem('portuguese-inbox-applied')||'{}')||{};
+      for(var k in old){var p=k.split(':'); seen[p.length===2?(p[0]+':pt:'+p[1]):k]=old[k];}}catch(e){}
+    return seen;
+  }
+  var inboxReload=false;
+  function applyInbox(){
+    var touched=false;
+    try{
+      var box=window.CLAUDE_INBOX;
+      if(!box||!box.id||!(box.commands||[]).length)return false;
+      var seen=loadSeen(), tag=(M.apps.journal||{}).tag||'journal';
+      var key=box.id+':'+PID+':'+tag; if(seen[key])return false;
+      box.commands.forEach(function(c){
+        if(c.project&&c.project!==PID)return;
+        if(c.app!==tag&&c.app!=='*')return;
+        if(c.cmd==='setVariant'&&M.variants.some(function(v){return v.id===c.v;})){state.variant=c.v;touched=true;}
+        else if(c.cmd==='setTheme'&&/^(auto|light|dark)$/.test(c.v||'')){try{localStorage.setItem('study-theme',c.v);}catch(e){}}
+        else if(c.cmd==='setProject'&&c.v&&(window.STUDY_PROJECTS||[]).some(function(p){return p.id===c.v;})){
+          try{localStorage.setItem('study-active-project',c.v);}catch(e){}
+          if(c.v!==PID)inboxReload=true;}
+        else if(c.cmd==='resetApp'&&c.confirm===true){state.done={};state.texts={};touched=true;}
+      });
+      seen[key]=new Date().toISOString().slice(0,10);
+      try{localStorage.setItem('study-inbox-applied',JSON.stringify(seen));}catch(e){}
+    }catch(e){}
+    return touched;
+  }
+  load().then(function(){var t=applyInbox();
+    if(inboxReload){if(t)save().then(function(){location.reload();});else location.reload();return;}
+    render();if(t)save();});
+};
+</script>
+<script>
+(function(){
+  function pref(){try{return localStorage.getItem('study-theme')||'auto'}catch(e){return 'auto'}}
+  function icon(t){return t==='dark'?'🌙':(t==='light'?'☀️':'🌗');}
+  var btn=document.createElement('button');btn.id='themeBtn';btn.type='button';btn.setAttribute('aria-label','Switch color theme');
+  document.body.appendChild(btn);
+  function apply(){var t=pref(),dark=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.classList.toggle('dark',dark);btn.textContent=icon(t);btn.title='Theme: '+t+' (click to change)';}
+  btn.addEventListener('click',function(){var t=pref(),next=t==='auto'?'dark':(t==='dark'?'light':'auto');
+    try{localStorage.setItem('study-theme',next)}catch(e){}apply();});
+  if(window.matchMedia){try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',apply)}catch(e){}}
+  apply();
+})();
+</script>
+<script>
+/* ---- project loader (architecture: API.md §0/§7) ---- */
+(function(){
+  var BASE='../', APP='journal';
+  var pid='pt'; try{pid=localStorage.getItem('study-active-project')||'pt';}catch(e){}
+  var REG=window.STUDY_PROJECTS||[], proj=null;
+  for(var i=0;i<REG.length;i++){if(REG[i].id===pid)proj=REG[i];}
+  var pnote=document.getElementById('projNote');
+  if(!proj&&REG.length){proj=REG[0];
+    if(pnote){pnote.hidden=false;pnote.textContent='Project "'+pid+'" not found — showing '+proj.name+'.';}}
+  if(!proj){document.getElementById('days').textContent='No study projects registered — projects/registry.js is empty.';return;}
+  var box=document.getElementById('projPills');
+  REG.forEach(function(p){
+    var b=document.createElement('button'); b.type='button'; b.className='pill';
+    b.textContent=p.flag+' '+p.name+(p.demo?' · demo':'');
+    b.classList.toggle('on',p.id===proj.id);
+    b.addEventListener('click',function(){if(p.id===proj.id)return;
+      try{localStorage.setItem('study-active-project',p.id);}catch(e){} location.reload();});
+    box.appendChild(b);
+  });
+  function inject(src,cb){var s=document.createElement('script');s.src=src;
+    s.onload=function(){cb(true);};s.onerror=function(){cb(false);};document.head.appendChild(s);}
+  inject(BASE+proj.dir+'/manifest.js',function(ok){
+    var M=(window.STUDY_MANIFESTS||{})[proj.id];
+    if(!ok||!M){document.getElementById('days').textContent='Project "'+proj.id+'" is missing '+proj.dir+'/manifest.js';return;}
+    var f=(M.apps[APP]||{}).file;
+    if(!f){window.__BOOT(M,null);return;}
+    inject(BASE+proj.dir+'/'+f,function(){window.__BOOT(M,(window.STUDY_CONTENT||{})[APP]);});
+  });
+})();
+</script>
+</body>
+</html>
