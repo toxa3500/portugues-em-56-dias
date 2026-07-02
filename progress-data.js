@@ -8,6 +8,7 @@ window.TUTOR_PROGRESS = {
   weakTopics: [],
   openMistakes: 0,
   testScores: {},
+  sessionDates: [],
   lastSession: null,
   todayPlan: "Day 1 — How Portuguese sounds: pronunciation rules + your first 8 words"
 };
