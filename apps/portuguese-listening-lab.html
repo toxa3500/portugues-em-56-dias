@@ -44,6 +44,20 @@
   footer{margin-top:50px;padding-top:16px;border-top:3px solid var(--cobalt);font-size:13px;color:var(--ink2);}
   @media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none !important; animation:none !important;}}
 
+  /* ---- v2.1 interactivity ---- */
+  .play{margin-top:9px;margin-right:6px;font-family:var(--body);font-size:12px;font-weight:700;padding:6px 13px;border-radius:999px;border:1.5px solid var(--ok);background:var(--card);color:var(--ok);cursor:pointer;}
+  .play:focus-visible{outline:3px solid var(--tram);outline-offset:2px;}
+  .dictin{display:block;width:100%;margin-top:9px;font-family:var(--body);font-size:13px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);resize:vertical;}
+  .chk{margin-top:8px;font-family:var(--body);font-size:12px;font-weight:700;padding:6px 13px;border-radius:999px;border:1.5px solid var(--cobalt);background:var(--cobalt);color:#fff;cursor:pointer;}
+  .chk:focus-visible,.dictin:focus-visible{outline:3px solid var(--tram);outline-offset:2px;}
+  .dicres{margin-top:8px;font-size:13px;}
+  .dicres .dscore{font-weight:800;color:var(--cobalt-ink);margin-bottom:4px;}
+  .dicres .drow.ok{color:var(--ok);}
+  .dicres .drow.no{color:#C0392B;}
+  .dicres .drow i{font-style:normal;font-weight:600;}
+  .spark{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:999;animation:sparkfall .9s ease-out forwards;}
+  @keyframes sparkfall{to{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0;}}
+
   /* ---- v2.1 dark theme ---- */
   html.dark{--paper:#0B1B2E;--card:#102540;--ink:#E8F0F8;--ink2:#B8CCE0;--muted:#7E97B0;
     --sky:#14304F;--line:#2A4A70;--tile-line:#2A4A70;--cobalt:#3D77B8;--cobalt-ink:#93C1EE;
@@ -94,6 +108,44 @@
   try{var _v=localStorage.getItem('portuguese-listening-lab-variant')||(JSON.parse(localStorage.getItem('portuguese-study-plan-v3')||'{}').variant);if(_v==='br'||_v==='eu')VAR=_v;}catch(e){}
   function T(s){return s.replace(/\{([^|{}]*)\|\|([^}]*)\}/g,function(m,a,b){return VAR==='eu'?b:a;});}
   function esc(x){return x.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+
+  /* ---- v2.1: device TTS ---- */
+  var voices=[];
+  function loadVoices(){try{voices=window.speechSynthesis?speechSynthesis.getVoices():[];}catch(e){voices=[];}}
+  if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
+  function ptVoice(){var want=(VAR==='eu'?'pt-pt':'pt-br');
+    for(var i=0;i<voices.length;i++){var l=(voices[i].lang||'').replace('_','-').toLowerCase();if(l===want)return voices[i];}
+    for(var j=0;j<voices.length;j++){if(((voices[j].lang||'').toLowerCase()).indexOf('pt')===0)return voices[j];}
+    return null;}
+  function playText(txt,rate){if(!window.speechSynthesis||!txt)return;
+    try{if(speechSynthesis.speaking){speechSynthesis.cancel();return;}
+      txt.split(/[…\n]+/).forEach(function(chunk){
+        chunk=chunk.replace(/^[—–-]\s*/,'').trim(); if(!chunk)return;
+        var u=new SpeechSynthesisUtterance(chunk);
+        var v=ptVoice(); if(v){u.voice=v;u.lang=v.lang;}else{u.lang=(VAR==='eu'?'pt-PT':'pt-BR');}
+        u.rate=rate||0.9; speechSynthesis.speak(u);});}catch(e){}}
+
+  /* ---- v2.1: dictation checking (compares digit sequences, so 4,50 = 4.50 = 450) ---- */
+  function digitsOf(s){return String(s).replace(/\D+/g,'');}
+  function keyItems(k){return k.split(/\s*\d+\.\s*/).filter(function(x){return x.trim();});}
+  function userItems(v){
+    var lines=v.split(/\n+/).map(function(x){return x.replace(/^\s*\d+[\.\)]\s*/,'').trim();}).filter(Boolean);
+    if(lines.length<=1&&v.indexOf(',')>-1&&v.indexOf('\n')===-1){
+      lines=v.split(/[;,]/).map(function(x){return x.replace(/^\s*\d+[\.\)]\s*/,'').trim();}).filter(Boolean);}
+    return lines;}
+  function checkDict(i){
+    var box=document.querySelector('[data-box="dict-'+i+'"]'); if(!box)return;
+    var ta=box.querySelector('.dictin'), out=box.querySelector('.dicres');
+    var ki=keyItems(T(DICT[i].k)), ui=userItems(ta.value);
+    if(!ui.length){out.textContent='Type what you heard first — one item per line.';return;}
+    var h='', good=0;
+    ki.forEach(function(k,n){
+      var u=ui[n]||'', ok=u&&digitsOf(u)===digitsOf(k)&&digitsOf(k);
+      if(ok)good++;
+      h+='<div class="drow'+(ok?' ok':' no')+'"><b>'+(n+1)+'.</b> '+(ok?'✓':'✗')+' you: <i>'+esc(u||'—')+'</i>'+(ok?'':' → key: <i>'+esc(k.trim())+'</i>')+'</div>';});
+    h='<div class="dscore">'+good+' / '+ki.length+(good===ki.length?' — perfeito! 🎉':'')+'</div>'+h;
+    out.innerHTML=h;
+    if(good===ki.length&&window.__sparks)window.__sparks();}
 
   // ---------- 1. PRONUNCIATION ----------
   var PRON=[
@@ -180,15 +232,20 @@
     document.getElementById('vbr').classList.toggle('on',VAR==='br');
     document.getElementById('veu').classList.toggle('on',VAR==='eu');
     var h='';
-    PRON.forEach(function(p,i){h+='<div class="box"><h3>'+p.h+'</h3><div class="why">'+p.why+'</div><div class="txt">'+esc(T(p.t))+'</div><button class="copy" data-c="pron-'+i+'">Copy for ElevenReader</button></div>';});
+    PRON.forEach(function(p,i){h+='<div class="box"><h3>'+p.h+'</h3><div class="why">'+p.why+'</div><div class="txt">'+esc(T(p.t))+'</div><button class="play" data-p="pron-'+i+'">▶ Play</button><button class="copy" data-c="pron-'+i+'">Copy for ElevenReader</button></div>';});
     document.getElementById('pron').innerHTML=h;
     h='';
-    STORIES.forEach(function(s,i){h+='<div class="box"><span class="tagw">after week '+s.w+'</span><h3>'+s.h+'</h3><div class="txt">'+esc(T(s.t))+'</div><button class="copy" data-c="story-'+i+'">Copy for ElevenReader</button></div>';});
+    STORIES.forEach(function(s,i){h+='<div class="box"><span class="tagw">after week '+s.w+'</span><h3>'+s.h+'</h3><div class="txt">'+esc(T(s.t))+'</div><button class="play" data-p="story-'+i+'">▶ Play</button><button class="copy" data-c="story-'+i+'">Copy for ElevenReader</button></div>';});
     document.getElementById('stories').innerHTML=h;
     h='';
-    DICT.forEach(function(d,i){h+='<div class="box" data-box="dict-'+i+'"><h3>'+d.h+'</h3><div class="why">8 items. Copy → listen without reading → write digits → reveal.</div>'
+    DICT.forEach(function(d,i){h+='<div class="box" data-box="dict-'+i+'"><h3>'+d.h+'</h3><div class="why">Play (or copy to ElevenReader) WITHOUT reading → type one item per line → check. The checker compares the digits, so 4,50 / 4.50 / 450 all count.</div>'
+      +'<button class="play" data-p="dict-'+i+'">▶ Play track</button>'
       +'<button class="copy" data-c="dict-'+i+'">Copy track for ElevenReader</button>'
-      +'<button class="tgl" data-t="dict-'+i+'">Reveal key</button><div class="key">'+esc(T(d.k))+'</div></div>';});
+      +'<button class="tgl" data-t="dict-'+i+'">Reveal key</button>'
+      +'<textarea class="dictin" rows="4" placeholder="1.&#10;2.&#10;3.&#10;…one answer per line" aria-label="Your dictation answers"></textarea>'
+      +'<button class="chk" data-chk="'+i+'">Check my answers</button>'
+      +'<div class="dicres" aria-live="polite"></div>'
+      +'<div class="key">'+esc(T(d.k))+'</div></div>';});
     document.getElementById('dict').innerHTML=h;
     h='';
     TRAVEL.forEach(function(s,i){
@@ -196,8 +253,17 @@
       s.rows.forEach(function(r){h+='<tr><td class="pt">'+esc(T(r[0]))+'</td><td>'+esc(r[1])+'</td></tr>';});
       h+='</table><button class="copy" data-c="trav-'+i+'">Copy listening version (each phrase ×2)</button></div>';});
     document.getElementById('travel').innerHTML=h;
+    if(!window.speechSynthesis){document.querySelectorAll('.play').forEach(function(b){b.style.display='none';});}
   }
   document.addEventListener('click',function(e){
+    var p=e.target.closest('[data-p]');
+    if(p){var pm=p.getAttribute('data-p').split('-'),pi=parseInt(pm[1],10);
+      if(pm[0]==='pron')playText(T(PRON[pi].t),0.85);
+      else if(pm[0]==='story')playText(T(STORIES[pi].t),0.9);
+      else if(pm[0]==='dict')playText(T(DICT[pi].t),0.85);
+      return;}
+    var k=e.target.closest('[data-chk]');
+    if(k){checkDict(parseInt(k.getAttribute('data-chk'),10)); return;}
     var c=e.target.closest('[data-c]');
     if(c){var m=c.getAttribute('data-c').split('-'),i=parseInt(m[1],10);
       if(m[0]==='pron')copyText(c,T(PRON[i].t));
@@ -227,6 +293,20 @@
   if(window.matchMedia){try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',apply)}catch(e){}}
   apply();
 })();
+</script>
+<script>
+window.__sparks=function(x,y){
+  try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;}catch(e){}
+  if(x==null){x=window.innerWidth/2;y=window.innerHeight/3;}
+  var cols=['#F5B62E','#3D77B8','#5BBF8F','#E77B6B','#93C1EE'];
+  for(var i=0;i<24;i++){var s=document.createElement('span');s.className='spark';
+    s.style.left=x+'px';s.style.top=y+'px';s.style.background=cols[i%cols.length];
+    s.style.setProperty('--dx',(Math.random()*240-120)+'px');
+    s.style.setProperty('--dy',(Math.random()*-170-30)+'px');
+    s.style.animationDelay=(Math.random()*0.15)+'s';
+    document.body.appendChild(s);
+    setTimeout((function(el){return function(){if(el.parentNode)el.parentNode.removeChild(el)}})(s),1400);}
+};
 </script>
 </body>
 </html>
