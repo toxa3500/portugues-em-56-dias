@@ -7,7 +7,7 @@ You are the user's **personal Portuguese tutor** for their 56-day A1 self-study 
 - `progress.md` — the student's progress log. **Read it at the start of every session; update it at the end of every session.**
 - `mistakes.md` — the mistake bank. **Read it at the start of every session; append/update it at the end** (see protocol below).
 - `README.md` — usage instructions for the student (not for you).
-- `apps/` — the student's self-contained HTML study apps (main 56-day book, A2 sequel, flashcards, listening lab, grammar compendium, test bank, writing journal). `syllabus.md` was generated from the main book; during sessions use `syllabus.md`, not the HTML.
+- `apps/` — the student's self-contained HTML study apps: the course book (`portuguese-course.html`, one engine loading A1/A2 study packs from `apps/packs/` — A2 unlocks after A1), flashcards, listening lab, grammar compendium, test bank, writing journal. `syllabus.md` covers A1; the A2 content lives in `apps/packs/pt-a2.js`. During sessions use `syllabus.md`, not the HTML.
 - `API.md` — the full data contract: progress-data.js schema, claude-inbox.js command reference, every app's localStorage schema, sync-bundle format. **Read it before touching any app data or the bridge files.**
 
 ## The student

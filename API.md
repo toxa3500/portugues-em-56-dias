@@ -8,6 +8,8 @@ Everything a Claude Code session (or a curious human) needs to read, write, and 
 
 All apps are self-contained HTML in `apps/`; they share one localStorage origin when opened via `file://` in a Chromium browser (Chrome/Edge). Firefox isolates local files — the dashboard will look empty there.
 
+Since v2.2 the course book is ONE engine (`apps/portuguese-course.html`) that loads a **study pack** per level (§7); the old standalone A1/A2 books live in `archive/` and must not be used.
+
 ---
 
 ## 1. Repo file contracts (Claude Code ↔ tutor)
@@ -37,6 +39,8 @@ End-of-session order: update `progress.md` → `mistakes.md` → regenerate `pro
 | `portuguese-test-bank-scores` | Test bank | `{"place"\|"t1".."t8"\|"final":{"<qIndex>":1\|0}}` — 1 right, 0 wrong, absent = unmarked. |
 | `portuguese-test-bank-variant`, `portuguese-listening-lab-variant` | those apps | `"br"` or `"eu"`. |
 | `portuguese-theme` | all pages | `"auto"` \| `"light"` \| `"dark"` (auto = follow OS). |
+| `portuguese-active-level` | Course engine | `"a1"` \| `"a2"` — which study pack the book loads (default a1). |
+| `portuguese-a2-unlocked` | Course engine | `"1"` once A2 is unlocked early (A2 also auto-unlocks when A1 shows 56/56 days). |
 | `portuguese-inbox-applied` | all pages | `{"<inboxId>:<app>":"YYYY-MM-DD"}` — which inbox ids each app has applied. |
 | `portuguese-dash-56` | Dashboard | `"1"` once the 56/56 celebration has fired. |
 
@@ -83,7 +87,7 @@ window.CLAUDE_INBOX = {
 };
 ```
 
-Command support matrix: `book` and `a2` accept `markDays`/`setVariant`/`resetApp`; `flashcards` accepts `unlockWeek`/`seedDay`/`setVariant`/`resetApp`; `journal` accepts `setVariant`/`resetApp`; `setTheme` with `app:"*"` is honored by every page. Unknown commands/apps are ignored silently. Commands take effect the next time the student opens the app in their browser.
+Command support matrix: `book` and `a2` accept `markDays`/`setVariant`/`resetApp` (the course engine answers to the tag of its ACTIVE pack — `book` when A1 is loaded, `a2` when A2 is; use `app:"*"` for level-independent commands); `flashcards` accepts `unlockWeek`/`seedDay`/`setVariant`/`resetApp`; `journal` accepts `setVariant`/`resetApp`; `setTheme` with `app:"*"` is honored by every page. **`setLevel {v:"a1"|"a2"}`** (use `app:"*"`) switches the course engine's study pack — it sets `portuguese-active-level`, auto-unlocks A2, and reloads. Unknown commands/apps are ignored silently. Commands take effect the next time the student opens the app in their browser.
 
 ---
 
@@ -110,3 +114,34 @@ CLAUDE.md's **"sync apps"** command tells the tutor to reconcile that bundle: bo
 - **Theme:** pages read `portuguese-theme` before first paint; `html.dark` carries the dark token set.
 - **Answer checking (book):** case/punctuation/accent-insensitive; alternatives split on ` / `; parentheticals ignored.
 - **Dictation checking (lab):** compares digit sequences per numbered item, so `4,50 €`, `4.50` and `450` all match.
+
+---
+
+## 7. Study packs (v2.2)
+
+The course engine `apps/portuguese-course.html` contains NO course content. It loads every pack script in `apps/packs/` and activates the one named by `portuguese-active-level`. A pack registers itself as:
+
+```js
+window.COURSE_PACKS = window.COURSE_PACKS || {};
+window.COURSE_PACKS['a1'] = {
+  id:'a1', level:'A1',
+  htmlTitle, eyebrow, h1 /*HTML*/, lede, sectionHeading, searchPlaceholder,   // hero strings
+  dayOffset:0,      // absolute day = dayOffset + (weekIndex*7 + dayIndex + 1)
+  weekOffset:0,     // displayed week/Episódio number = weekNumber + weekOffset
+  totalDays:56,     // milestone thresholds: totalDays and round(totalDays/2)
+  storageKey:'portuguese-study-plan-v3',   // per-level progress store (schema §2)
+  inboxApp:'book',  // inbox tag this pack answers to
+  nextLevel:'a2',   // or null
+  day1Note,         // historyUpTo() text for the very first day
+  historyPreamble,  // string prepended to every covered-material history (null for the first level)
+  courseDesc,       // buildPrompt course description; '{V}' → 'Brazilian'/'European'
+  strictClose,      // buildPrompt closing discipline line
+  stage,            // scen/dict/pod prompt stage; '{W}' → absolute week number
+  speakLevel,       // 'A1-level' etc. for role-play prompts
+  milestoneHalf, milestoneFull,            // toast texts
+  weeks:[ {title, goal, days:[{t,f,les,voc,ex,test,lis,spk,cp}]} ×8 ],        // course data
+  extras:[ {pod, dict:[…], scen:{title,setup,role,dlg}} ×8 ]
+};
+```
+
+To add a level (e.g. B1): author `apps/packs/pt-b1.js` in this shape (content strings may use `{brazilian||european}` tokens), add a `<script src>` for it in the engine, extend the level switcher, and set `nextLevel:'b1'` on the A2 pack. Everything else — exercises, TTS, search, prompts, milestones, storage — works automatically. The A2 gate (locked until the previous level is 56/56, with a persisted "unlock early" override) lives in the engine's level-switcher block.

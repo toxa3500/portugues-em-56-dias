@@ -19,7 +19,7 @@
 
 ## What lives where
 - `index.html` — the dashboard (start here)
-- `apps/` — the book (days 1–56), A2 sequel, flashcards, listening lab, grammar compendium, test bank, writing journal — all work offline in any browser
+- `apps/` — the course book (one app, A1 + A2 study packs — A2 unlocks when you finish A1), flashcards, listening lab, grammar compendium, test bank, writing journal — all work offline in any browser
 - `stories/` — your growing library of level-matched texts for ElevenReader
 - `syllabus.md`, `progress.md`, `mistakes.md` — the tutor's brain (Claude maintains these)
 - The folder is a **git repository**: every session is a commit, so your entire journey has history. Nothing is ever lost.

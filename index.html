@@ -158,13 +158,12 @@ html.dark{--paper:#0B1B2E;--card:#102540;--ink:#E8F0F8;--ink2:#B8CCE0;--muted:#7
 
   <h2 class="sec">Your library</h2>
   <section class="links">
-    <a class="app" href="apps/portuguese-56-day-course.html"><b>📘 The Book — days 1–56</b><span>now with type-in exercises, audio & search</span></a>
+    <a class="app" href="apps/portuguese-course.html"><b>📘 The Course Book — A1 + A2</b><span>one engine, swappable study packs; A2 unlocks after A1</span></a>
     <a class="app" href="apps/portuguese-flashcards.html"><b>🃏 Flashcards</b><span>swipe, listen, hint — spaced repetition</span></a>
     <a class="app" href="apps/portuguese-writing-journal.html"><b>✏️ Writing journal</b><span>write in-app, send weeks to Claude</span></a>
     <a class="app" href="apps/portuguese-listening-lab.html"><b>🎧 Listening lab</b><span>play drills aloud + auto-checked dictations</span></a>
     <a class="app" href="apps/portuguese-grammar-compendium.html"><b>📖 Grammar compendium</b><span>every rule on one printable page</span></a>
     <a class="app" href="apps/portuguese-test-bank.html"><b>🧪 Test bank</b><span>tap-to-score tests + placement advisor</span></a>
-    <a class="app" href="apps/portuguese-a2-course.html"><b>📗 A2 sequel — days 57–112</b><span>for after graduation day</span></a>
   </section>
 
   <footer id="foot"></footer>
@@ -216,23 +215,30 @@ html.dark{--paper:#0B1B2E;--card:#102540;--ink:#E8F0F8;--ink2:#B8CCE0;--muted:#7
       el('tPlan').textContent='Run a session in Claude Code to fill this card (progress-data.js not found).';
     }
 
-    /* --- book (A1) --- */
-    var s=ls('portuguese-study-plan-v3'), days=(s&&s.days)||{};
+    /* --- course book (level-aware: shows the ACTIVE study pack's progress) --- */
+    var lvl='a1'; try{if(localStorage.getItem('portuguese-active-level')==='a2')lvl='a2';}catch(e){}
+    var wOff=(lvl==='a2')?8:0;
+    var s=ls(lvl==='a2'?'portuguese-study-plan-a2':'portuguese-study-plan-v3'), days=(s&&s.days)||{};
     var doneDays=0, weeksDone=0, tiles='';
     for(var w=1;w<=8;w++){
       var all=true;
       for(var d=1;d<=7;d++){ if(days['w'+w+'d'+d]) doneDays++; else all=false; }
       if(all)weeksDone++;
-      tiles+='<div class="tile'+(all?' done':'')+'">'+tileSVG(all?'#17497E':'#B9CFE4')+'<span>'+w+'</span></div>';
+      tiles+='<div class="tile'+(all?' done':'')+'">'+tileSVG(all?'#17497E':'#B9CFE4')+'<span>'+(w+wOff)+'</span></div>';
     }
     el('tiles').innerHTML=tiles;
     el('ringNum').textContent=doneDays;
     el('ringProg').setAttribute('stroke-dashoffset',RING_C*(1-doneDays/56));
-    el('bookCount').textContent=s?(weeksDone+' of 8 weeks'+(doneDays===56?' — parabéns! 🎉':'')):'No book data in this browser yet — open the book and tick your first day.';
-    var a2=ls('portuguese-study-plan-a2');
-    if(a2&&a2.days){var n=0;for(var k in a2.days){if(a2.days[k])n++;}
-      if(n>0){el('a2line').hidden=false;el('a2line').textContent='A2 sequel: '+n+' of 56 days done.';}}
-    if(doneDays===56){
+    el('bookCount').textContent='Level '+lvl.toUpperCase()+': '+(s?(weeksDone+' of 8 weeks'+(doneDays===56?' — parabéns! 🎉':'')):'no data yet — open the book and tick your first day.');
+    /* the other level's status line */
+    var a1s=ls('portuguese-study-plan-v3'), a1n=0; if(a1s&&a1s.days){for(var k1 in a1s.days){if(a1s.days[k1])a1n++;}}
+    var a2s=ls('portuguese-study-plan-a2'), a2n=0; if(a2s&&a2s.days){for(var k2 in a2s.days){if(a2s.days[k2])a2n++;}}
+    var a2open=false; try{a2open=(a1n>=56)||localStorage.getItem('portuguese-a2-unlocked')==='1';}catch(e){}
+    el('a2line').hidden=false;
+    el('a2line').textContent=(lvl==='a1')
+      ? ('A2 study pack: '+(a2open?(a2n>0?a2n+' of 56 days done.':'unlocked — waiting for you.'):'🔒 unlocks when the A1 panel is complete.'))
+      : ('A1 study pack: '+a1n+' of 56 days done.');
+    if(doneDays===56&&lvl==='a1'){
       try{if(!localStorage.getItem('portuguese-dash-56')){localStorage.setItem('portuguese-dash-56','1');if(window.__sparks)window.__sparks();}}catch(e){}
     }
 
@@ -308,7 +314,8 @@ html.dark{--paper:#0B1B2E;--card:#102540;--ink:#E8F0F8;--ink2:#B8CCE0;--muted:#7
 
   var SYNC_KEYS=['portuguese-study-plan-v3','portuguese-study-plan-a2','portuguese-flashcards-v1',
     'portuguese-writing-journal-v1','portuguese-test-bank-scores','portuguese-test-bank-variant',
-    'portuguese-listening-lab-variant','portuguese-theme','portuguese-inbox-applied'];
+    'portuguese-listening-lab-variant','portuguese-theme','portuguese-inbox-applied',
+    'portuguese-active-level','portuguese-a2-unlocked'];
   document.getElementById('syncBtn').addEventListener('click',function(){
     var out={exported:new Date().toISOString(),bundle:{}};
     SYNC_KEYS.forEach(function(k){try{var v=localStorage.getItem(k);
