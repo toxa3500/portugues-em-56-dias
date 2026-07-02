@@ -60,6 +60,13 @@
   .fc .say{right:10px;font-size:14px;}
   .fc .hb{left:10px;font-size:12px;font-weight:700;color:var(--ink2);font-family:var(--body);}
   .fc .say:focus-visible,.fc .hb:focus-visible{outline:3px solid var(--tram);outline-offset:2px;}
+  .fc{transition:transform .18s ease;touch-action:pan-y;}
+  .fc.anim{animation:flipY .32s ease;}
+  @keyframes flipY{0%{transform:perspective(700px) rotateY(0);}50%{transform:perspective(700px) rotateY(90deg);}100%{transform:perspective(700px) rotateY(0);}}
+  .fc.drag{transition:none;}
+  #recap{margin-top:10px;font-size:13px;text-align:left;display:inline-block;}
+  #recap b{color:var(--cobalt-ink);}
+  #recap .fell{color:#C0392B;font-weight:600;}
   @media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none !important; animation:none !important;}}
 
   /* ---- v2.1 dark theme ---- */
@@ -111,7 +118,7 @@
     <div class="hinttxt" id="fcHintTxt" hidden></div>
     <div class="back" id="fcBack">…</div>
     <div class="ex" id="fcEx" hidden title="Tap to hear the sentence"></div>
-    <span class="hint">tap / space flip · 1 2 3 grade · h hint · s speak</span>
+    <span class="hint">tap / space flip · 1 2 3 grade · h hint · s speak · swipe: → good ← again ↑ hard</span>
     <button class="hb" id="hintBtn" type="button" aria-label="Show a hint">💡 hint</button>
     <button class="say" id="sayBtn" type="button" aria-label="Pronounce the Portuguese">🔊</button>
   </div>
@@ -123,6 +130,7 @@
   <div class="empty" id="empty" style="display:none">
     <h3>Queue clear! 🎉</h3>
     <p id="emptyMsg"></p>
+    <div id="recap"></div>
     <button class="big" id="addNew" type="button">Add 10 new cards</button>
   </div>
 </div>
@@ -216,18 +224,30 @@
         ? 'Nothing due right now in weeks 1–'+state.wk+'. Add new cards, bump "my week", or come back later — the schedule is doing its job.'
         : 'No cards due and none unseen in weeks 1–'+state.wk+'. Bump "my week" up, or come back when the schedule calls.';
       addNew.style.display = nw? 'inline-block':'none';
+      var rc=document.getElementById('recap'); if(rc)rc.innerHTML=recapHTML();
+      if(session.length&&!celebrated){celebrated=true;if(window.__sparks)window.__sparks();}
     }
   }
 
+  var session=[], celebrated=false;
   function gradeCard(g){
     if(!current||!flipped) return;
     if(hintUsed&&g===2)g=1; /* a hinted answer never counts as Good */
-    var i=current._i, s=stOf(i)||{b:1,due:0};
+    var i=current._i, s=stOf(i)||{b:1,due:0}, oldB=s.b;
     if(g===0){ s.b=1; s.due=Date.now()+INT[1]; }
     else if(g===1){ s.due=Date.now()+INT[2]; }
     else { s.b=Math.min(5,s.b+1); s.due=Date.now()+INT[s.b]; }
+    session.push({pt:T(current.pt), up:s.b>oldB, down:s.b<oldB});
     state.cards[i]=s; state.doneToday++;
     current=null; render(); save();
+  }
+  function recapHTML(){
+    if(!session.length)return '';
+    var up=0, down=0, fell=[];
+    session.forEach(function(r){ if(r.up)up++; if(r.down){down++; if(fell.length<5)fell.push(r.pt);} });
+    var h='<b>This session:</b> '+session.length+' reviews · '+up+' climbed · '+down+' fell back';
+    if(fell.length)h+='<br><span class="fell">Watch out for: '+fell.join(' · ')+'</span>';
+    return h;
   }
 
   var fc=document.getElementById('fc'),grade=document.getElementById('grade'),empty=document.getElementById('empty'),
@@ -242,9 +262,46 @@
 
   if(!window.speechSynthesis){sayBtn.hidden=true;spk.style.display='none';fcEx.title='';}
 
-  function flip(){flipped=!flipped;render();if(flipped&&state.speak&&current)speak(current.pt);}
-  fc.addEventListener('click',flip);
+  function afterFlip(){if(flipped&&state.speak&&current)speak(current.pt);}
+  function flip(){
+    if(fc.classList.contains('anim'))return;
+    var rm=false; try{rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+    if(rm||!current){flipped=!flipped;render();afterFlip();return;}
+    fc.classList.add('anim');
+    setTimeout(function(){flipped=!flipped;render();afterFlip();},160);
+    setTimeout(function(){fc.classList.remove('anim');},340);
+  }
+  var suppressClick=false;
+  fc.addEventListener('click',function(){ if(suppressClick){suppressClick=false;return;} flip(); });
   fc.addEventListener('keydown',function(e){ if(e.key===' '||e.key==='Enter'){e.preventDefault();flip();} });
+
+  /* v2.1: swipe grading on touch — right=Good, left=Again, up=Hard (after flipping) */
+  var tS=null;
+  fc.addEventListener('touchstart',function(e){
+    if(e.touches.length!==1)return;
+    tS={x:e.touches[0].clientX,y:e.touches[0].clientY,moved:false};
+  },{passive:true});
+  fc.addEventListener('touchmove',function(e){
+    if(!tS||!flipped)return;
+    var dx=e.touches[0].clientX-tS.x, dy=e.touches[0].clientY-tS.y;
+    if(Math.abs(dx)>10||Math.abs(dy)>10)tS.moved=true;
+    fc.classList.add('drag');
+    fc.style.transform='translate('+dx+'px,'+Math.min(0,dy)+'px) rotate('+(dx/14)+'deg)';
+  },{passive:true});
+  fc.addEventListener('touchend',function(e){
+    if(!tS)return;
+    var dx=(e.changedTouches[0].clientX-tS.x), dy=(e.changedTouches[0].clientY-tS.y);
+    var moved=tS.moved; tS=null;
+    fc.classList.remove('drag');
+    if(!flipped){fc.style.transform='';return;}
+    if(moved)suppressClick=true;
+    var g=null;
+    if(dx>80)g=2; else if(dx<-80)g=0; else if(dy<-80)g=1;
+    if(g===null){fc.style.transform='';return;}
+    fc.style.transform='translate('+(g===1?0:(dx>0?420:-420))+'px,'+(g===1?-260:Math.min(0,dy))+'px) rotate('+(dx/8)+'deg)';
+    fc.style.opacity='0';
+    setTimeout(function(){fc.style.transform='';fc.style.opacity='';gradeCard(g);},170);
+  });
   document.addEventListener('keydown',function(e){
     if(e.key==='1')gradeCard(0); else if(e.key==='2')gradeCard(1); else if(e.key==='3')gradeCard(2);
     else if(e.key==='h'||e.key==='H'){if(current&&!flipped){hintUsed=true;render();}}
