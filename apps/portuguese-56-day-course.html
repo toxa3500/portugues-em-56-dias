@@ -220,6 +220,7 @@
 </div>
 
 <script src="../progress-data.js"></script>
+<script src="../claude-inbox.js"></script>
 <script>
 (function(){
   function tileSVG(stroke){
@@ -1104,7 +1105,28 @@
   document.getElementById('btnEU').addEventListener('click',function(){state.variant='eu'; VAR='eu'; rebuild(); saveState();});
   document.getElementById('btnBR').addEventListener('click',function(){state.variant='br'; VAR='br'; rebuild(); saveState();});
 
-  loadState().then(function(){ VAR = state.variant || 'br'; rebuild(); });
+  /* ---- v2.1: Claude Code inbox (command reference: API.md §4) ---- */
+  function applyInbox(){
+    var touched=false;
+    try{
+      var box=window.CLAUDE_INBOX;
+      if(!box||!box.id||!(box.commands||[]).length)return false;
+      var seen={}; try{seen=JSON.parse(localStorage.getItem('portuguese-inbox-applied')||'{}')||{};}catch(e){}
+      var key=box.id+':book'; if(seen[key])return false;
+      box.commands.forEach(function(c){
+        if(c.app!=='book'&&c.app!=='*')return;
+        if(c.cmd==='markDays'&&c.days&&c.days.forEach){c.days.forEach(function(d){if(/^w[1-8]d[1-7]$/.test(d)){state.days[d]=true;touched=true;}});}
+        else if(c.cmd==='setVariant'&&(c.v==='br'||c.v==='eu')){state.variant=c.v;touched=true;}
+        else if(c.cmd==='setTheme'&&/^(auto|light|dark)$/.test(c.v||'')){try{localStorage.setItem('portuguese-theme',c.v);}catch(e){}}
+        else if(c.cmd==='resetApp'&&c.confirm===true){state.variant=null;state.days={};state.open={1:true};state.scores={};touched=true;}
+      });
+      seen[key]=new Date().toISOString().slice(0,10);
+      try{localStorage.setItem('portuguese-inbox-applied',JSON.stringify(seen));}catch(e){}
+    }catch(e){}
+    return touched;
+  }
+
+  loadState().then(function(){ var t=applyInbox(); VAR = state.variant || 'br'; rebuild(); if(t)saveState(); });
 })();
 </script>
 <script>

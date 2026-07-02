@@ -68,6 +68,8 @@ a.app b{display:block;font-family:var(--display);font-size:16.5px}
 a.app span{font-size:13px;color:var(--muted)}
 footer{border-top:3px solid var(--cobalt);margin-top:44px;padding-top:14px;font-size:13.5px;color:var(--ink2)}
 footer b{color:var(--cobalt-ink)}
+#syncBtn{font-family:var(--body);font-size:13px;font-weight:700;padding:8px 15px;border-radius:999px;border:1.5px solid var(--claude);background:var(--card);color:var(--claude);cursor:pointer;margin-top:4px}
+#syncBtn:focus-visible{outline:3px solid var(--tram);outline-offset:2px}
 
 /* ---- v2.1 dark theme ---- */
 html.dark{--paper:#0B1B2E;--card:#102540;--ink:#E8F0F8;--ink2:#B8CCE0;--muted:#7E97B0;
@@ -88,6 +90,7 @@ html.dark{--paper:#0B1B2E;--card:#102540;--ink:#E8F0F8;--ink2:#B8CCE0;--muted:#7
     <h1>Mission <em>Control</em></h1>
     <p class="lede">Your whole Portuguese project at a glance: the tutor's log from Claude Code, the book panel, flashcards, and the writing journal. It refreshes live — tick a day in the book in another tab and watch this page follow.</p>
     <div class="note" id="note" hidden></div>
+    <button id="syncBtn" type="button" title="Copies every app's saved data as JSON — paste it into Claude Code after 'sync apps'">📋 Copy sync bundle for Claude</button>
   </header>
 
   <section class="cards">
@@ -168,6 +171,7 @@ html.dark{--paper:#0B1B2E;--card:#102540;--ink:#E8F0F8;--ink2:#B8CCE0;--muted:#7
 </div>
 
 <script src="progress-data.js"></script>
+<script src="claude-inbox.js"></script>
 <script>
 (function(){
   function ls(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}}
@@ -290,6 +294,31 @@ html.dark{--paper:#0B1B2E;--card:#102540;--ink:#E8F0F8;--ink2:#B8CCE0;--muted:#7
   /* live refresh: storage events fire when another tab (book, flashcards…) saves */
   window.addEventListener('storage',refresh);
   window.addEventListener('focus',refresh);
+
+  /* ---- Claude Code bridge (API.md §4–5) ---- */
+  try{var box=window.CLAUDE_INBOX;
+    if(box&&box.id){var seen=JSON.parse(localStorage.getItem('portuguese-inbox-applied')||'{}')||{};
+      if(!seen[box.id+':dash']){
+        (box.commands||[]).forEach(function(c){
+          if((c.app==='*'||c.app==='dash')&&c.cmd==='setTheme'&&/^(auto|light|dark)$/.test(c.v||''))
+            try{localStorage.setItem('portuguese-theme',c.v)}catch(e){}
+        });
+        seen[box.id+':dash']=new Date().toISOString().slice(0,10);
+        localStorage.setItem('portuguese-inbox-applied',JSON.stringify(seen));}}}catch(e){}
+
+  var SYNC_KEYS=['portuguese-study-plan-v3','portuguese-study-plan-a2','portuguese-flashcards-v1',
+    'portuguese-writing-journal-v1','portuguese-test-bank-scores','portuguese-test-bank-variant',
+    'portuguese-listening-lab-variant','portuguese-theme','portuguese-inbox-applied'];
+  document.getElementById('syncBtn').addEventListener('click',function(){
+    var out={exported:new Date().toISOString(),bundle:{}};
+    SYNC_KEYS.forEach(function(k){try{var v=localStorage.getItem(k);
+      if(v!=null){try{out.bundle[k]=JSON.parse(v);}catch(e){out.bundle[k]=v;}}}catch(e){}});
+    var txt='sync apps\n```json\n'+JSON.stringify(out,null,2)+'\n```';
+    var btn=this;
+    function ok(){btn.textContent='✓ Copied — paste it into Claude Code';setTimeout(function(){btn.textContent='📋 Copy sync bundle for Claude';},2200);}
+    function fb(){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok();}catch(e){}document.body.removeChild(ta);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,fb);}else{fb();}
+  });
 })();
 </script>
 <script>

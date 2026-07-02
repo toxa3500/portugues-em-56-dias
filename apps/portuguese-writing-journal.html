@@ -73,6 +73,7 @@
 <footer><b>The weekly ritual:</b> every day 7, gather the week's 6 entries and send them to Claude with the checking prompt. Keep the corrected versions — by day 56 you'll have a 100-line diary written by you, in Portuguese. That document IS your progress.</footer>
 </div>
 
+<script src="../claude-inbox.js"></script>
 <script>
 (function(){
   var VAR='br';
@@ -227,7 +228,26 @@
   });
   document.getElementById('vbr').addEventListener('click',function(){state.variant='br';render();save();});
   document.getElementById('veu').addEventListener('click',function(){state.variant='eu';render();save();});
-  load().then(render);
+  /* ---- v2.1: Claude Code inbox (command reference: API.md §4) ---- */
+  function applyInbox(){
+    var touched=false;
+    try{
+      var box=window.CLAUDE_INBOX;
+      if(!box||!box.id||!(box.commands||[]).length)return false;
+      var seen={}; try{seen=JSON.parse(localStorage.getItem('portuguese-inbox-applied')||'{}')||{};}catch(e){}
+      var key=box.id+':journal'; if(seen[key])return false;
+      box.commands.forEach(function(c){
+        if(c.app!=='journal'&&c.app!=='*')return;
+        if(c.cmd==='setVariant'&&(c.v==='br'||c.v==='eu')){state.variant=c.v;touched=true;}
+        else if(c.cmd==='setTheme'&&/^(auto|light|dark)$/.test(c.v||'')){try{localStorage.setItem('portuguese-theme',c.v);}catch(e){}}
+        else if(c.cmd==='resetApp'&&c.confirm===true){state.done={};state.texts={};touched=true;}
+      });
+      seen[key]=new Date().toISOString().slice(0,10);
+      try{localStorage.setItem('portuguese-inbox-applied',JSON.stringify(seen));}catch(e){}
+    }catch(e){}
+    return touched;
+  }
+  load().then(function(){var t=applyInbox();render();if(t)save();});
 })();
 </script>
 <script>
