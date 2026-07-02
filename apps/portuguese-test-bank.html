@@ -32,6 +32,13 @@
   .tgl{margin-top:11px;font-size:12px;font-weight:700;padding:7px 14px;border-radius:999px;border:1.5px solid var(--cobalt);background:var(--card);color:var(--cobalt-ink);cursor:pointer;font-family:var(--body);}
   .tgl:focus-visible,.pill:focus-visible{outline:3px solid var(--tram);outline-offset:2px;}
   .score{margin-top:10px;background:var(--sky);border-radius:9px;padding:10px 13px;font-size:13px;}
+  .grd{display:none;margin-left:8px;white-space:nowrap;}
+  .box.show .grd{display:inline-flex;gap:4px;}
+  .gb{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;cursor:pointer;font-size:12px;font-weight:700;padding:2px 8px;font-family:var(--body);}
+  .gb.y.on{background:var(--ok);border-color:var(--ok);color:#fff;}
+  .gb.n.on{background:#C0392B;border-color:#C0392B;color:#fff;}
+  .gb:focus-visible{outline:3px solid var(--tram);outline-offset:1px;}
+  .tally{margin-top:9px;font-size:13px;font-weight:700;color:var(--cobalt-ink);min-height:1em;}
   .score b{color:var(--cobalt-ink);}
   footer{margin-top:44px;padding-top:16px;border-top:3px solid var(--cobalt);font-size:13px;color:var(--ink2);}
   @media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none !important; animation:none !important;}}
@@ -128,14 +135,56 @@
     ["The whole rescue kit — all five phrases from memory","Não {entendo||percebo} · Pode repetir? · Pode falar mais devagar? · Como se diz…? · O que significa…?"]
    ]};
 
+  /* v2.1: per-question self-grading, persisted */
+  var SCORES={};
+  try{SCORES=JSON.parse(localStorage.getItem('portuguese-test-bank-scores')||'{}')||{};}catch(e){SCORES={};}
+  function saveScores(){try{localStorage.setItem('portuguese-test-bank-scores',JSON.stringify(SCORES));}catch(e){}}
+
   function block(id, tag, h, why, qs, extra){
     var out='<div class="box'+(id==='place'?' place':'')+'" data-box="'+id+'">'
       +(tag?'<div class="wtag">'+tag+'</div>':'')
       +'<h2>'+h+'</h2><div class="why">'+why+'</div><ol>';
-    qs.forEach(function(p){out+='<li>'+esc(T(p[0]))+' <span class="a">→ '+esc(T(p[1]))+'</span></li>';});
-    out+='</ol><button class="tgl" data-t="'+id+'">Show answers</button>';
+    qs.forEach(function(p,i){out+='<li>'+esc(T(p[0]))+' <span class="a">→ '+esc(T(p[1]))+'</span>'
+      +'<span class="grd"><button class="gb y" type="button" data-box-id="'+id+'" data-q="'+i+'" data-grade="1" aria-label="I got question '+(i+1)+' right">✓</button>'
+      +'<button class="gb n" type="button" data-box-id="'+id+'" data-q="'+i+'" data-grade="0" aria-label="I got question '+(i+1)+' wrong">✗</button></span></li>';});
+    out+='</ol><button class="tgl" data-t="'+id+'">Show answers</button><div class="tally" data-tally="'+id+'"></div>';
     if(extra)out+='<div class="score">'+extra+'</div>';
     return out+'</div>';
+  }
+  function tallyOf(id,total){
+    var s=SCORES[id]||{}, done=0, good=0;
+    for(var k in s){if(s[k]===1){good++;done++;}else if(s[k]===0){done++;}}
+    return {done:done,good:good,total:total};
+  }
+  function qCount(id){
+    if(id==='place')return PLACEMENT.q.length;
+    if(id==='final')return FINAL.q.length;
+    var w=parseInt(id.slice(1),10); return TESTS[w-1].q.length;
+  }
+  function updateTally(id){
+    var el=document.querySelector('[data-tally="'+id+'"]'); if(!el)return;
+    var t=tallyOf(id,qCount(id));
+    if(!t.done){el.textContent='';}
+    else if(t.done<t.total){el.textContent='Marked '+t.done+' of '+t.total+' · '+t.good+' right so far';}
+    else{
+      var msg='Result: '+t.good+' / '+t.total;
+      if(id==='place'){
+        var week=0;
+        for(var w=0;w<8;w++){var c=0;for(var qi=w*3;qi<w*3+3;qi++){if((SCORES.place||{})[qi]===1)c++;}
+          if(c<2){week=w+1;break;}}
+        msg+= week? ' → re-enter at WEEK '+week+', day 1.' : ' → all weeks solid! Continue where you left off (or take the final).';
+      } else {
+        msg+= t.good>=Math.ceil(t.total*0.8) ? ' — solid, move on! 🎉' : (t.good>=t.total/2?' — redo the two weakest days.':' — repeat the week (that IS progress).');
+        if(t.good>=Math.ceil(t.total*0.8)&&window.__sparks)window.__sparks();
+      }
+      el.textContent=msg;
+    }
+    /* restore button states */
+    document.querySelectorAll('.gb[data-box-id="'+id+'"]').forEach(function(b){
+      var v=(SCORES[id]||{})[b.getAttribute('data-q')];
+      var on=(v!==undefined)&&String(v)===b.getAttribute('data-grade');
+      b.classList.toggle('on',on);
+    });
   }
   function render(){
     document.getElementById('vbr').classList.toggle('on',VAR==='br');
@@ -144,8 +193,15 @@
     TESTS.forEach(function(t){h+=block('t'+t.w,'Alternate weekly test','Week '+t.w+' — test B','10 new questions. Paper first, reveal after.',t.q);});
     h+=block('final','Alternate final',FINAL.h,FINAL.why,FINAL.q);
     document.getElementById('content').innerHTML=h;
+    ['place','t1','t2','t3','t4','t5','t6','t7','t8','final'].forEach(updateTally);
   }
   document.addEventListener('click',function(e){
+    var g=e.target.closest('.gb');
+    if(g){var id=g.getAttribute('data-box-id'), qi=g.getAttribute('data-q');
+      SCORES[id]=SCORES[id]||{};
+      var val=parseInt(g.getAttribute('data-grade'),10);
+      if(SCORES[id][qi]===val){delete SCORES[id][qi];}else{SCORES[id][qi]=val;}
+      saveScores(); updateTally(id); return;}
     var t=e.target.closest('[data-t]');
     if(t){var b=document.querySelector('[data-box="'+t.getAttribute('data-t')+'"]');
       b.classList.toggle('show'); t.textContent=b.classList.contains('show')?'Hide answers':'Show answers';}
