@@ -3,7 +3,7 @@
 // Single variant on purpose: it exercises the engines' no-variant-pills path.
 window.STUDY_MANIFESTS = window.STUDY_MANIFESTS || {};
 window.STUDY_MANIFESTS['es'] = {
-  id:'es', name:'Español', flag:'🇪🇸', langName:'Spanish',
+  id:'es', langName:'Spanish',   /* display name + flag live in projects/registry.js */
 
   variants:[
     { id:'es', label:'🇪🇸 Español', short:'🇪🇸 ES', ttsLocale:'es-ES', promptName:'European',

@@ -13,10 +13,8 @@ window.COURSE_PACKS['a2'] = {
   searchPlaceholder: 'Search days 57–112 — try: era, mais… do que, ontem…',
   dayOffset: 56,
   weekOffset: 8,
-  totalDays: 56,
   storageKey: 'portuguese-study-plan-a2',
   inboxApp: 'a2',
-  nextLevel: null,
   day1Note: 'A1 course (weeks 1–8, days 1–56) FULLY completed: greetings & introductions, numbers 0–100, days/months/dates, café & shopping & restaurant dialogues, rescue phrases, ser vs estar, gender/articles/plurals, family, adjectives, regular present tense + ter/ir/fazer/querer/poder, daily routine & clock times, question words, negation, ir+infinitive future, food & opinions (gostar/adorar/detestar/preferir de), pretérito perfeito (regular + fui/fiz/tive/estive), sequencing words, directions & locations, hobbies & frequency, weather, and a first 5–10 minute conversation.\nToday is day 57 — the first A2 day. Recap warm-up should pull from the A1 material above.',
   historyPreamble: 'A1 course (weeks 1–8, days 1–56) FULLY completed: greetings & introductions, numbers 0–100, days/months/dates, café & shopping & restaurant dialogues, rescue phrases, ser vs estar, gender/articles/plurals, family, adjectives, regular present tense + ter/ir/fazer/querer/poder, daily routine & clock times, question words, negation, ir+infinitive future, food & opinions (gostar/adorar/detestar/preferir de), pretérito perfeito (regular + fui/fiz/tive/estive), sequencing words, directions & locations, hobbies & frequency, weather, and a first 5–10 minute conversation.',
   courseDesc: 'my Portuguese journey — the A2 phase, days 57–112, after fully completing the A1 course ({V} Portuguese, A2 level)',
@@ -25,22 +23,9 @@ window.COURSE_PACKS['a2'] = {
   speakLevel: 'A1–A2-level',
   milestoneHalf: 'Halfway through A2 — 28 of 56 days! 🎉',
   milestoneFull: 'A2 complete — parabéns! B1 awaits 🎓',
-  milestoneWeek: 'Semana {W} completa — tile painted! 🎉',
   countComplete: 'A2 panel complete — parabéns! 🎉',
-  audioVocab: 'Dia {N}. Vocabulário.',
-  audioPhrases: 'Frases do dia.',
-  podName: 'Episódio',
-  progressTitle: 'Paint the panel',
-  progressSub: '7 checked days = 1 painted azulejo tile. Progress saves automatically.',
-  sectionSub: 'Tap a week, then tap a day to open its full lesson. Check the box when the day is done. Day 6 = test day, day 7 = story day (your big ElevenReader session).',
-  footerHtml: '<strong>Rules of the panel:</strong> never miss two days in a row · the speaking task counts double · a repeated week is progress, a skipped week isn\'t · when stuck, ask Claude — that\'s what I\'m here for. Boa sorte! 🇵🇹🇧🇷',
-  howHtml: '<div class="h"><b>1 · Learn (8 min)</b>Open today\'s card: read the mini-lesson, tap through the vocabulary (tap a row to reveal the translation — that\'s your flashcard drill).</div>'
-    +'<div class="h"><b>2 · Do (7 min)</b>Answer the exercises out loud or on paper, then hit "Show answers" and score yourself. Day 6 of every week is a real test.</div>'
-    +'<div class="h"><b>3 · Listen (5 min)</b>Copy the day\'s dialogue into ElevenReader (Portuguese voice), listen 2–3×, shadow it — then loop the Audio Lesson (vocab + key sentences) on any walk or commute.</div>'
-    +'<div class="h"><b>4 · Speak (5 min)</b>Do the speaking task out loud. Any day, paste the Claude prompt into a chat with me for drills, corrections, or conversation.</div>',
-  routineHtml: '<h3>🔁 Your ElevenReader listening routine (the smooth-study secret)</h3>'
-    +'<p><b>Keep everything you paste in your ElevenReader library</b> — it becomes your personal graded audio archive. Then layer it: play <b>today\'s</b> texts at slow speed (0.8–0.9×), replay <b>yesterday\'s audio lesson</b> at normal speed during breakfast, and replay <b>one story from 3–4 days ago</b> slightly faster (1.1×). That\'s spaced repetition for your ears at zero extra study cost.</p>'
-    +'<p><b>Rotate voices</b> — alternate between at least two Portuguese voices (one male, one female) so you don\'t get fluent in only one speaker. And each week ends with an <b>Episódio</b>: a 2–3 minute podcast at exactly your level, plus a dictation pack and a surprise scene. Loop the Episódio during chores all week — it deliberately previews one item from the next week so your ear meets it before your eyes do.</p>',
+  /* shared course furniture (howHtml, routineHtml, milestoneWeek, audio strings, …)
+     lives once in projects/pt/manifest.js → courseDefaults; a pack may override any field */
   weeks: [
 
   // ================= WEEK 9 (days 57–63) =================

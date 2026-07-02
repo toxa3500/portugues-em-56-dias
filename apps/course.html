@@ -236,22 +236,27 @@
 window.__BOOT=function(M){
   /* M = the active project's manifest (schema: API.md §7); course packs are injected by the loader below */
   var PID=M.id;
+  /* totalDays is DERIVED from the data — a pack edit can never desync the gate/ring counts */
+  for(var _pk in (window.COURSE_PACKS||{})){var _P=window.COURSE_PACKS[_pk],_n=0;
+    (_P.weeks||[]).forEach(function(w){_n+=w.days.length;}); _P.totalDays=_n;}
   var LEVEL=(M.levels[0]||{}).id;
   try{var _lv=localStorage.getItem(M.keys.activeLevel);if(_lv&&window.COURSE_PACKS&&window.COURSE_PACKS[_lv])LEVEL=_lv;}catch(e){}
   var PACK=(window.COURSE_PACKS||{})[LEVEL];
   if(!PACK){document.getElementById('weeks').textContent='Study pack missing — '+M.id+' course file for level "'+LEVEL+'" failed to load (see projects/'+M.id+'/content/).';return;}
+  /* pack field with manifest-level fallback (shared course furniture lives in M.courseDefaults) */
+  function pf(k){return PACK[k]!=null?PACK[k]:(M.courseDefaults||{})[k];}
   document.title=PACK.htmlTitle;
   document.getElementById('heroEyebrow').textContent=PACK.eyebrow;
   document.getElementById('heroH1').innerHTML=PACK.h1;
   document.getElementById('heroLede').textContent=PACK.lede;
   document.getElementById('secDays').textContent=PACK.sectionHeading;
   document.getElementById('q').setAttribute('placeholder',PACK.searchPlaceholder);
-  if(PACK.howHtml)document.getElementById('howBox').innerHTML=PACK.howHtml;
-  if(PACK.routineHtml)document.getElementById('routineBox').innerHTML=PACK.routineHtml;
-  if(PACK.progressTitle)document.getElementById('progTitle').textContent=PACK.progressTitle;
-  if(PACK.progressSub)document.getElementById('progSub').textContent=PACK.progressSub;
-  if(PACK.sectionSub)document.getElementById('secSub').textContent=PACK.sectionSub;
-  if(PACK.footerHtml)document.getElementById('footNote').innerHTML=PACK.footerHtml;
+  if(pf('howHtml'))document.getElementById('howBox').innerHTML=pf('howHtml');
+  if(pf('routineHtml'))document.getElementById('routineBox').innerHTML=pf('routineHtml');
+  if(pf('progressTitle'))document.getElementById('progTitle').textContent=pf('progressTitle');
+  if(pf('progressSub'))document.getElementById('progSub').textContent=pf('progressSub');
+  if(pf('sectionSub'))document.getElementById('secSub').textContent=pf('sectionSub');
+  if(pf('footerHtml'))document.getElementById('footNote').innerHTML=pf('footerHtml');
 
   /* ---- level switcher + gate: a level with gate:{prev,overrideKey} unlocks when the previous
          level's pack shows all its days done (or via the persisted override) ---- */
@@ -386,7 +391,7 @@ window.__BOOT=function(M){
   function audioOf(d){
     var parts=[];
     if(d.voc && d.voc.length){
-      parts.push((PACK.audioVocab||'Dia {N}. Vocabulário.').replace('{N}',String(d._num)));
+      parts.push((pf('audioVocab')||'Dia {N}. Vocabulário.').replace('{N}',String(d._num)));
       d.voc.forEach(function(p){
         var pt=T(stripHtml(p[0])).replace(/→/g,',');
         var en=T(stripHtml(p[1]));
@@ -395,7 +400,7 @@ window.__BOOT=function(M){
     }
     var sents=sentencesOf(d);
     if(sents.length){
-      parts.push(PACK.audioPhrases||'Frases do dia.');
+      parts.push(pf('audioPhrases')||'Frases do dia.');
       sents.forEach(function(s2){parts.push(pnct(s2)+' … '+pnct(s2));});
     }
     return parts.length?parts.join('\n'):'';
@@ -446,7 +451,7 @@ window.__BOOT=function(M){
     return 'Dictation coach ('+langFull()+', '+PACK.stage.replace('{W}',String(wi+1+PACK.weekOffset))+'). Step 1: write me 5 NEW numbered dictation sentences using ONLY the material below — short and natural. Step 2: I will paste them into ElevenReader, listen WITHOUT reading, and type back what I hear. Step 3: compare my transcription with your originals, mark every difference, and explain the sound rule behind each mistake.\n\n=== MATERIAL I HAVE COVERED SO FAR ===\n'+weekHistory(wi)+'\n\nStay strictly within this material.';
   }
   function podPrompt(wi){
-    return 'Write me a brand-new 2-minute podcast episode ("'+(PACK.podName||'Episódio')+'") in '+langFull()+' at exactly my level ('+PACK.stage.replace('{W}',String(wi+1+PACK.weekOffset))+'). Style: warm spoken monologue, a little funny, short sentences, deliberate repetition of key structures, one or two rhetorical questions to me, and end with ONE preview word for the following week. Output ONLY the '+M.langName+' text so I can paste it straight into ElevenReader. Use ONLY the material below.\n\n=== MATERIAL I HAVE COVERED SO FAR ===\n'+weekHistory(wi)+'\n\nStay strictly within this material.';
+    return 'Write me a brand-new 2-minute podcast episode ("'+(pf('podName')||'Episódio')+'") in '+langFull()+' at exactly my level ('+PACK.stage.replace('{W}',String(wi+1+PACK.weekOffset))+'). Style: warm spoken monologue, a little funny, short sentences, deliberate repetition of key structures, one or two rhetorical questions to me, and end with ONE preview word for the following week. Output ONLY the '+M.langName+' text so I can paste it straight into ElevenReader. Use ONLY the material below.\n\n=== MATERIAL I HAVE COVERED SO FAR ===\n'+weekHistory(wi)+'\n\nStay strictly within this material.';
   }
 
   // ---------- DATA: weeks 1–8 ----------
@@ -522,9 +527,9 @@ window.__BOOT=function(M){
       var X=EXTRAS[wi];
       if(X){
         out+='<div class="extras"><h4>Weekly extras — more fuel for ElevenReader & Claude</h4>'
-          +'<div class="xsub">Use these across the whole week: the '+(PACK.podName||'Episódio')+' on repeat during chores, the dictation once, the surprise scene on any brave day.</div>';
+          +'<div class="xsub">Use these across the whole week: the '+(pf('podName')||'Episódio')+' on repeat during chores, the dictation once, the surprise scene on any brave day.</div>';
         // Podcast
-        out+='<div class="blk listen"><div class="bh">🎙️ '+(PACK.podName||'Episódio')+' '+(wn+PACK.weekOffset)+' — your weekly podcast (2–3 min)</div>'
+        out+='<div class="blk listen"><div class="bh">🎙️ '+(pf('podName')||'Episódio')+' '+(wn+PACK.weekOffset)+' — your weekly podcast (2–3 min)</div>'
           +'<div class="txt">'+esc(T(X.pod))+'</div>'
           +'<button class="playtx" type="button" data-playpod="'+wn+'">▶ Play episode (device voice)</button>'
           +'<button class="copy" type="button" data-copy="pod-'+wn+'">Copy episode for ElevenReader</button> '
@@ -604,7 +609,7 @@ window.__BOOT=function(M){
         var wkDone=WEEKS[wn2-1].days.every(function(d){return state.days[d._id];});
         var total=0; for(var k in state.days){if(state.days[k])total++;}
         if(total===PACK.totalDays){if(window.__sparks)window.__sparks();toast(PACK.milestoneFull);}
-        else if(wkDone){if(window.__sparks)window.__sparks();toast((PACK.milestoneWeek||'Week {W} complete — tile painted! 🎉').replace('{W}',String(wn2+PACK.weekOffset)));}
+        else if(wkDone){if(window.__sparks)window.__sparks();toast((pf('milestoneWeek')||'Week {W} complete — tile painted! 🎉').replace('{W}',String(wn2+PACK.weekOffset)));}
         else if(total===Math.round(PACK.totalDays/2)){if(window.__sparks)window.__sparks();toast(PACK.milestoneHalf);}
       }
     }

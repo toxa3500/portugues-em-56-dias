@@ -3,7 +3,7 @@
    pt keeps its original (v2.x) 'portuguese-*' storage key names so existing progress is untouched. */
 window.STUDY_MANIFESTS = window.STUDY_MANIFESTS || {};
 window.STUDY_MANIFESTS['pt'] = {
-  id:'pt', name:'Português', flag:'🇵🇹', langName:'Portuguese',
+  id:'pt', langName:'Portuguese',   /* display name + flag live in projects/registry.js */
 
   /* variants — ORDER IS LOAD-BEARING: content token {a||b} resolves a=variants[0], b=variants[1] */
   variants:[
@@ -51,6 +51,25 @@ window.STUDY_MANIFESTS['pt'] = {
                  tile:{icon:'📖', title:'Grammar compendium', desc:'every rule from the course on one printable page'} },
     tests:     { file:'content/tests.js', tag:'tests',
                  tile:{icon:'🧪', title:'Test bank', desc:'placement test, alternate weekly tests, and the final — tap ✓/✗ to score'} }
+  },
+
+  /* shared course-book furniture — every course pack falls back to these (a pack may override any) */
+  courseDefaults:{
+    milestoneWeek: 'Semana {W} completa — tile painted! 🎉',
+    audioVocab: 'Dia {N}. Vocabulário.',
+    audioPhrases: 'Frases do dia.',
+    podName: 'Episódio',
+    progressTitle: 'Paint the panel',
+    progressSub: '7 checked days = 1 painted azulejo tile. Progress saves automatically.',
+    sectionSub: 'Tap a week, then tap a day to open its full lesson. Check the box when the day is done. Day 6 = test day, day 7 = story day (your big ElevenReader session).',
+    footerHtml: '<strong>Rules of the panel:</strong> never miss two days in a row · the speaking task counts double · a repeated week is progress, a skipped week isn\'t · when stuck, ask Claude — that\'s what I\'m here for. Boa sorte! 🇵🇹🇧🇷',
+    howHtml: '<div class="h"><b>1 · Learn (8 min)</b>Open today\'s card: read the mini-lesson, tap through the vocabulary (tap a row to reveal the translation — that\'s your flashcard drill).</div>'
+      +'<div class="h"><b>2 · Do (7 min)</b>Answer the exercises out loud or on paper, then hit "Show answers" and score yourself. Day 6 of every week is a real test.</div>'
+      +'<div class="h"><b>3 · Listen (5 min)</b>Copy the day\'s dialogue into ElevenReader (Portuguese voice), listen 2–3×, shadow it — then loop the Audio Lesson (vocab + key sentences) on any walk or commute.</div>'
+      +'<div class="h"><b>4 · Speak (5 min)</b>Do the speaking task out loud. Any day, paste the Claude prompt into a chat with me for drills, corrections, or conversation.</div>',
+    routineHtml: '<h3>🔁 Your ElevenReader listening routine (the smooth-study secret)</h3>'
+      +'<p><b>Keep everything you paste in your ElevenReader library</b> — it becomes your personal graded audio archive. Then layer it: play <b>today\'s</b> texts at slow speed (0.8–0.9×), replay <b>yesterday\'s audio lesson</b> at normal speed during breakfast, and replay <b>one story from 3–4 days ago</b> slightly faster (1.1×). That\'s spaced repetition for your ears at zero extra study cost.</p>'
+      +'<p><b>Rotate voices</b> — alternate between at least two Portuguese voices (one male, one female) so you don\'t get fluent in only one speaker. And each week ends with an <b>Episódio</b>: a 2–3 minute podcast at exactly your level, plus a dictation pack and a surprise scene. Loop the Episódio during chores all week — it deliberately previews one item from the next week so your ear meets it before your eyes do.</p>'
   },
 
   /* dashboard hero */

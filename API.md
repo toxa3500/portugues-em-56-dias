@@ -175,24 +175,27 @@ window.STUDY_PROJECTS = [
 ```js
 window.STUDY_MANIFESTS = window.STUDY_MANIFESTS || {};
 window.STUDY_MANIFESTS['pt'] = {
-  id, name, flag, langName,           // langName feeds engine-built Claude prompts
+  id, langName,                       // langName feeds engine-built Claude prompts; display name/flag live in registry.js
   variants:[ { id, label, short, ttsLocale, promptName, vnote } /* ORDER = token branches */ ],
   defaultVariant, variantLabel, variantHint, ttsLang,
   levels:[ { id, file, label,
              gate?:{ prev, overrideKey, lockedLabel, note /* may contain <a data-unlock> */ } } ],
   keys:{ activeLevel, flashcards, journal, testScores, testVariant,
          listeningVariant, variantFallback, dashCelebrated },
+         // INVARIANT: variantFallback must equal the FIRST level's pack storageKey — it is the
+         // saved state whose `variant` seeds the lab/test-bank (and other levels) on first visit
   apps:{ course:{tag,tile}, flashcards:{file,tag,tile}, journal:{file,tag,tile},
          listening:{file,tag,tile}, grammar:{file,tag,tile}, tests:{file,tag,tile} },
          // tile = {icon,title,desc} → the dashboard's library links
-  dash:{ eyebrow, lede }
+  courseDefaults:{ /* optional: shared course-book furniture every pack falls back to —
+                      milestoneWeek('{W}'), audioVocab('{N}'), audioPhrases, podName, progressTitle,
+                      progressSub, sectionSub, footerHtml, howHtml, routineHtml */ },
+  dash:{ title, eyebrow, lede }       // title → the dashboard's <title>
 };
 ```
 
 ### Course packs — `window.COURSE_PACKS[levelId]` (one file per level, listed in `levels[]`)
-All v2.2 fields keep their names: `id, level, htmlTitle, eyebrow, h1(HTML), lede, sectionHeading, searchPlaceholder, dayOffset, weekOffset, totalDays, storageKey, inboxApp, nextLevel, day1Note, historyPreamble, courseDesc('{V}'→variant promptName), strictClose, stage('{W}'→absolute week), speakLevel, milestoneHalf, milestoneFull, weeks, extras`.
-
-v3 additions (page furniture + target-language strings, all per pack): `milestoneWeek('{W}')`, `countComplete`, `audioVocab('{N}'→day number)`, `audioPhrases`, `podName`, `progressTitle`, `progressSub`, `sectionSub`, `footerHtml`, `howHtml`, `routineHtml`.
+Fields: `id, level, htmlTitle, eyebrow, h1(HTML), lede, sectionHeading, searchPlaceholder, dayOffset, weekOffset, storageKey, inboxApp, day1Note, historyPreamble, courseDesc('{V}'→variant promptName), strictClose, stage('{W}'→absolute week), speakLevel, milestoneHalf, milestoneFull, countComplete, weeks, extras` — plus any `courseDefaults` field (above) it wants to override per level. **The total day count is DERIVED by the engines** (sum of `weeks[].days` lengths) — there is no `totalDays` field to keep in sync, and level chaining is expressed only by `levels[].gate.prev` in the manifest.
 
 `weeks:[ {title, goal, days:[{t,f,les,voc,ex,test?,lis,spk,cp?}]} ]` and `extras:[ {pod, dict:[…], scen:{title,setup,role,dlg}} ]` — **any number of weeks, any days per week**; the engine derives every count, day number, and progress tile from the data.
 

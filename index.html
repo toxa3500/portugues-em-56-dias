@@ -233,6 +233,8 @@ window.__BOOT=function(M){
 
     /* --- course book (level-aware: shows the ACTIVE study pack's progress) --- */
     var PACKS=window.COURSE_PACKS||{};
+    /* totalDays is DERIVED from the data (same rule as the course engine) */
+    for(var pk0 in PACKS){var P0=PACKS[pk0],n0=0;(P0.weeks||[]).forEach(function(w0){n0+=w0.days.length;});P0.totalDays=n0;}
     var lvl=(M.levels[0]||{}).id;
     try{var _lv=localStorage.getItem(M.keys.activeLevel);if(_lv&&PACKS[_lv])lvl=_lv;}catch(e){}
     var AP=PACKS[lvl]||{weeks:[],totalDays:56,weekOffset:0,storageKey:''};
