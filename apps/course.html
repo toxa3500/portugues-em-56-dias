@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Português em 56 Dias — Complete Self-Contained Course</title>
+<title>Course Book</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -171,7 +171,7 @@
   .spark{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:999;animation:sparkfall .9s ease-out forwards;}
   @keyframes sparkfall{to{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0;}}
 </style>
-<script>try{var _t=localStorage.getItem('portuguese-theme');if(_t==='dark'||(_t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.className+=' dark';}catch(e){}</script>
+<script>try{var _t=localStorage.getItem('study-theme');if(_t==null){_t=localStorage.getItem('portuguese-theme');if(_t!=null)localStorage.setItem('study-theme',_t);}if(_t==='dark'||(_t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.className+=' dark';}catch(e){}</script>
 </head>
 <body>
 <div class="tile-strip" id="tileStrip" aria-hidden="true"></div>
@@ -180,25 +180,28 @@
     <div class="eyebrow" id="heroEyebrow">56-day self-contained course · Total beginner · ≤ 25 min/day · No apps needed</div>
     <h1 id="heroH1">Português em 56 dias — <em>just you, Claude &amp; ElevenReader</em></h1>
     <p class="lede" id="heroLede">Every lesson, word list, exercise, and test lives right here on this page. ElevenReader is your ears and pronunciation model; Claude is your tutor, examiner, and — in week 8 — your first conversation partner. Nothing else to install.</p>
-    <div class="variant" role="group" aria-label="Choose study level">
+    <div class="variant" role="group" aria-label="Choose language project" id="projRow">
+      <span class="label">Language</span>
+      <span id="projPills" style="display:contents"></span>
+      <span class="vnote" id="projNote" hidden></span>
+    </div>
+    <div class="variant" role="group" aria-label="Choose study level" id="lvlRow">
       <span class="label">Level</span>
-      <button id="lvlA1" type="button">A1 · days 1–56</button>
-      <button id="lvlA2" type="button">A2 · days 57–112</button>
+      <span id="lvlPills" style="display:contents"></span>
       <span class="vnote" id="lvlnote" hidden></span>
     </div>
-    <div class="variant" role="group" aria-label="Choose Portuguese variant">
-      <span class="label">Which Portuguese?</span>
-      <button id="btnBR" type="button">🇧🇷 Brazilian</button>
-      <button id="btnEU" type="button">🇵🇹 European</button>
-      <span class="vnote" id="vnote">Pick one — the lessons, dialogues, and listening texts below adapt automatically (word choice and forms differ slightly). Defaulting to Brazilian until you choose.</span>
+    <div class="variant" role="group" aria-label="Choose language variant" id="varRow">
+      <span class="label" id="varLabel"></span>
+      <span id="varPills" style="display:contents"></span>
+      <span class="vnote" id="vnote"></span>
     </div>
-    <div class="how">
+    <div class="how" id="howBox">
       <div class="h"><b>1 · Learn (8 min)</b>Open today's card: read the mini-lesson, tap through the vocabulary (tap a row to reveal the translation — that's your flashcard drill).</div>
       <div class="h"><b>2 · Do (7 min)</b>Answer the exercises out loud or on paper, then hit "Show answers" and score yourself. Day 6 of every week is a real test.</div>
       <div class="h"><b>3 · Listen (5 min)</b>Copy the day's dialogue into ElevenReader (Portuguese voice), listen 2–3×, shadow it — then loop the Audio Lesson (vocab + key sentences) on any walk or commute.</div>
       <div class="h"><b>4 · Speak (5 min)</b>Do the speaking task out loud. Any day, paste the Claude prompt into a chat with me for drills, corrections, or conversation.</div>
     </div>
-    <div class="routine">
+    <div class="routine" id="routineBox">
       <h3>🔁 Your ElevenReader listening routine (the smooth-study secret)</h3>
       <p><b>Keep everything you paste in your ElevenReader library</b> — it becomes your personal graded audio archive. Then layer it: play <b>today's</b> texts at slow speed (0.8–0.9×), replay <b>yesterday's audio lesson</b> at normal speed during breakfast, and replay <b>one story from 3–4 days ago</b> slightly faster (1.1×). That's spaced repetition for your ears at zero extra study cost.</p>
       <p><b>Rotate voices</b> — alternate between at least two Portuguese voices (one male, one female) so you don't get fluent in only one speaker. And each week ends with an <b>Episódio</b>: a 2–3 minute podcast at exactly your level, plus a dictation pack and a surprise scene. Loop the Episódio during chores all week — it deliberately previews one item from the next week so your ear meets it before your eyes do.</p>
@@ -206,14 +209,14 @@
   </header>
 
   <section class="progress" aria-label="Progress">
-    <h2>Paint the panel</h2>
-    <p class="sub">7 checked days = 1 painted azulejo tile. Progress saves automatically.</p>
+    <h2 id="progTitle">Paint the panel</h2>
+    <p class="sub" id="progSub">7 checked days = 1 painted azulejo tile. Progress saves automatically.</p>
     <div class="tiles" id="tiles"></div>
     <div class="count" id="countLine">0 of 8 weeks · 0 of 56 days</div>
   </section>
 
   <h2 class="sec" id="secDays">The 56 days</h2>
-  <p class="sec-sub">Tap a week, then tap a day to open its full lesson. Check the box when the day is done. Day 6 = test day, day 7 = story day (your big ElevenReader session).</p>
+  <p class="sec-sub" id="secSub">Tap a week, then tap a day to open its full lesson. Check the box when the day is done. Day 6 = test day, day 7 = story day (your big ElevenReader session).</p>
   <div class="toolrow">
     <input id="q" type="search" placeholder="Search the 56 days — try: café, ser, numbers…" aria-label="Search the course">
     <button id="todayBtn" type="button" title="Jump to your current day (from your tutor progress)">📍 Today</button>
@@ -221,47 +224,65 @@
   <div id="weeks"></div>
 
   <footer>
-    <p><strong>Rules of the panel:</strong> never miss two days in a row · the speaking task counts double · a repeated week is progress, a skipped week isn't · when stuck, ask Claude — that's what I'm here for. Boa sorte! 🇵🇹🇧🇷</p>
+    <p id="footNote"><strong>Rules of the panel:</strong> never miss two days in a row · the speaking task counts double · a repeated week is progress, a skipped week isn't · when stuck, ask Claude — that's what I'm here for. Boa sorte! 🇵🇹🇧🇷</p>
   </footer>
 </div>
 
-<script src="packs/pt-a1.js"></script>
-<script src="packs/pt-a2.js"></script>
-<script src="../progress-data.js"></script>
+<script src="../projects/registry.js"></script>
 <script src="../claude-inbox.js"></script>
 <script>
-(function(){
-  /* ---- active study pack (schema: API.md §7) ---- */
-  var LEVEL='a1';
-  try{var _lv=localStorage.getItem('portuguese-active-level');if(_lv&&window.COURSE_PACKS&&window.COURSE_PACKS[_lv])LEVEL=_lv;}catch(e){}
+window.__BOOT=function(M){
+  /* M = the active project's manifest (schema: API.md §7); course packs are injected by the loader below */
+  var PID=M.id;
+  var LEVEL=(M.levels[0]||{}).id;
+  try{var _lv=localStorage.getItem(M.keys.activeLevel);if(_lv&&window.COURSE_PACKS&&window.COURSE_PACKS[_lv])LEVEL=_lv;}catch(e){}
   var PACK=(window.COURSE_PACKS||{})[LEVEL];
-  if(!PACK){document.getElementById('weeks').textContent='Study pack missing — apps/packs/pt-'+LEVEL+'.js failed to load.';return;}
+  if(!PACK){document.getElementById('weeks').textContent='Study pack missing — '+M.id+' course file for level "'+LEVEL+'" failed to load (see projects/'+M.id+'/content/).';return;}
   document.title=PACK.htmlTitle;
   document.getElementById('heroEyebrow').textContent=PACK.eyebrow;
   document.getElementById('heroH1').innerHTML=PACK.h1;
   document.getElementById('heroLede').textContent=PACK.lede;
   document.getElementById('secDays').textContent=PACK.sectionHeading;
   document.getElementById('q').setAttribute('placeholder',PACK.searchPlaceholder);
+  if(PACK.howHtml)document.getElementById('howBox').innerHTML=PACK.howHtml;
+  if(PACK.routineHtml)document.getElementById('routineBox').innerHTML=PACK.routineHtml;
+  if(PACK.progressTitle)document.getElementById('progTitle').textContent=PACK.progressTitle;
+  if(PACK.progressSub)document.getElementById('progSub').textContent=PACK.progressSub;
+  if(PACK.sectionSub)document.getElementById('secSub').textContent=PACK.sectionSub;
+  if(PACK.footerHtml)document.getElementById('footNote').innerHTML=PACK.footerHtml;
 
-  /* ---- level switcher + gate: A2 unlocks when A1 is 56/56 (or via override) ---- */
-  function a1Complete(){
-    try{var s=JSON.parse(localStorage.getItem('portuguese-study-plan-v3')||'{}'),n=0;
-      var dd=s.days||{}; for(var k in dd){if(dd[k])n++;} return n>=56;}catch(e){return false;}
+  /* ---- level switcher + gate: a level with gate:{prev,overrideKey} unlocks when the previous
+         level's pack shows all its days done (or via the persisted override) ---- */
+  function packDone(lid){
+    var P=window.COURSE_PACKS[lid]; if(!P)return false;
+    try{var s=JSON.parse(localStorage.getItem(P.storageKey)||'{}'),n=0;
+      var dd=s.days||{}; for(var k in dd){if(dd[k])n++;} return n>=P.totalDays;}catch(e){return false;}
   }
-  function a2Unlocked(){try{return a1Complete()||localStorage.getItem('portuguese-a2-unlocked')==='1';}catch(e){return false;}}
-  function setLevel(lv){try{localStorage.setItem('portuguese-active-level',lv);}catch(e){} location.reload();}
+  function lvlDef(id){for(var i=0;i<M.levels.length;i++){if(M.levels[i].id===id)return M.levels[i];}return null;}
+  function lvlUnlocked(lv){
+    if(!lv||!lv.gate)return true;
+    var ok=packDone(lv.gate.prev);
+    try{ok=ok||localStorage.getItem(lv.gate.overrideKey)==='1';}catch(e){}
+    return ok;
+  }
+  function setLevel(lv){try{localStorage.setItem(M.keys.activeLevel,lv);}catch(e){} location.reload();}
   (function(){
-    var b1=document.getElementById('lvlA1'), b2=document.getElementById('lvlA2');
-    b1.classList.toggle('on',LEVEL==='a1'); b2.classList.toggle('on',LEVEL==='a2');
-    if(!a2Unlocked())b2.textContent='🔒 A2 · days 57–112';
-    b1.addEventListener('click',function(){if(LEVEL!=='a1')setLevel('a1');});
-    b2.addEventListener('click',function(){
-      if(LEVEL==='a2')return;
-      if(a2Unlocked()){setLevel('a2');return;}
-      var note=document.getElementById('lvlnote'); note.hidden=false;
-      note.innerHTML='A2 unlocks when all 56 A1 days are checked — keep painting the panel! Or <a href="#" id="unlockA2">unlock early</a> if you know what you\'re doing.';
-      document.getElementById('unlockA2').addEventListener('click',function(ev){ev.preventDefault();
-        try{localStorage.setItem('portuguese-a2-unlocked','1');}catch(e){} setLevel('a2');});
+    var row=document.getElementById('lvlRow'), box=document.getElementById('lvlPills');
+    if(M.levels.length<2){row.hidden=true;return;}
+    M.levels.forEach(function(lv){
+      var b=document.createElement('button'); b.type='button';
+      b.textContent=(lv.id===LEVEL||lvlUnlocked(lv))?lv.label:((lv.gate&&lv.gate.lockedLabel)||'🔒 '+lv.label);
+      b.classList.toggle('on',lv.id===LEVEL);
+      b.addEventListener('click',function(){
+        if(lv.id===LEVEL)return;
+        if(lvlUnlocked(lv)){setLevel(lv.id);return;}
+        var note=document.getElementById('lvlnote'); note.hidden=false;
+        note.innerHTML=(lv.gate&&lv.gate.note)||'Locked.';
+        var a=note.querySelector('[data-unlock]');
+        if(a)a.addEventListener('click',function(ev){ev.preventDefault();
+          try{localStorage.setItem(lv.gate.overrideKey,'1');}catch(e){} setLevel(lv.id);});
+      });
+      box.appendChild(b);
     });
   })();
 
@@ -275,23 +296,27 @@
   var strip=document.getElementById('tileStrip'), s='';
   for(var i=0;i<40;i++){s+=tileSVG('#17497E');} strip.innerHTML=s;
   var tilesEl=document.getElementById('tiles'), tt='';
-  for(var w=1;w<=8;w++){tt+='<div class="tile" data-tile="'+w+'">'+tileSVG('#17497E')+'<span class="wk">W'+(w+PACK.weekOffset)+'</span></div>';}
+  for(var w=1;w<=PACK.weeks.length;w++){tt+='<div class="tile" data-tile="'+w+'">'+tileSVG('#17497E')+'<span class="wk">W'+(w+PACK.weekOffset)+'</span></div>';}
   tilesEl.innerHTML=tt;
 
-  // Variant token: {brazilian||european}
-  var VAR='br';
-  function T(s){return s.replace(/\{([^|{}]*)\|\|([^}]*)\}/g, function(m,a,b){return VAR==='eu'?b:a;});}
+  // Variant token {a||b}: a = variants[0], b = variants[1] (manifest order is load-bearing)
+  var VARIDX=0, VAR=(M.variants[0]||{}).id;
+  function varIdx(id){for(var i=0;i<M.variants.length;i++){if(M.variants[i].id===id)return i;}return 0;}
+  function setVar(id){VARIDX=varIdx(id); VAR=M.variants[VARIDX].id;}
+  function activeVariant(){return M.variants[VARIDX]||M.variants[0]||{};}
+  setVar(M.defaultVariant);
+  function T(s){return s.replace(/\{([^|{}]*)\|\|([^}]*)\}/g, function(m,a,b){return VARIDX===1?b:a;});}
 
   /* ---- v2.1: device TTS (backup to ElevenReader) ---- */
   var voices=[];
   function loadVoices(){try{voices=window.speechSynthesis?speechSynthesis.getVoices():[];}catch(e){voices=[];}}
   if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
-  function ptVoice(){var want=(VAR==='eu'?'pt-pt':'pt-br');
+  function ptVoice(){var want=(activeVariant().ttsLocale||'').toLowerCase();
     for(var i=0;i<voices.length;i++){var l=(voices[i].lang||'').replace('_','-').toLowerCase();if(l===want)return voices[i];}
-    for(var j=0;j<voices.length;j++){if(((voices[j].lang||'').toLowerCase()).indexOf('pt')===0)return voices[j];}
+    for(var j=0;j<voices.length;j++){if(((voices[j].lang||'').toLowerCase()).indexOf(M.ttsLang)===0)return voices[j];}
     return null;}
   function sayUtter(txt){var u=new SpeechSynthesisUtterance(txt);
-    var v=ptVoice();if(v){u.voice=v;u.lang=v.lang;}else{u.lang=(VAR==='eu'?'pt-PT':'pt-BR');}
+    var v=ptVoice();if(v){u.voice=v;u.lang=v.lang;}else{u.lang=activeVariant().ttsLocale||M.ttsLang;}
     u.rate=0.9;speechSynthesis.speak(u);}
   function speak(txt){if(!window.speechSynthesis||!txt)return;
     try{speechSynthesis.cancel();
@@ -362,7 +387,7 @@
   function audioOf(d){
     var parts=[];
     if(d.voc && d.voc.length){
-      parts.push('Dia '+d._num+'. Vocabulário.');
+      parts.push((PACK.audioVocab||'Dia {N}. Vocabulário.').replace('{N}',String(d._num)));
       d.voc.forEach(function(p){
         var pt=T(stripHtml(p[0])).replace(/→/g,',');
         var en=T(stripHtml(p[1]));
@@ -371,7 +396,7 @@
     }
     var sents=sentencesOf(d);
     if(sents.length){
-      parts.push('Frases do dia.');
+      parts.push(PACK.audioPhrases||'Frases do dia.');
       sents.forEach(function(s2){parts.push(pnct(s2)+' … '+pnct(s2));});
     }
     return parts.length?parts.join('\n'):'';
@@ -402,7 +427,7 @@
     if(d.cp){
       return T(d.cp)+'\n\n'+groundingOf(d)+'\n\nStay strictly within this material — never use grammar or words I have not covered yet.';
     }
-    return 'You are my personal Portuguese tutor on day '+d._num+' of '+PACK.courseDesc.replace('{V}',variantName())+'. Ground everything ONLY in the material below — never introduce grammar or vocabulary I have not covered yet.\n\n'
+    return 'You are my personal '+M.langName+' tutor on day '+d._num+' of '+PACK.courseDesc.replace('{V}',variantName())+'. Ground everything ONLY in the material below — never introduce grammar or vocabulary I have not covered yet.\n\n'
       +groundingOf(d)
       +'\n\n=== RUN THIS SESSION step by step, one message at a time ===\n'
       +'1) RECAP WARM-UP — 3 quick questions from the ALREADY COVERED material (prefer items from 2–7 days ago: spaced repetition). Wait for each answer; correct gently.\n'
@@ -412,16 +437,17 @@
       +PACK.strictClose;
   }
   function weekHistory(wi){return historyUpTo(wi+1,0);}
-  function variantName(){return VAR==='eu'?'European':'Brazilian';}
+  function variantName(){return activeVariant().promptName||'';}
+  function langFull(){return (M.variants.length>1?variantName()+' ':'')+M.langName;}
   function scenPrompt(wi){
     var sc=EXTRAS[wi].scen;
-    return 'Surprise role-play in '+variantName()+' Portuguese ('+PACK.stage.replace('{W}',String(wi+1+PACK.weekOffset))+'). Scenario: '+T(sc.setup)+' You play '+sc.role+'; I play myself. Speak ONLY simple '+PACK.speakLevel+' Portuguese, ONE short line at a time, and wait for my reply. I have NOT prepared this scenario — that is the point — so keep me afloat with small hints if I stall. Collect my mistakes and give gentle corrections in English at the end. Start now.\n\n=== MATERIAL I HAVE COVERED SO FAR ===\n'+weekHistory(wi)+'\n\nStay strictly within this material — never use grammar or words I have not covered.';
+    return 'Surprise role-play in '+langFull()+' ('+PACK.stage.replace('{W}',String(wi+1+PACK.weekOffset))+'). Scenario: '+T(sc.setup)+' You play '+sc.role+'; I play myself. Speak ONLY simple '+PACK.speakLevel+' '+M.langName+', ONE short line at a time, and wait for my reply. I have NOT prepared this scenario — that is the point — so keep me afloat with small hints if I stall. Collect my mistakes and give gentle corrections in English at the end. Start now.\n\n=== MATERIAL I HAVE COVERED SO FAR ===\n'+weekHistory(wi)+'\n\nStay strictly within this material — never use grammar or words I have not covered.';
   }
   function dictPrompt(wi){
-    return 'Dictation coach ('+variantName()+' Portuguese, '+PACK.stage.replace('{W}',String(wi+1+PACK.weekOffset))+'). Step 1: write me 5 NEW numbered dictation sentences using ONLY the material below — short and natural. Step 2: I will paste them into ElevenReader, listen WITHOUT reading, and type back what I hear. Step 3: compare my transcription with your originals, mark every difference, and explain the sound rule behind each mistake.\n\n=== MATERIAL I HAVE COVERED SO FAR ===\n'+weekHistory(wi)+'\n\nStay strictly within this material.';
+    return 'Dictation coach ('+langFull()+', '+PACK.stage.replace('{W}',String(wi+1+PACK.weekOffset))+'). Step 1: write me 5 NEW numbered dictation sentences using ONLY the material below — short and natural. Step 2: I will paste them into ElevenReader, listen WITHOUT reading, and type back what I hear. Step 3: compare my transcription with your originals, mark every difference, and explain the sound rule behind each mistake.\n\n=== MATERIAL I HAVE COVERED SO FAR ===\n'+weekHistory(wi)+'\n\nStay strictly within this material.';
   }
   function podPrompt(wi){
-    return 'Write me a brand-new 2-minute podcast episode ("Episódio") in '+variantName()+' Portuguese at exactly my level ('+PACK.stage.replace('{W}',String(wi+1+PACK.weekOffset))+'). Style: warm spoken monologue, a little funny, short sentences, deliberate repetition of key structures, one or two rhetorical questions to me, and end with ONE preview word for the following week. Output ONLY the Portuguese text so I can paste it straight into ElevenReader. Use ONLY the material below.\n\n=== MATERIAL I HAVE COVERED SO FAR ===\n'+weekHistory(wi)+'\n\nStay strictly within this material.';
+    return 'Write me a brand-new 2-minute podcast episode ("'+(PACK.podName||'Episódio')+'") in '+langFull()+' at exactly my level ('+PACK.stage.replace('{W}',String(wi+1+PACK.weekOffset))+'). Style: warm spoken monologue, a little funny, short sentences, deliberate repetition of key structures, one or two rhetorical questions to me, and end with ONE preview word for the following week. Output ONLY the Portuguese text so I can paste it straight into ElevenReader. Use ONLY the material below.\n\n=== MATERIAL I HAVE COVERED SO FAR ===\n'+weekHistory(wi)+'\n\nStay strictly within this material.';
   }
 
   // ---------- DATA: weeks 1–8 ----------
@@ -450,7 +476,7 @@
 
   // ---------- build ----------
   function build(){
-    var out='';
+    var out='', cum=0;
     WEEKS.forEach(function(wk,wi){
       var wn=wi+1;
       out+='<div class="week" data-week="'+wn+'">'
@@ -459,7 +485,7 @@
         +'<span class="meta"><span class="wbar"><i data-wbar="'+wn+'"></i></span><span class="wcount" data-wcount="'+wn+'"></span><span class="chev">▼</span></span></button>'
         +'<div class="week-body"><div class="week-goal"><b>Goal:</b> '+wk.goal+'</div>';
       wk.days.forEach(function(d,di){
-        var id='w'+wn+'d'+(di+1), dnum=(wi*7)+di+1+PACK.dayOffset;
+        var id='w'+wn+'d'+(di+1), dnum=(++cum)+PACK.dayOffset;
         d._id=id; d._num=dnum; d._wi=wi; d._di=di;
         out+='<div class="day" data-day="'+id+'"><div class="day-head" data-dopen="'+id+'">'
           +'<input type="checkbox" id="'+id+'" data-id="'+id+'" aria-label="Mark '+T(d.t)+' done">'
@@ -497,9 +523,9 @@
       var X=EXTRAS[wi];
       if(X){
         out+='<div class="extras"><h4>Weekly extras — more fuel for ElevenReader & Claude</h4>'
-          +'<div class="xsub">Use these across the whole week: the Episódio on repeat during chores, the dictation once, the surprise scene on any brave day.</div>';
+          +'<div class="xsub">Use these across the whole week: the '+(PACK.podName||'Episódio')+' on repeat during chores, the dictation once, the surprise scene on any brave day.</div>';
         // Podcast
-        out+='<div class="blk listen"><div class="bh">🎙️ Episódio '+(wn+PACK.weekOffset)+' — your weekly podcast (2–3 min)</div>'
+        out+='<div class="blk listen"><div class="bh">🎙️ '+(PACK.podName||'Episódio')+' '+(wn+PACK.weekOffset)+' — your weekly podcast (2–3 min)</div>'
           +'<div class="txt">'+esc(T(X.pod))+'</div>'
           +'<button class="playtx" type="button" data-playpod="'+wn+'">▶ Play episode (device voice)</button>'
           +'<button class="copy" type="button" data-copy="pod-'+wn+'">Copy episode for ElevenReader</button> '
@@ -571,12 +597,11 @@
       document.querySelector('[data-tile="'+wn+'"]').classList.toggle('done',all);
     });
     document.getElementById('countLine').textContent =
-      doneWeeks===8 ? 'Panel complete — parabéns! 🎉' : doneWeeks+' of 8 weeks · '+doneDays+' of '+PACK.totalDays+' days';
-    document.getElementById('btnEU').classList.toggle('on',state.variant==='eu');
-    document.getElementById('btnBR').classList.toggle('on',state.variant==='br');
-    var vn=document.getElementById('vnote');
-    if(state.variant==='eu'){vn.textContent='European Portuguese selected — texts use chamo-me, autocarro, pequeno-almoço, percebo…';}
-    else if(state.variant==='br'){vn.textContent='Brazilian Portuguese selected — texts use eu me chamo, ônibus, café da manhã, entendo…';}
+      doneWeeks===WEEKS.length ? (PACK.countComplete||'Panel complete — parabéns! 🎉') : doneWeeks+' of '+WEEKS.length+' weeks · '+doneDays+' of '+PACK.totalDays+' days';
+    var vbox=document.getElementById('varPills');
+    Array.prototype.forEach.call(vbox.children,function(b){b.classList.toggle('on',b.getAttribute('data-var')===state.variant);});
+    if(state.variant){var av=M.variants[varIdx(state.variant)];
+      if(av&&av.vnote)document.getElementById('vnote').textContent=av.vnote;}
   }
 
   function rebuild(){ build(); render(); }
@@ -592,7 +617,7 @@
         var wkDone=WEEKS[wn2-1].days.every(function(d){return state.days[d._id];});
         var total=0; for(var k in state.days){if(state.days[k])total++;}
         if(total===PACK.totalDays){if(window.__sparks)window.__sparks();toast(PACK.milestoneFull);}
-        else if(wkDone){if(window.__sparks)window.__sparks();toast('Semana '+(wn2+PACK.weekOffset)+' completa — tile painted! 🎉');}
+        else if(wkDone){if(window.__sparks)window.__sparks();toast((PACK.milestoneWeek||'Week {W} complete — tile painted! 🎉').replace('{W}',String(wn2+PACK.weekOffset)));}
         else if(total===Math.round(PACK.totalDays/2)){if(window.__sparks)window.__sparks();toast(PACK.milestoneHalf);}
       }
     }
@@ -658,9 +683,12 @@
       if(wEl&&hit)wEl.classList.add('open');
     });
   });
-  function jumpToDay(rel){ /* rel = 1..totalDays within the active pack */
+  function jumpToDay(rel){ /* rel = 1..totalDays within the active pack; weeks may vary in length */
     if(rel<1)rel=1; if(rel>PACK.totalDays)rel=PACK.totalDays;
-    var wn=Math.ceil(rel/7), id='w'+wn+'d'+(rel-(wn-1)*7);
+    var acc=0, wn=1, dn=1;
+    for(var wi=0;wi<WEEKS.length;wi++){var len=WEEKS[wi].days.length;
+      if(rel<=acc+len){wn=wi+1; dn=rel-acc; break;} acc+=len;}
+    var id='w'+wn+'d'+dn;
     q.value=''; state.open[wn]=true; render(); saveState();
     document.querySelectorAll('.day.qhide').forEach(function(d){d.classList.remove('qhide');});
     var el=document.querySelector('.day[data-day="'+id+'"]');
@@ -674,36 +702,64 @@
     /* the tutor's current day lives in another pack — switch level and jump after reload */
     for(var pk in window.COURSE_PACKS){var P2=window.COURSE_PACKS[pk];
       if(pk!==LEVEL&&day>=P2.dayOffset+1&&day<=P2.dayOffset+P2.totalDays){
-        try{sessionStorage.setItem('pt-jump',String(day));
-          if(pk!=='a1')localStorage.setItem('portuguese-a2-unlocked','1');}catch(e){}
+        try{sessionStorage.setItem('study-jump',String(day));
+          var LD2=lvlDef(pk); if(LD2&&LD2.gate)localStorage.setItem(LD2.gate.overrideKey,'1');}catch(e){}
         setLevel(pk); return;}}
     jumpToDay(1);
   });
-  document.getElementById('btnEU').addEventListener('click',function(){state.variant='eu'; VAR='eu'; rebuild(); saveState();});
-  document.getElementById('btnBR').addEventListener('click',function(){state.variant='br'; VAR='br'; rebuild(); saveState();});
+  (function(){
+    var row=document.getElementById('varRow'), box=document.getElementById('varPills');
+    document.getElementById('varLabel').textContent=M.variantLabel||'Variant';
+    document.getElementById('vnote').textContent=M.variantHint||'';
+    if(M.variants.length<2){row.hidden=true;return;}
+    M.variants.forEach(function(v){
+      var b=document.createElement('button'); b.type='button';
+      b.textContent=v.label; b.setAttribute('data-var',v.id);
+      b.addEventListener('click',function(){state.variant=v.id; setVar(v.id); rebuild(); saveState();});
+      box.appendChild(b);
+    });
+  })();
 
-  /* ---- v2.1: Claude Code inbox (command reference: API.md §4) ---- */
+  /* ---- Claude Code inbox (command reference: API.md §4) ----
+     v3: applied-once registry is global ('study-inbox-applied', key = id:project:app);
+     commands may carry project:'<id>' to target one project (default: applies to the active one). */
   var inboxReload=false;
+  function loadSeen(){
+    var seen=null;
+    try{seen=JSON.parse(localStorage.getItem('study-inbox-applied')||'null');}catch(e){}
+    if(seen)return seen;
+    seen={};
+    /* one-time migration from the v2 registry: 'id:app' entries were all Portuguese → 'id:pt:app' */
+    try{var old=JSON.parse(localStorage.getItem('portuguese-inbox-applied')||'{}')||{};
+      for(var k in old){var p=k.split(':'); seen[p.length===2?(p[0]+':pt:'+p[1]):k]=old[k];}}catch(e){}
+    return seen;
+  }
   function applyInbox(){
     var touched=false;
     try{
       var box=window.CLAUDE_INBOX;
       if(!box||!box.id||!(box.commands||[]).length)return false;
-      var seen={}; try{seen=JSON.parse(localStorage.getItem('portuguese-inbox-applied')||'{}')||{};}catch(e){}
-      var key=box.id+':'+PACK.inboxApp; if(seen[key])return false;
+      var seen=loadSeen();
+      var key=box.id+':'+PID+':'+PACK.inboxApp; if(seen[key])return false;
       box.commands.forEach(function(c){
+        if(c.project&&c.project!==PID)return;
         if(c.app!==PACK.inboxApp&&c.app!=='*')return;
-        if(c.cmd==='markDays'&&c.days&&c.days.forEach){c.days.forEach(function(d){if(/^w[1-8]d[1-7]$/.test(d)){state.days[d]=true;touched=true;}});}
-        else if(c.cmd==='setVariant'&&(c.v==='br'||c.v==='eu')){state.variant=c.v;touched=true;}
-        else if(c.cmd==='setTheme'&&/^(auto|light|dark)$/.test(c.v||'')){try{localStorage.setItem('portuguese-theme',c.v);}catch(e){}}
+        if(c.cmd==='markDays'&&c.days&&c.days.forEach){c.days.forEach(function(d){
+          var m=/^w(\d+)d(\d+)$/.exec(d);
+          if(m&&WEEKS[m[1]-1]&&WEEKS[m[1]-1].days[m[2]-1]){state.days[d]=true;touched=true;}});}
+        else if(c.cmd==='setVariant'&&M.variants.some(function(v){return v.id===c.v;})){state.variant=c.v;touched=true;}
+        else if(c.cmd==='setTheme'&&/^(auto|light|dark)$/.test(c.v||'')){try{localStorage.setItem('study-theme',c.v);}catch(e){}}
         else if(c.cmd==='setLevel'&&window.COURSE_PACKS&&window.COURSE_PACKS[c.v]){
-          try{localStorage.setItem('portuguese-active-level',c.v);
-            if(c.v!=='a1')localStorage.setItem('portuguese-a2-unlocked','1');}catch(e){}
+          try{localStorage.setItem(M.keys.activeLevel,c.v);
+            var LD=lvlDef(c.v); if(LD&&LD.gate)localStorage.setItem(LD.gate.overrideKey,'1');}catch(e){}
           if(c.v!==LEVEL)inboxReload=true;}
+        else if(c.cmd==='setProject'&&c.v&&(window.STUDY_PROJECTS||[]).some(function(p){return p.id===c.v;})){
+          try{localStorage.setItem('study-active-project',c.v);}catch(e){}
+          if(c.v!==PID)inboxReload=true;}
         else if(c.cmd==='resetApp'&&c.confirm===true){state.variant=null;state.days={};state.open={1:true};state.scores={};touched=true;}
       });
       seen[key]=new Date().toISOString().slice(0,10);
-      try{localStorage.setItem('portuguese-inbox-applied',JSON.stringify(seen));}catch(e){}
+      try{localStorage.setItem('study-inbox-applied',JSON.stringify(seen));}catch(e){}
     }catch(e){}
     return touched;
   }
@@ -711,25 +767,25 @@
   loadState().then(function(){
     var t=applyInbox();
     if(inboxReload){if(t)saveState().then(function(){location.reload();});else location.reload();return;}
-    VAR = state.variant || 'br'; rebuild(); if(t)saveState();
+    setVar(state.variant || M.defaultVariant); rebuild(); if(t)saveState();
     /* consume a pending cross-level jump (set by the Today button before a level switch) */
-    try{var jd=sessionStorage.getItem('pt-jump');
-      if(jd){sessionStorage.removeItem('pt-jump');
+    try{var jd=sessionStorage.getItem('study-jump');
+      if(jd){sessionStorage.removeItem('study-jump');
         var abs=parseInt(jd,10);
         if(abs>=PACK.dayOffset+1&&abs<=PACK.dayOffset+PACK.totalDays)jumpToDay(abs-PACK.dayOffset);}}catch(e){}
   });
-})();
+};
 </script>
 <script>
 (function(){
-  function pref(){try{return localStorage.getItem('portuguese-theme')||'auto'}catch(e){return 'auto'}}
+  function pref(){try{return localStorage.getItem('study-theme')||'auto'}catch(e){return 'auto'}}
   function icon(t){return t==='dark'?'🌙':(t==='light'?'☀️':'🌗');}
   var btn=document.createElement('button');btn.id='themeBtn';btn.type='button';btn.setAttribute('aria-label','Switch color theme');
   document.body.appendChild(btn);
   function apply(){var t=pref(),dark=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.classList.toggle('dark',dark);btn.textContent=icon(t);btn.title='Theme: '+t+' (click to change)';}
   btn.addEventListener('click',function(){var t=pref(),next=t==='auto'?'dark':(t==='dark'?'light':'auto');
-    try{localStorage.setItem('portuguese-theme',next)}catch(e){}apply();});
+    try{localStorage.setItem('study-theme',next)}catch(e){}apply();});
   if(window.matchMedia){try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',apply)}catch(e){}}
   apply();
 })();
@@ -747,6 +803,44 @@ window.__sparks=function(x,y){
     document.body.appendChild(s);
     setTimeout((function(el){return function(){if(el.parentNode)el.parentNode.removeChild(el)}})(s),1400);}
 };
+</script>
+<script>
+/* ---- project loader (architecture: API.md §0/§7) ----
+   Resolves the active project from 'study-active-project', renders the language pills,
+   then injects the project's manifest + course level files + progress-data.js and boots. */
+(function(){
+  var BASE='../';
+  var pid='pt'; try{pid=localStorage.getItem('study-active-project')||'pt';}catch(e){}
+  var REG=window.STUDY_PROJECTS||[], proj=null;
+  for(var i=0;i<REG.length;i++){if(REG[i].id===pid)proj=REG[i];}
+  var pnote=document.getElementById('projNote');
+  if(!proj&&REG.length){proj=REG[0];
+    if(pnote){pnote.hidden=false;pnote.textContent='Project "'+pid+'" not found in projects/registry.js — showing '+proj.name+' instead.';}}
+  if(!proj){document.getElementById('weeks').textContent='No study projects registered — projects/registry.js is empty.';return;}
+  var box=document.getElementById('projPills');
+  REG.forEach(function(p){
+    var b=document.createElement('button'); b.type='button';
+    b.textContent=p.flag+' '+p.name+(p.demo?' · demo':'');
+    b.classList.toggle('on',p.id===proj.id);
+    b.addEventListener('click',function(){if(p.id===proj.id)return;
+      try{localStorage.setItem('study-active-project',p.id);}catch(e){} location.reload();});
+    box.appendChild(b);
+  });
+  function inject(src,cb){var s=document.createElement('script');s.src=src;
+    s.onload=function(){cb(true);};s.onerror=function(){cb(false);};document.head.appendChild(s);}
+  inject(BASE+proj.dir+'/manifest.js',function(ok){
+    var M=(window.STUDY_MANIFESTS||{})[proj.id];
+    if(!ok||!M){document.getElementById('weeks').textContent='Project "'+proj.id+'" is missing '+proj.dir+'/manifest.js';return;}
+    var list=[];
+    (M.levels||[]).forEach(function(lv){list.push(proj.dir+'/'+lv.file);});
+    list.push(proj.dir+'/progress-data.js');
+    var n=0;
+    (function next(){
+      if(n>=list.length){window.__BOOT(M);return;}
+      inject(BASE+list[n++],function(){next();});
+    })();
+  });
+})();
 </script>
 </body>
 </html>
