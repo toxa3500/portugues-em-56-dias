@@ -1,4 +1,18 @@
 <!DOCTYPE html>
+<!-- ==========================================================================
+  apps/journal.html — the writing-journal ENGINE (content-free)
+
+  One tiny writing task per course day. Renders the active project's
+  window.STUDY_CONTENT.journal: `prompts` — an array of [prompt, model
+  answer] pairs, one per course day — plus a weekly Claude checking prompt
+  (`check`). Entries are typed straight into the app and autosaved under
+  M.keys.journal; the day count is DERIVED from prompts.length, so a pack
+  with 30 prompts makes a 30-day journal with no engine edits.
+
+  Boot flow (same on every page): registry.js -> claude-inbox.js -> suite.js
+  load statically, then STUDY.boot() injects the active project's manifest +
+  content and calls window.__BOOT(M, C). Architecture: API.md §0.
+=========================================================================== -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -7,6 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
+  /* ---- design tokens + base typography (shared palette across the suite) ---- */
   :root{--cobalt:#17497E;--ink:#0E2A47;--sky:#DCE9F5;--paper:#FAFBFD;--line:#B9CFE4;--tram:#F5B62E;--tram-deep:#C98D0B;--card:#fff;--ink2:#33506E;--muted:#7C93AC;--cobalt-ink:#17497E;--panel:#0E2A47;--claude:#6B4FA1;--testbg:#FFF9EC;--ok:#2E7D53;
     --display:'Fraunces',Georgia,serif;--body:'Public Sans',sans-serif;}
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -18,11 +33,13 @@
   h1{font-family:var(--display);font-weight:900;font-size:clamp(25px,5vw,38px);margin-top:5px;}
   h1 em{font-style:italic;color:var(--cobalt-ink);}
   .sub{font-size:13.5px;color:var(--ink2);margin-top:8px;max-width:64ch;}
+  /* ---- top bar: project/variant pills, checking-prompt button, done counter ---- */
   .topbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;}
   .pill{font-size:13px;font-weight:600;padding:7px 14px;border-radius:999px;cursor:pointer;border:1.5px solid var(--line);background:var(--card);font-family:var(--body);}
   .pill.on{background:var(--cobalt);border-color:var(--cobalt);color:#fff;}
   .copy{font-size:12px;font-weight:700;padding:7px 14px;border-radius:999px;border:1.5px solid var(--claude);background:var(--card);color:var(--claude);cursor:pointer;font-family:var(--body);}
   .count{font-size:12.5px;font-weight:700;color:var(--cobalt-ink);margin-left:auto;}
+  /* ---- the day list: week headings + one card per prompt (checkbox row) ---- */
   .wk{font-family:var(--display);font-weight:900;font-size:17px;color:var(--cobalt-ink);margin:26px 0 8px;}
   .day{background:var(--card);border:1.5px solid var(--line);border-radius:11px;padding:11px 14px;margin-bottom:8px;}
   .day.done{background:#F3F8FD;border-color:var(--cobalt);}
@@ -33,6 +50,7 @@
   .drow .p{flex:1;font-size:13.5px;}
   .drow .p b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px;}
   .day.done .drow .p{color:var(--muted);}
+  /* ---- model answer (peek), in-app writing textarea, week-copy button ---- */
   .tgl{margin-top:8px;margin-left:28px;font-size:11.5px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--tram-deep);background:var(--card);color:var(--tram-deep);cursor:pointer;font-family:var(--body);}
   .model{display:none;margin:8px 0 2px 28px;font-size:13px;font-style:italic;background:var(--testbg);border:1.5px dashed var(--tram-deep);border-radius:8px;padding:8px 11px;}
   .jin{display:block;width:calc(100% - 28px);margin:8px 0 2px 28px;font-family:var(--body);font-size:13px;padding:7px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);resize:vertical;}
@@ -42,6 +60,7 @@
   .wkcopy:focus-visible{outline:3px solid var(--tram);outline-offset:2px;}
   .day.show .model{display:block;}
   input:focus-visible,.tgl:focus-visible,.pill:focus-visible,.copy:focus-visible{outline:3px solid var(--tram);outline-offset:2px;}
+  /* ---- footer + reduced motion ---- */
   footer{margin-top:40px;padding-top:16px;border-top:3px solid var(--cobalt);font-size:13px;color:var(--ink2);}
   @media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none !important; animation:none !important;}}
 
@@ -53,6 +72,9 @@
   #themeBtn{position:fixed;top:10px;right:12px;z-index:60;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 10px;font-size:14px;cursor:pointer;line-height:1;}
   #themeBtn:focus-visible{outline:3px solid var(--tram);outline-offset:2px;}
 </style>
+<!-- pre-paint theme: reads the global 'study-theme' key (migrating the legacy
+     'portuguese-theme' once) BEFORE first paint so dark mode never flashes
+     white. STUDY.themeInit() adds the toggle button later. -->
 <script>try{var _t=localStorage.getItem('study-theme');if(_t==null){_t=localStorage.getItem('portuguese-theme');if(_t!=null)localStorage.setItem('study-theme',_t);}if(_t==='dark'||(_t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.className+=' dark';}catch(e){}</script>
 </head>
 <body>
@@ -78,6 +100,15 @@
 <script src="../claude-inbox.js"></script>
 <script src="../projects/suite.js"></script>
 <script>
+/**
+ * Render the page for the loaded project and wire up all interaction.
+ * @param M the project manifest (window.STUDY_MANIFESTS[id])
+ * @param C the journal content (window.STUDY_CONTENT.journal):
+ *          {eyebrow, h1em, sub, footer, prompts, weekLen, weekTitles, check}
+ *          — `prompts` is the array of [prompt, model answer] pairs that
+ *          defines the journal's length (one entry per course day); `check`
+ *          is the weekly Claude checking prompt with a paste placeholder.
+ */
 window.__BOOT=function(M,C){
   var PID=M.id;
   if(!C||!C.prompts){document.getElementById('days').textContent='Content missing — expected projects/'+PID+'/'+((M.apps.journal||{}).file||'content/journal.js');return;}
@@ -87,10 +118,18 @@ window.__BOOT=function(M,C){
   if(C.footer)document.getElementById('jFoot').innerHTML=C.footer;
   // Variant token {a||b}: a = variants[0], b = variants[1] (manifest order is load-bearing)
   var VARIDX=0, VAR=(M.variants[0]||{}).id;
+  /** index of variant `id` in M.variants; 0 (the default variant) when unknown. */
   function varIdx(id){for(var i=0;i<M.variants.length;i++){if(M.variants[i].id===id)return i;}return 0;}
+  /** switch the active variant: keeps VARIDX (used by T) and VAR (its id) in sync. */
   function setVar(id){VARIDX=varIdx(id); VAR=M.variants[VARIDX].id;}
   setVar(M.defaultVariant);
+  /**
+   * Expand variant tokens in a content string: every {a||b} becomes the
+   * part at VARIDX (clamped to the last part, so a two-part token still
+   * works for a hypothetical third variant). Everything else passes through.
+   */
   function T(s){return s.replace(/\{([^{}]*\|\|[^{}]*)\}/g,function(m,body){var p=body.split('||');return p[Math.min(VARIDX,p.length-1)];});}
+  /** minimal HTML escape (& and <) for content that lands in innerHTML. */
   function esc(x){return x.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 
   // [prompt, model answer]
@@ -99,18 +138,36 @@ window.__BOOT=function(M,C){
 
   var CHECK=C.check;
 
+  /* saved state, all under the single M.keys.journal localStorage key:
+     variant — the pill choice; done — {dayNumber: true}; texts — {dayNumber: entry} */
   var state={variant:M.defaultVariant,done:{},texts:{}};
   var memoryOnly=false, KEY=M.keys.journal;
   /* window.storage exists only inside the claude.ai artifact host; elsewhere back it with localStorage */
   try{if(typeof window.storage==='undefined'&&window.localStorage){window.storage={
     get:function(k){var v=null;try{v=localStorage.getItem(k)}catch(e){}return Promise.resolve(v==null?null:{value:v})},
     set:function(k,v){try{localStorage.setItem(k,String(v))}catch(e){}return Promise.resolve()}};}}catch(e){}
+  /** true when a usable storage backend exists (the shim above, or the artifact host's own). */
   function hasStorage(){return typeof window.storage!=='undefined'&&window.storage&&window.storage.get;}
+  /**
+   * Restore `state` from storage. No backend at all → flip memoryOnly so
+   * save() becomes a no-op and the session lives in RAM. Missing fields in
+   * the saved blob fall back to a fresh default (old saves stay loadable).
+   */
   async function load(){if(!hasStorage()){memoryOnly=true;return;}
     try{var r=await window.storage.get(KEY); if(r&&r.value){var s=JSON.parse(r.value); state.variant=s.variant||M.defaultVariant; state.done=s.done||{}; state.texts=s.texts||{};}}catch(e){}}
+  /** persist the whole `state` blob under KEY; silently a no-op when storage is unavailable. */
   async function save(){if(memoryOnly||!hasStorage())return; try{await window.storage.set(KEY,JSON.stringify(state));}catch(e){}}
 
   var WT=C.weekTitles;
+  /**
+   * Rebuild the whole day list from `state` + content (full innerHTML
+   * rebuild — cheap at this size, and the event listeners are delegated on
+   * document so they survive it). Emits a week heading + "send week to
+   * Claude" button every WLEN days, then one card per prompt: checkbox,
+   * variant-expanded prompt, the autosaving textarea with its word count,
+   * and the hidden model answer. Also refreshes the variant pill highlight
+   * and the done counter.
+   */
   function render(){
     setVar(state.variant);
     var vpills=document.getElementById('varPills');
@@ -133,11 +190,16 @@ window.__BOOT=function(M,C){
     document.getElementById('days').innerHTML=h;
     document.getElementById('count').textContent=done+' / '+TOTAL;
   }
+  /* day checkboxes (delegated — render() replaces the nodes) */
   document.addEventListener('change',function(e){
     var cb=e.target.closest('input[data-id]'); if(!cb)return;
     state.done[cb.getAttribute('data-id')]=cb.checked; render(); save();
   });
-  /* in-app writing, autosaved (debounced) */
+  /* in-app writing, autosaved (debounced): every keystroke updates state +
+     the word count in place (no re-render, or the textarea would lose focus),
+     then arms a 400 ms timer so save() runs once per typing burst, not per
+     key. saveTimer doubles as the "a save is pending" flag for the pagehide
+     flush below — it is nulled whenever the debounced save actually fires. */
   var saveTimer=null;
   document.addEventListener('input',function(e){
     var ta=e.target.closest('[data-jin]'); if(!ta)return;
@@ -147,11 +209,25 @@ window.__BOOT=function(M,C){
     var el=document.querySelector('[data-jwc="'+dn+'"]'); if(el)el.textContent=wc?wc+' words':'';
     clearTimeout(saveTimer); saveTimer=setTimeout(function(){saveTimer=null;save();},400);
   });
-  /* flush a pending debounced save before the page goes away (language-pill reload, tab close) */
+  /* flush a pending debounced save before the page goes away (language-pill reload, tab close).
+     Without this, text typed in the last ~400 ms would be lost: the debounce
+     timer dies with the page before save() ever runs. pagehide can't await
+     the async window.storage API, so the flush writes synchronously through
+     localStorage (which backs the storage shim everywhere outside the
+     claude.ai artifact host). Skipped when no save is pending — the last
+     debounced save already wrote the same state. */
   window.addEventListener('pagehide',function(){
     if(saveTimer){clearTimeout(saveTimer);saveTimer=null;
       try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
   });
+  /**
+   * Collect week `w`'s written entries for the "send week to Claude" button.
+   * Walks days (w-1)*WLEN+1 … w*WLEN (clamped to TOTAL for a short last
+   * week) and returns an array of "Day N — <prompt>\n<entry>" strings —
+   * only days with non-blank text; the prompt is variant-expanded so Claude
+   * checks against the same wording the student saw. Empty array = nothing
+   * written this week yet.
+   */
   function weekBundle(w){
     var entries=[];
     for(var d=(w-1)*WLEN+1; d<=w*WLEN && d<=TOTAL; d++){
@@ -159,11 +235,19 @@ window.__BOOT=function(M,C){
     }
     return entries;
   }
+  /* delegated clicks: "send week to Claude" copy buttons + model-answer peek toggles */
   document.addEventListener('click',function(e){
     var wc=e.target.closest('[data-wkcopy]');
     if(wc){var w=parseInt(wc.getAttribute('data-wkcopy'),10), entries=weekBundle(w);
       if(!entries.length){wc.textContent='Nothing written yet!';setTimeout(function(){wc.textContent='📋 Send week '+w+' to Claude';},1600);return;}
-      /* function replacement — user text may contain $&, $', $$ which String.replace would expand */
+      /* function replacement — user text may contain $&, $', $$ which String.replace would expand:
+         with a plain STRING as the second argument, replace() treats those as
+         replacement patterns ($& = whole match, $$ = literal $, $' = text
+         after the match) and would silently mangle the student's writing.
+         A FUNCTION's return value is inserted verbatim, no pattern expansion.
+         The txt===base check right below handles a content pack whose check
+         prompt lacks the [PASTE …] placeholder: nothing was replaced, so the
+         entries are appended after the prompt instead of being dropped. */
       var base=T(CHECK), txt=base.replace(/\[PASTE YOUR WEEK.S ENTRIES HERE\]/,function(){return entries.join('\n\n');});
       if(txt===base)txt=base+'\n\n'+entries.join('\n\n');
       var btn=wc;
@@ -173,10 +257,12 @@ window.__BOOT=function(M,C){
     if(t){var d=document.querySelector('.day[data-day="'+t.getAttribute('data-t')+'"]');
       d.classList.toggle('show'); t.textContent=d.classList.contains('show')?'Hide model':'Peek at model'; return;}
   });
+  /* header button: copy the bare checking prompt (no entries), for students who write on paper */
   document.getElementById('cpPrompt').addEventListener('click',function(){
     var btn=this;
     STUDY.clip(T(CHECK),function(){btn.textContent='✓ Copied';setTimeout(function(){btn.textContent='Copy Claude checking prompt';},1600);});
   });
+  /* variant pills: one per M.variants entry; the whole row stays empty for single-variant projects */
   (function(){
     var row=document.getElementById('varPills');
     if(M.variants.length<2)return;
@@ -187,19 +273,29 @@ window.__BOOT=function(M,C){
       row.appendChild(b);
     });
   })();
-  /* ---- Claude Code inbox (command reference: API.md §4; plumbing: projects/suite.js) ---- */
+  /* ---- Claude Code inbox (command reference: API.md §4; plumbing: projects/suite.js) ----
+     app-specific handlers (each returns true when it changed state):
+       setVariant {v} — switch the saved variant, validated against M.variants
+       resetApp {confirm:true} — wipe done flags AND written texts (variant kept) */
   function applyInbox(){
     return STUDY.applyInbox(PID, (M.apps.journal||{}).tag||'journal', {
       setVariant:function(c){if(M.variants.some(function(v){return v.id===c.v;})){state.variant=c.v;return true;}return false;},
       resetApp:function(c){if(c.confirm===true){state.done={};state.texts={};return true;}return false;}
     });
   }
+  /* boot order: restore saved state, apply the inbox on top, then either
+     reload (setProject switched projects — persist inbox changes first) or
+     render and persist whatever the inbox touched */
   load().then(function(){var r=applyInbox();
     if(r.reload){if(r.touched)save().then(function(){location.reload();});else location.reload();return;}
     render();if(r.touched)save();});
 };
 </script>
 <script>
+/* page bootstrap: theme button, then load the active project (see suite.js).
+   files: only this app's content file from the manifest; done: hand the
+   journal content to __BOOT (a failed load leaves it undefined and __BOOT
+   shows the "content missing" note in the day list). */
 STUDY.themeInit();
 STUDY.boot({base:'../',
   fatal:function(msg){document.getElementById('days').textContent=msg;},

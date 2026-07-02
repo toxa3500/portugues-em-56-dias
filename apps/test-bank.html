@@ -1,4 +1,21 @@
 <!DOCTYPE html>
+<!-- ==========================================================================
+  apps/test-bank.html — the test-bank ENGINE (content-free)
+
+  Renders the active project's window.STUDY_CONTENT.tests: an optional
+  placement test (or null), one alternate "B-version" test per course week,
+  and an optional final (or null) — authored in projects/<id>/content/tests.js.
+  Questions are [prompt, answer] pairs: the student answers on paper,
+  reveals, then self-scores each question with ✓/✗.
+
+  Scores persist under M.keys.testScores keyed by FIXED block ids — 'place',
+  't{w}' (t1, t2, …) and 'final' — which the sync bundle and the tutor's
+  progress log rely on (API.md §2, §5). Don't invent new id shapes.
+
+  Boot flow (same on every page): registry.js -> claude-inbox.js -> suite.js
+  load statically, then STUDY.boot() injects the active project's manifest +
+  content and calls window.__BOOT(M, C). Architecture: API.md §0.
+=========================================================================== -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -7,10 +24,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
+  /* ---- design tokens + base typography (shared palette across the suite) ---- */
   :root{--cobalt:#17497E;--ink:#0E2A47;--sky:#DCE9F5;--paper:#FAFBFD;--line:#B9CFE4;--tram:#F5B62E;--tram-deep:#C98D0B;--card:#fff;--ink2:#33506E;--muted:#7C93AC;--cobalt-ink:#17497E;--panel:#0E2A47;--claude:#6B4FA1;--testbg:#FFF9EC;--ok:#2E7D53;
     --display:'Fraunces',Georgia,serif;--body:'Public Sans',sans-serif;}
   *{box-sizing:border-box;margin:0;padding:0;}
   body{font-family:var(--body);background:var(--paper);color:var(--ink);line-height:1.55;}
+  /* ---- page chrome: header + language/variant pills ---- */
   .wrap{max-width:780px;margin:0 auto;padding:0 20px 70px;}
   .bar{height:8px;background:var(--cobalt);}
   header{padding:28px 0 10px;}
@@ -22,6 +41,7 @@
   .variant[hidden]{display:none;}
   .pill{font-size:13px;font-weight:600;padding:7px 14px;border-radius:999px;cursor:pointer;border:1.5px solid var(--line);background:var(--card);font-family:var(--body);}
   .pill.on{background:var(--cobalt);border-color:var(--cobalt);color:#fff;}
+  /* ---- test blocks: question list, answer reveal, ✓/✗ self-grading, tally line ---- */
   .box{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:16px;}
   .box.place{border-color:var(--tram-deep);background:#FFFCF4;}
   .box h2{font-family:var(--display);font-size:18px;color:var(--cobalt-ink);margin-bottom:4px;}
@@ -41,6 +61,7 @@
   .gb:focus-visible{outline:3px solid var(--tram);outline-offset:1px;}
   .tally{margin-top:9px;font-size:13px;font-weight:700;color:var(--cobalt-ink);min-height:1em;}
   .score b{color:var(--cobalt-ink);}
+  /* ---- footer ---- */
   footer{margin-top:44px;padding-top:16px;border-top:3px solid var(--cobalt);font-size:13px;color:var(--ink2);}
   @media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none !important; animation:none !important;}}
 
@@ -51,9 +72,13 @@
   html.dark .a{color:#5BBF8F;}
   #themeBtn{position:fixed;top:10px;right:12px;z-index:60;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 10px;font-size:14px;cursor:pointer;line-height:1;}
   #themeBtn:focus-visible{outline:3px solid var(--tram);outline-offset:2px;}
+  /* ---- milestone confetti (spawned by window.__sparks in suite.js) ---- */
   .spark{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:999;animation:sparkfall .9s ease-out forwards;}
   @keyframes sparkfall{to{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0;}}
 </style>
+<!-- pre-paint theme: reads the global 'study-theme' key (migrating the legacy
+     'portuguese-theme' once) BEFORE first paint so dark mode never flashes
+     white. STUDY.themeInit() adds the toggle button later. -->
 <script>try{var _t=localStorage.getItem('study-theme');if(_t==null){_t=localStorage.getItem('portuguese-theme');if(_t!=null)localStorage.setItem('study-theme',_t);}if(_t==='dark'||(_t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.className+=' dark';}catch(e){}</script>
 </head>
 <body>
@@ -79,6 +104,15 @@
 <script src="../claude-inbox.js"></script>
 <script src="../projects/suite.js"></script>
 <script>
+/**
+ * Render the page for the loaded project.
+ * @param M the project manifest (window.STUDY_MANIFESTS[id])
+ * @param C the test content (window.STUDY_CONTENT.tests):
+ *          {eyebrow, h1em, sub, placement, tests, final} — placement and
+ *          final may each be null; tests is one {w, q} block per week and
+ *          every q is an array of [prompt, answer] pairs. Authored in
+ *          projects/<id>/content/tests.js (API.md §8).
+ */
 window.__BOOT=function(M,C){
   var PID=M.id;
   if(!C||!C.tests){document.getElementById('content').textContent='Content missing — expected projects/'+PID+'/'+((M.apps.tests||{}).file||'content/tests.js');return;}
@@ -87,15 +121,20 @@ window.__BOOT=function(M,C){
   if(C.sub)document.getElementById('hdSub').textContent=C.sub;
   // Variant token {a||b}: a = variants[0], b = variants[1] (manifest order is load-bearing)
   var VARIDX=0, VAR=(M.variants[0]||{}).id;
+  /** index of variant `id` in M.variants; unknown ids fall back to 0 (the first variant). */
   function varIdx(id){for(var i=0;i<M.variants.length;i++){if(M.variants[i].id===id)return i;}return 0;}
+  /** switch the active variant; VARIDX/VAR drive T() expansion and the pill highlight. */
   function setVar(id){VARIDX=varIdx(id); VAR=M.variants[VARIDX].id;}
   setVar(M.defaultVariant);
   /* remember the variant choice; first visit inherits it from the main book's saved state */
   try{var _v=localStorage.getItem(M.keys.testVariant)||(JSON.parse(localStorage.getItem(M.keys.variantFallback)||'{}').variant);
     if(_v&&M.variants.some(function(v){return v.id===_v;}))setVar(_v);}catch(e){}
+  /** expand {a||b} variant tokens: keep the part at VARIDX (clamped to the last part). */
   function T(s){return s.replace(/\{([^{}]*\|\|[^{}]*)\}/g,function(m,body){var p=body.split('||');return p[Math.min(VARIDX,p.length-1)];});}
+  /** minimal HTML escape (& and <) for question/answer text headed into innerHTML. */
   function esc(x){return x.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 
+  /* the three content sections — PLACEMENT and FINAL may be null (the block is simply not rendered) */
   var PLACEMENT=C.placement;
 
   var TESTS=C.tests;
@@ -105,8 +144,19 @@ window.__BOOT=function(M,C){
   /* per-question self-grading, persisted */
   var SCORES={};
   try{SCORES=JSON.parse(localStorage.getItem(M.keys.testScores)||'{}')||{};}catch(e){SCORES={};}
+  /** persist SCORES under M.keys.testScores — {blockId: {qIndex: 1|0}}, block ids fixed as 'place'/'t{w}'/'final'. */
   function saveScores(){try{localStorage.setItem(M.keys.testScores,JSON.stringify(SCORES));}catch(e){}}
 
+  /**
+   * build one test block's HTML string. `id` doubles as the FIXED score key
+   * ('place', 't{w}', 'final'); `tag` is the small eyebrow label, `h`/`why`
+   * the heading and intro; `qs` is the [prompt, answer] list — each question
+   * gets its hidden answer span (revealed by the block's .show class) plus
+   * ✓/✗ grade buttons addressed purely by data attributes, so the document-
+   * level click delegate needs no per-block wiring. `extra` is the optional
+   * .score footer (the placement test's scoring rubric). variant tokens are
+   * expanded and text HTML-escaped here, at build time.
+   */
   function block(id, tag, h, why, qs, extra){
     var out='<div class="box'+(id==='place'?' place':'')+'" data-box="'+id+'">'
       +(tag?'<div class="wtag">'+tag+'</div>':'')
@@ -118,17 +168,57 @@ window.__BOOT=function(M,C){
     if(extra)out+='<div class="score">'+extra+'</div>';
     return out+'</div>';
   }
+  /**
+   * count one block's self-grades from SCORES: done = questions marked
+   * either way, good = marked ✓. unmarked questions simply don't count,
+   * which is what lets the tally show partial progress mid-test.
+   */
   function tallyOf(id,total){
     var s=SCORES[id]||{}, done=0, good=0;
     for(var k in s){if(s[k]===1){good++;done++;}else if(s[k]===0){done++;}}
     return {done:done,good:good,total:total};
   }
+  /**
+   * total question count for a block id: 'place' and 'final' read their
+   * packs directly, 't{w}' parses the week number back out and finds that
+   * week in TESTS (0 if it doesn't exist).
+   */
   function qCount(id){
     if(id==='place')return PLACEMENT.q.length;
     if(id==='final')return FINAL.q.length;
     var w=parseInt(id.slice(1),10), t=null;
     TESTS.forEach(function(x){if(x.w===w)t=x;}); return t?t.q.length:0;
   }
+  /**
+   * refresh one block's tally line + ✓/✗ button states from SCORES.
+   *
+   * three phases: nothing marked → empty line; partially marked → a running
+   * "Marked X of Y" count; every question marked → the verdict.
+   *
+   * placement verdict — the re-entry algorithm. placement questions are
+   * authored in course order, so the question list is split PROPORTIONALLY
+   * across the weekly blocks: week w (0-based) owns question indexes
+   * [from, to) with from = Math.round(w*qn/weeks) and
+   * to = Math.round((w+1)*qn/weeks). walking the weeks in order, the
+   * student "re-enters" at the FIRST week whose bucket scored under
+   * two-thirds — correct < Math.ceil((to-from)*2/3) — and later weeks are
+   * not even checked (they build on the broken one). if every bucket
+   * clears the bar, all weeks are solid. for the canonical pack — 24
+   * questions over 8 weeks — this is exact: 3 questions per week, pass =
+   * 2 of 3. for any other ratio the Math.round split keeps the buckets
+   * contiguous, non-overlapping, and within one question of each other,
+   * and the ceil'd two-thirds bar stays sane (a 2-question bucket needs
+   * 2/2, a 4-question bucket 3/4; an empty bucket can't fail, since
+   * 0 < ceil(0) is false).
+   *
+   * weekly/final verdict: ≥80% (ceil'd) = solid, move on (+ confetti);
+   * ≥50% = redo the two weakest days; below = repeat the week — the same
+   * thresholds the page footer states in words (8+ / 5–7 / under 5 out
+   * of 10).
+   *
+   * finally re-syncs every grade button's .on state from SCORES, so this
+   * one function also restores saved marks after each render().
+   */
   function updateTally(id){
     var el=document.querySelector('[data-tally="'+id+'"]'); if(!el)return;
     var t=tallyOf(id,qCount(id));
@@ -158,6 +248,15 @@ window.__BOOT=function(M,C){
       b.classList.toggle('on',on);
     });
   }
+  /**
+   * rebuild the whole page: variant pill highlight, then the block stack —
+   * placement (if any), every weekly B-test, final (if any) — followed by a
+   * tally pass that also restores saved ✓/✗ marks. a blunt full-innerHTML
+   * redraw is fine here because grade/toggle clicks land on the document-
+   * level delegate below, so nothing needs re-wiring. note that a re-render
+   * (e.g. a variant switch) collapses any revealed answers by design —
+   * blocks come back in their hidden state.
+   */
   function render(){
     var vpills=document.getElementById('varPills');
     Array.prototype.forEach.call(vpills.children,function(b){b.classList.toggle('on',b.getAttribute('data-var')===VAR);});
@@ -168,6 +267,9 @@ window.__BOOT=function(M,C){
     document.getElementById('content').innerHTML=h;
     ids.forEach(updateTally);
   }
+  /* delegated clicks, wired once for all blocks: a ✓/✗ button sets that
+     question's grade (clicking the same button again UNMARKS it), persists
+     and retallies; the Show/Hide answers toggle flips the block's .show class */
   document.addEventListener('click',function(e){
     var g=e.target.closest('.gb');
     if(g){var id=g.getAttribute('data-box-id'), qi=g.getAttribute('data-q');
@@ -179,6 +281,8 @@ window.__BOOT=function(M,C){
     if(t){var b=document.querySelector('[data-box="'+t.getAttribute('data-t')+'"]');
       b.classList.toggle('show'); t.textContent=b.classList.contains('show')?'Hide answers':'Show answers';}
   });
+  /* one-time variant pill setup — the whole row is hidden for single-variant
+     projects; a click persists the choice under M.keys.testVariant */
   (function(){
     var row=document.getElementById('varRow'), box=document.getElementById('varPills');
     if(M.variants.length<2){row.hidden=true;return;}
@@ -190,6 +294,11 @@ window.__BOOT=function(M,C){
     });
   })();
   /* ---- Claude Code inbox (command reference: API.md §4; plumbing: projects/suite.js) ---- */
+  /* handlers: setVariant {v} switches the dialect (validated against the
+     manifest, persisted exactly like a pill click); resetApp wipes ALL saved
+     test scores and requires confirm:true as a safety catch. setTheme /
+     setProject are handled suite-wide inside STUDY.applyInbox; a project
+     switch reloads the page before the first render. */
   var inboxRes=STUDY.applyInbox(PID, (M.apps.tests||{}).tag||'tests', {
     setVariant:function(c){if(M.variants.some(function(v){return v.id===c.v;})){setVar(c.v);try{localStorage.setItem(M.keys.testVariant,c.v);}catch(e){}return true;}return false;},
     resetApp:function(c){if(c.confirm===true){SCORES={};saveScores();return true;}return false;}
@@ -199,6 +308,7 @@ window.__BOOT=function(M,C){
 };
 </script>
 <script>
+/* page bootstrap: theme button, then load the active project (see suite.js) */
 STUDY.themeInit();
 STUDY.boot({base:'../',
   fatal:function(msg){document.getElementById('content').textContent=msg;},

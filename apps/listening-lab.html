@@ -1,4 +1,20 @@
 <!DOCTYPE html>
+<!-- ==========================================================================
+  apps/listening-lab.html — the listening-lab ENGINE (content-free)
+
+  Renders the active project's window.STUDY_CONTENT.listening — four
+  sections {pron, stories, dict, travel}; any array may be empty and its
+  whole section (heading + intro + grid) hides. Every text is written to be
+  copied into ElevenReader; on top of that the engine adds device-voice
+  playback (speechSynthesis) and auto-checked number dictations that compare
+  digit sequences. The variant choice is saved under M.keys.listeningVariant
+  and, on first visit, inherited from the course book's saved state via
+  M.keys.variantFallback.
+
+  Boot flow (same on every page): registry.js -> claude-inbox.js -> suite.js
+  load statically, then STUDY.boot() injects the active project's manifest +
+  content and calls window.__BOOT(M, C). Architecture: API.md §0.
+=========================================================================== -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -7,6 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
+  /* ---- design tokens + base typography (shared palette across the suite) ---- */
   :root{--cobalt:#17497E;--ink:#0E2A47;--sky:#DCE9F5;--paper:#FAFBFD;--line:#B9CFE4;--tram:#F5B62E;--tram-deep:#C98D0B;--card:#fff;--ink2:#33506E;--muted:#7C93AC;--cobalt-ink:#17497E;--panel:#0E2A47;--claude:#6B4FA1;--testbg:#FFF9EC;--ok:#2E7D53;
     --display:'Fraunces',Georgia,serif;--body:'Public Sans',sans-serif;}
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -18,12 +35,14 @@
   h1{font-family:var(--display);font-weight:900;font-size:clamp(26px,5vw,40px);margin-top:6px;}
   h1 em{font-style:italic;color:var(--cobalt-ink);}
   .sub{font-size:14px;color:var(--ink2);margin-top:8px;max-width:64ch;}
+  /* ---- header pill rows: language project + variant ---- */
   .variant{margin-top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
   .variant[hidden]{display:none;}
   .variant .lbl{font-size:12px;font-weight:700;color:var(--ink2);}
   .pill{font-family:var(--body);font-size:13px;font-weight:600;padding:7px 14px;border-radius:999px;cursor:pointer;border:1.5px solid var(--line);background:var(--card);}
   .pill.on{background:var(--cobalt);border-color:var(--cobalt);color:#fff;}
   .pill:focus-visible,.copy:focus-visible,.tgl:focus-visible{outline:3px solid var(--tram);outline-offset:2px;}
+  /* ---- section grids + content boxes: text, hidden key, copy/reveal buttons ---- */
   h2.sec{font-family:var(--display);font-weight:900;font-size:23px;margin:42px 0 4px;}
   p.secsub{font-size:13.5px;color:var(--ink2);margin-bottom:14px;max-width:66ch;}
   .grid{display:grid;grid-template-columns:1fr;gap:12px;}
@@ -38,6 +57,7 @@
   .tgl{margin-top:9px;margin-left:6px;font-family:var(--body);font-size:12px;font-weight:700;padding:6px 13px;border-radius:999px;border:1.5px solid var(--tram-deep);background:var(--card);color:var(--tram-deep);cursor:pointer;}
   .key{display:none;margin-top:9px;font-size:13px;background:var(--testbg);border:1.5px dashed var(--tram-deep);border-radius:8px;padding:9px 12px;white-space:pre-line;}
   .box.show .key{display:block;}
+  /* ---- travel phrasebook tables + footer ---- */
   table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px;}
   th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--sky);}
   th{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);}
@@ -67,6 +87,9 @@
   #themeBtn{position:fixed;top:10px;right:12px;z-index:60;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 10px;font-size:14px;cursor:pointer;line-height:1;}
   #themeBtn:focus-visible{outline:3px solid var(--tram);outline-offset:2px;}
 </style>
+<!-- pre-paint theme: reads the global 'study-theme' key (migrating the legacy
+     'portuguese-theme' once) BEFORE first paint so dark mode never flashes
+     white. STUDY.themeInit() adds the toggle button later. -->
 <script>try{var _t=localStorage.getItem('study-theme');if(_t==null){_t=localStorage.getItem('portuguese-theme');if(_t!=null)localStorage.setItem('study-theme',_t);}if(_t==='dark'||(_t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.className+=' dark';}catch(e){}</script>
 </head>
 <body>
@@ -110,6 +133,16 @@
 <script src="../claude-inbox.js"></script>
 <script src="../projects/suite.js"></script>
 <script>
+/**
+ * Render the page for the loaded project and wire up all interaction.
+ * @param M the project manifest (window.STUDY_MANIFESTS[id])
+ * @param C the listening content (window.STUDY_CONTENT.listening):
+ *          {eyebrow, h1em, sub, footer, sections, pron, stories, dict,
+ *          travel, travelIntro, dictPerfect} — the four content arrays feed
+ *          the four page sections; `sections` overrides their headings and
+ *          intros. An empty/missing array hides its section entirely, so a
+ *          minimal pack can ship pron-only.
+ */
 window.__BOOT=function(M,C){
   var PID=M.id;
   if(!C){document.getElementById('pron').textContent='Content missing — expected projects/'+PID+'/'+((M.apps.listening||{}).file||'content/listening.js');return;}
@@ -117,6 +150,7 @@ window.__BOOT=function(M,C){
   if(C.h1em)document.getElementById('hdH1').innerHTML='Listening Lab — <em>'+C.h1em+'</em>';
   if(C.sub)document.getElementById('hdSub').textContent=C.sub;
   if(C.footer)document.getElementById('lFoot').innerHTML=C.footer;
+  /* per-section heading/intro overrides; an empty content array hides the whole section */
   ['Pron','Stories','Dict','Travel'].forEach(function(sec){
     var key=sec.toLowerCase(), meta=(C.sections||{})[key]||{};
     var hEl=document.getElementById('h'+sec), sEl=document.getElementById('s'+sec), gEl=document.getElementById(key);
@@ -126,21 +160,49 @@ window.__BOOT=function(M,C){
   document.getElementById('varLabel').textContent=M.variantLabel||'Variant';
   // Variant token {a||b}: a = variants[0], b = variants[1] (manifest order is load-bearing)
   var VARIDX=0, VAR=(M.variants[0]||{}).id;
+  /** index of variant `id` in M.variants; 0 (the default variant) when unknown. */
   function varIdx(id){for(var i=0;i<M.variants.length;i++){if(M.variants[i].id===id)return i;}return 0;}
+  /** switch the active variant: keeps VARIDX (used by T) and VAR (its id) in sync. */
   function setVar(id){VARIDX=varIdx(id); VAR=M.variants[VARIDX].id;}
+  /** the full active variant object from the manifest (needed for its ttsLocale); never null. */
   function activeVariant(){return M.variants[VARIDX]||M.variants[0]||{};}
   setVar(M.defaultVariant);
-  /* remember the variant choice; first visit inherits it from the main book's saved state */
+  /* remember the variant choice; first visit inherits it from the main book's saved state:
+     M.keys.listeningVariant is this app's own key (a bare id string, written by
+     the pills below); when it's absent we parse the course book's saved JSON
+     blob (M.keys.variantFallback) and read its .variant field — so a student
+     who picked 🇵🇹 in the book hears 🇵🇹 here without choosing twice. Either
+     source is validated against M.variants before it wins. */
   try{var _v=localStorage.getItem(M.keys.listeningVariant)||(JSON.parse(localStorage.getItem(M.keys.variantFallback)||'{}').variant);
     if(_v&&M.variants.some(function(v){return v.id===_v;}))setVar(_v);}catch(e){}
+  /**
+   * Expand variant tokens in a content string: every {a||b} becomes the
+   * part at VARIDX (clamped to the last part). Everything else passes through.
+   */
   function T(s){return s.replace(/\{([^{}]*\|\|[^{}]*)\}/g,function(m,body){var p=body.split('||');return p[Math.min(VARIDX,p.length-1)];});}
+  /** minimal HTML escape (& and <) for content that lands in innerHTML. */
   function esc(x){return x.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 
   /* ---- v2.1: device TTS ---- */
   var voices=[];
+  /**
+   * Refresh the cached speechSynthesis voice list. getVoices() is often
+   * EMPTY on the first call (Chrome loads voices asynchronously), so this
+   * is also wired to onvoiceschanged below and re-runs when they arrive.
+   */
   function loadVoices(){try{voices=window.speechSynthesis?speechSynthesis.getVoices():[];}catch(e){voices=[];}}
   if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
+  /** best device voice for the active variant (suite.js two-pass lookup); null → browser default. */
   function ptVoice(){return STUDY.ttsVoice(M, activeVariant(), voices);}
+  /**
+   * Speak `txt` with the device voice. The ▶ button doubles as a stop
+   * button: when something is already speaking, cancel() and return.
+   * The text is split on ellipses/newlines into separate utterances — one
+   * long utterance gets read breathlessly (and long texts are prone to
+   * being cut off), while per-chunk utterances queue with natural pauses.
+   * Leading dialogue dashes are stripped so they aren't read aloud.
+   * @param rate playback speed (default 0.9 — slightly slow for learners)
+   */
   function playText(txt,rate){if(!window.speechSynthesis||!txt)return;
     try{if(speechSynthesis.speaking){speechSynthesis.cancel();return;}
       txt.split(/[…\n]+/).forEach(function(chunk){
@@ -150,13 +212,46 @@ window.__BOOT=function(M,C){
         u.rate=rate||0.9; speechSynthesis.speak(u);});}catch(e){}}
 
   /* ---- v2.1: dictation checking (compares digit sequences, so 4,50 = 4.50 = 450) ---- */
+  /**
+   * Reduce a string to its bare digit sequence: every non-digit character
+   * is stripped, so "4,50", "4.50", "4 50" and "450" all become "450".
+   * This is the whole normalisation story of the dictation checker — only
+   * the DIGITS the student caught are graded, never their formatting,
+   * currency symbols, or surrounding words.
+   */
   function digitsOf(s){return String(s).replace(/\D+/g,'');}
+  /**
+   * Split a dictation answer key into its numbered items. Keys are
+   * authored as one string, "1. item 2. item 3. item …"; splitting on the
+   * numbering pattern (\s*\d+\.\s*) consumes the item numbers themselves,
+   * so they never leak into the digit comparison. Blank fragments (like
+   * the one before "1.") are dropped.
+   */
   function keyItems(k){return k.split(/\s*\d+\.\s*/).filter(function(x){return x.trim();});}
+  /**
+   * Split the student's pasted/typed answers into items. Primary format is
+   * one answer per line (as the placeholder suggests): split on newlines
+   * and strip any leading "1." / "1)" numbering per line. Fallback: when
+   * everything sits on a single line but contains commas, split on
+   * commas/semicolons instead — catches students who type "12, 47, 350".
+   * Returns the cleaned, non-empty items in order.
+   */
   function userItems(v){
     var lines=v.split(/\n+/).map(function(x){return x.replace(/^\s*\d+[\.\)]\s*/,'').trim();}).filter(Boolean);
     if(lines.length<=1&&v.indexOf(',')>-1&&v.indexOf('\n')===-1){
       lines=v.split(/[;,]/).map(function(x){return x.replace(/^\s*\d+[\.\)]\s*/,'').trim();}).filter(Boolean);}
     return lines;}
+  /**
+   * Grade dictation track `i` (index into DICT) in place. Pairs the
+   * variant-expanded key's items with the student's items BY POSITION and
+   * compares digitsOf() of each pair — so item 3 of the answers is only
+   * ever judged against item 3 of the key, and "4,50" / "4.50" / "450"
+   * all count as the same answer. A key item with no digits at all can
+   * never be marked correct (the trailing `&&digitsOf(k)` guard). Renders
+   * a score line + one ✓/✗ row per key item (the expected answer is shown
+   * only for misses, so a perfect run never reveals the key), and fires
+   * the confetti on a full score.
+   */
   function checkDict(i){
     var box=document.querySelector('[data-box="dict-'+i+'"]'); if(!box)return;
     var ta=box.querySelector('.dictin'), out=box.querySelector('.dicres');
@@ -184,12 +279,30 @@ window.__BOOT=function(M,C){
   var TRAVEL=C.travel||[];
 
   // ---------- render ----------
+  /** local alias for STUDY.copyText (copy + '✓ Copied' button flash — see suite.js). */
   function copyText(btn, txt){STUDY.copyText(btn, txt);}
+  /**
+   * Build the listening version of a travel section for ElevenReader: an
+   * intro line (C.travelIntro + the section title with its leading emoji
+   * token stripped — that's the ^[^ ]+ replace), then each phrase TWICE
+   * separated by an ellipsis, so the TTS pause gives the student room to
+   * repeat before the confirmation take. English glosses are left out on
+   * purpose — this is ears-only material.
+   */
   function travelAudio(sec){
     var lines=[(C.travelIntro||'Frases de viagem')+'. '+sec.h.replace(/^[^ ]+ /,'')+'.'];
     sec.rows.forEach(function(r){var p=T(r[0]); lines.push(p+' … '+p);});
     return lines.join('\n');
   }
+  /**
+   * Rebuild all four section grids from content + the active variant (full
+   * innerHTML rebuild; listeners are delegated on document so they survive
+   * it). Every box gets its play/copy buttons; dictation boxes add the
+   * answer textarea, check button, result area and hidden key. Also
+   * refreshes the variant pill highlight, and hides every ▶ button when
+   * the browser has no speechSynthesis at all (copy-to-ElevenReader
+   * remains the playback path).
+   */
   function render(){
     var vpills=document.getElementById('varPills');
     Array.prototype.forEach.call(vpills.children,function(b){b.classList.toggle('on',b.getAttribute('data-var')===VAR);});
@@ -217,6 +330,10 @@ window.__BOOT=function(M,C){
     document.getElementById('travel').innerHTML=h;
     if(!window.speechSynthesis){document.querySelectorAll('.play').forEach(function(b){b.style.display='none';});}
   }
+  /* delegated clicks, one branch per button kind: [data-p] ▶ play,
+     [data-chk] dictation check, [data-c] copy for ElevenReader,
+     [data-t] reveal/hide answer key. The data-* values encode
+     "<section>-<index>" into the content arrays. */
   document.addEventListener('click',function(e){
     var p=e.target.closest('[data-p]');
     if(p){var pm=p.getAttribute('data-p').split('-'),pi=parseInt(pm[1],10);
@@ -237,6 +354,8 @@ window.__BOOT=function(M,C){
     if(t){var b=document.querySelector('[data-box="'+t.getAttribute('data-t')+'"]');
       b.classList.toggle('show'); t.textContent=b.classList.contains('show')?'Hide key':'Reveal key';}
   });
+  /* variant pills: one per M.variants entry; the row hides for single-variant
+     projects. A click persists the choice under M.keys.listeningVariant. */
   (function(){
     var row=document.getElementById('varRow'), box=document.getElementById('varPills');
     if(M.variants.length<2){row.hidden=true;return;}
@@ -247,7 +366,12 @@ window.__BOOT=function(M,C){
       box.appendChild(b);
     });
   })();
-  /* ---- Claude Code inbox (command reference: API.md §4; plumbing: projects/suite.js) ---- */
+  /* ---- Claude Code inbox (command reference: API.md §4; plumbing: projects/suite.js) ----
+     app-specific handlers (each returns true when it changed state):
+       setVariant {v} — switch + persist the variant, validated against M.variants
+       resetApp {confirm:true} — drop the saved variant key, back to the default
+     a `reload` result means setProject switched projects mid-boot: reload
+     instead of rendering so the new project's content loads. */
   var inboxRes=STUDY.applyInbox(PID, (M.apps.listening||{}).tag||'listening', {
     setVariant:function(c){if(M.variants.some(function(v){return v.id===c.v;})){setVar(c.v);try{localStorage.setItem(M.keys.listeningVariant,c.v);}catch(e){}return true;}return false;},
     resetApp:function(c){if(c.confirm===true){try{localStorage.removeItem(M.keys.listeningVariant);}catch(e){} setVar(M.defaultVariant);return true;}return false;}
@@ -257,6 +381,10 @@ window.__BOOT=function(M,C){
 };
 </script>
 <script>
+/* page bootstrap: theme button, then load the active project (see suite.js).
+   files: only this app's content file from the manifest; done: hand the
+   listening content to __BOOT (a failed load leaves it undefined and __BOOT
+   shows the "content missing" note in the first grid). */
 STUDY.themeInit();
 STUDY.boot({base:'../',
   fatal:function(msg){document.getElementById('pron').textContent=msg;},

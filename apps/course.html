@@ -1,4 +1,25 @@
 <!DOCTYPE html>
+<!-- ==========================================================================
+  apps/course.html — the course-book ENGINE (content-free)
+
+  The biggest engine in the suite: it renders any project's course packs
+  (window.COURSE_PACKS, loaded from projects/<id>/content/course-*.js) as
+  weeks of day cards — mini-lesson, tap-to-reveal vocabulary, typed exercises
+  with answer checking, listening texts, speaking tasks — plus weekly extras
+  (podcast, dictation, surprise scene) and built-in Claude prompt builders
+  that ground a chat tutor in exactly the material covered so far.
+
+  Multi-level: each manifest level maps to one pack; a level with a gate
+  stays locked until the previous pack's days are all checked (or the gate's
+  persisted override is set). Per-variant text everywhere via {a||b} tokens
+  (see T()). State (variant, checked days, open weeks, test scores) is saved
+  PER LEVEL in localStorage under each pack's storageKey.
+
+  Boot flow (same on every page): registry.js -> claude-inbox.js -> suite.js
+  load statically, then STUDY.boot() injects the active project's manifest +
+  content and calls window.__BOOT(M). Architecture: API.md §0, course pack
+  schema: API.md §7.
+=========================================================================== -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -7,6 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+  /* ---- design tokens + base typography (shared palette across the suite) ---- */
   :root{
     --cobalt:#17497E; --ink:#0E2A47; --sky:#DCE9F5; --paper:#FAFBFD;
     --tile-line:#B9CFE4; --tram:#F5B62E; --tram-deep:#C98D0B;--card:#fff;--ink2:#33506E;--muted:#7C93AC;--cobalt-ink:#17497E;--panel:#0E2A47;--claude:#6B4FA1;--testbg:#FFF9EC; --ok:#2E7D53;
@@ -16,6 +38,7 @@
   *{box-sizing:border-box; margin:0; padding:0;}
   @media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none !important; animation:none !important;}}
   body{font-family:var(--body); background:var(--paper); color:var(--ink); line-height:1.55;}
+  /* ---- header: page wrap, azulejo tile strip, hero ---- */
   .wrap{max-width:880px; margin:0 auto; padding:0 20px 80px;}
   .tile-strip{display:flex; height:40px; overflow:hidden; border-bottom:3px solid var(--cobalt);}
   .tile-strip svg{flex:0 0 40px; height:40px;}
@@ -24,6 +47,7 @@
   h1{font-family:var(--display); font-weight:900; font-size:clamp(27px,5.5vw,44px); line-height:1.08;}
   h1 em{font-style:italic; color:var(--cobalt-ink);}
   .hero p.lede{margin-top:12px; font-size:15.5px; max-width:62ch; color:var(--ink2);}
+  /* ---- pills: language / level / variant switcher rows ---- */
   .variant{margin-top:18px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;}
   .variant[hidden]{display:none;}
   .variant .label{font-size:13px; font-weight:600; color:var(--ink2);}
@@ -33,10 +57,12 @@
   .variant button.on{background:var(--cobalt); border-color:var(--cobalt); color:#fff;}
   .variant .vnote{width:100%; font-size:12.5px; color:var(--ink2);}
 
+  /* ---- "how it works" panels ---- */
   .how{margin-top:22px; display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); gap:10px;}
   .how .h{background:var(--panel); color:#EAF1F9; border-radius:10px; padding:14px 15px; font-size:13px;}
   .how .h b{color:var(--tram); display:block; font-family:var(--display); font-size:15px; margin-bottom:3px;}
 
+  /* ---- progress: painted week tiles ---- */
   .progress{margin-top:26px; padding:18px 20px 26px; background:var(--card); border:1.5px solid var(--tile-line); border-radius:14px;}
   .progress h2{font-family:var(--display); font-size:18px; margin-bottom:3px;}
   .progress .sub{font-size:13px; color:var(--ink2); margin-bottom:12px;}
@@ -48,6 +74,7 @@
   .tiles .tile .wk{position:absolute; bottom:-19px; left:0; right:0; text-align:center; font-size:10px; font-weight:700; color:var(--muted);}
   .progress .count{font-size:13px; font-weight:600; color:var(--cobalt-ink);}
 
+  /* ---- section headings + week accordion ---- */
   h2.sec{font-family:var(--display); font-weight:900; font-size:25px; margin:44px 0 6px;}
   p.sec-sub{font-size:14px; color:var(--ink2); max-width:64ch; margin-bottom:16px;}
 
@@ -67,6 +94,7 @@
   .week-goal{font-size:13px; color:var(--ink2); padding:10px 14px; background:var(--sky); border-radius:9px; margin-bottom:12px;}
   .week-goal b{color:var(--cobalt-ink);}
 
+  /* ---- day cards ---- */
   .day{border:1.5px solid var(--tile-line); border-radius:12px; margin-bottom:10px; overflow:hidden; transition:all .2s ease;}
   .day.done{border-color:var(--cobalt);}
   .day.done .day-head{background:#F3F8FD;}
@@ -84,6 +112,7 @@
   .day-body{display:none; padding:4px 16px 16px; border-top:1.5px dashed var(--tile-line);}
   .day.opend .day-body{display:block;}
 
+  /* ---- lesson + vocabulary blocks ---- */
   .blk{margin-top:14px;}
   .blk .bh{font-size:11.5px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--cobalt-ink); margin-bottom:6px;}
   .lesson li{font-size:13.5px; color:var(--ink2); margin-left:18px; margin-bottom:4px;}
@@ -96,6 +125,7 @@
   .vrow.show .en{filter:none;}
   .vhint{font-size:11.5px; color:var(--muted); margin-top:5px;}
 
+  /* ---- exercises + show-answer toggles ---- */
   .ex ol{margin-left:20px; display:grid; gap:5px;}
   .ex li{font-size:13.5px;}
   .ex .a{display:none; color:var(--ok); font-weight:600;}
@@ -103,6 +133,7 @@
   .tgl{margin-top:8px; font-family:var(--body); font-size:12px; font-weight:700; padding:6px 13px; border-radius:999px; border:1.5px solid var(--cobalt); background:var(--card); color:var(--cobalt-ink); cursor:pointer;}
   .tgl:hover{background:var(--sky);}
 
+  /* ---- test / listen / speak / claude-prompt blocks ---- */
   .test{background:var(--testbg); border:1.5px solid var(--tram-deep); border-radius:10px; padding:12px 14px;}
   .test .bh{color:var(--tram-deep);}
 
@@ -122,6 +153,7 @@
   .claude .copy{border-color:var(--claude); color:var(--claude);}
   .claude .copy:hover{background:rgba(107,79,161,.08);}
 
+  /* ---- weekly extras (podcast, dictation, surprise scene) ---- */
   .extras{margin-top:18px; border-top:2px solid var(--tile-line); padding-top:14px;}
   .extras > h4{font-family:var(--display); font-size:16px; color:var(--cobalt-ink); margin-bottom:2px;}
   .extras > .xsub{font-size:12.5px; color:var(--ink2); margin-bottom:10px;}
@@ -130,11 +162,13 @@
   .dlg{font-size:13.5px; font-style:italic; white-space:pre-line; line-height:1.65; background:var(--sky); border-radius:8px; padding:10px 13px; color:var(--ink);}
   .dict-sents{font-size:13.5px; white-space:pre-line; background:var(--sky); border-radius:8px; padding:10px 13px; color:var(--ink);}
 
+  /* ---- listening-routine callout ---- */
   .routine{margin-top:14px; background:var(--card); border:1.5px solid var(--tile-line); border-left:5px solid var(--tram); border-radius:12px; padding:14px 17px;}
   .routine h3{font-family:var(--display); font-size:16px; margin-bottom:5px;}
   .routine p{font-size:13px; color:var(--ink2); margin-bottom:5px;}
   .routine b{color:var(--ink);}
 
+  /* ---- footer ---- */
   footer{margin-top:54px; padding-top:20px; border-top:3px solid var(--cobalt); font-size:13.5px; color:var(--ink2);}
   footer strong{color:var(--ink);}
 
@@ -172,6 +206,9 @@
   .spark{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:999;animation:sparkfall .9s ease-out forwards;}
   @keyframes sparkfall{to{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0;}}
 </style>
+<!-- pre-paint theme: reads the global 'study-theme' key (migrating the legacy
+     'portuguese-theme' once) BEFORE first paint so dark mode never flashes
+     white. STUDY.themeInit() adds the toggle button later. -->
 <script>try{var _t=localStorage.getItem('study-theme');if(_t==null){_t=localStorage.getItem('portuguese-theme');if(_t!=null)localStorage.setItem('study-theme',_t);}if(_t==='dark'||(_t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.className+=' dark';}catch(e){}</script>
 </head>
 <body>
@@ -233,18 +270,29 @@
 <script src="../claude-inbox.js"></script>
 <script src="../projects/suite.js"></script>
 <script>
+/**
+ * Render and wire the whole course book for the loaded project.
+ * @param M the project manifest (window.STUDY_MANIFESTS[id], schema API.md §7).
+ *          The course packs themselves arrive separately: the STUDY.boot
+ *          config at the bottom of this file loads EVERY level's pack file,
+ *          each of which registers itself in window.COURSE_PACKS[levelId].
+ */
 window.__BOOT=function(M){
   /* M = the active project's manifest (schema: API.md §7); course packs are injected by the loader below */
   var PID=M.id;
   /* totalDays is DERIVED from the data — a pack edit can never desync the gate/ring counts */
+  /* (sum of week.days.length across each loaded pack; weeks may be any length — nothing here assumes 7 days) */
   for(var _pk in (window.COURSE_PACKS||{})){var _P=window.COURSE_PACKS[_pk],_n=0;
     (_P.weeks||[]).forEach(function(w){_n+=w.days.length;}); _P.totalDays=_n;}
+  /* active level: the saved choice if its pack actually loaded, else the manifest's first level */
   var LEVEL=(M.levels[0]||{}).id;
   try{var _lv=localStorage.getItem(M.keys.activeLevel);if(_lv&&window.COURSE_PACKS&&window.COURSE_PACKS[_lv])LEVEL=_lv;}catch(e){}
   var PACK=(window.COURSE_PACKS||{})[LEVEL];
   if(!PACK){document.getElementById('weeks').textContent='Study pack missing — '+M.id+' course file for level "'+LEVEL+'" failed to load (see projects/'+M.id+'/content/).';return;}
   /* pack field with manifest-level fallback (shared course furniture lives in M.courseDefaults) */
   function pf(k){return PACK[k]!=null?PACK[k]:(M.courseDefaults||{})[k];}
+  /* pack-driven page furniture: title, hero, headings, search placeholder,
+     plus optional per-pack overrides for the static boxes */
   document.title=PACK.htmlTitle;
   document.getElementById('heroEyebrow').textContent=PACK.eyebrow;
   document.getElementById('heroH1').innerHTML=PACK.h1;
@@ -260,19 +308,40 @@ window.__BOOT=function(M){
 
   /* ---- level switcher + gate: a level with gate:{prev,overrideKey} unlocks when the previous
          level's pack shows all its days done (or via the persisted override) ---- */
+  /**
+   * Has the level `lid` been fully completed?
+   * Reads that pack's OWN saved state (every level persists under its own
+   * storageKey) and counts truthy entries in its days map, then compares
+   * against the pack's DERIVED totalDays (computed above from the shipped
+   * data, so a re-authored pack can never leave the gate comparing against
+   * a stale hand-written count). Unknown pack, unparsable state or blocked
+   * storage all return false — i.e. the gate stays locked.
+   */
   function packDone(lid){
     var P=window.COURSE_PACKS[lid]; if(!P)return false;
     try{var s=JSON.parse(localStorage.getItem(P.storageKey)||'{}'),n=0;
       var dd=s.days||{}; for(var k in dd){if(dd[k])n++;} return n>=P.totalDays;}catch(e){return false;}
   }
+  /* find a level definition in M.levels by id (null if unknown) */
   function lvlDef(id){for(var i=0;i<M.levels.length;i++){if(M.levels[i].id===id)return M.levels[i];}return null;}
+  /**
+   * Is a level reachable? No gate → always. A gated level opens when the
+   * previous level's pack is 100% done (packDone(gate.prev)), OR when the
+   * persisted override flag (localStorage[gate.overrideKey] === '1') is set —
+   * written by the "unlock anyway" link in the gate note, by the Today
+   * button's cross-level jump, or by an inbox setLevel command.
+   */
   function lvlUnlocked(lv){
     if(!lv||!lv.gate)return true;
     var ok=packDone(lv.gate.prev);
     try{ok=ok||localStorage.getItem(lv.gate.overrideKey)==='1';}catch(e){}
     return ok;
   }
+  /* persist the level choice and reboot the page so the other pack renders */
   function setLevel(lv){try{localStorage.setItem(M.keys.activeLevel,lv);}catch(e){} location.reload();}
+  /* level pills: hidden for single-level projects; a locked level shows its
+     gate.lockedLabel and clicking it reveals the gate note (whose
+     [data-unlock] link sets the override and switches anyway) */
   (function(){
     var row=document.getElementById('lvlRow'), box=document.getElementById('lvlPills');
     if(M.levels.length<2){row.hidden=true;return;}
@@ -293,6 +362,9 @@ window.__BOOT=function(M){
     });
   })();
 
+  /* one decorative azulejo tile as an inline SVG (frame + eight-point star +
+     corner strokes) in the given stroke colour; fill stays transparent so
+     the progress tiles can colour their background via CSS */
   function tileSVG(stroke){
     return '<svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" fill="none">' +
       '<rect x="1" y="1" width="42" height="42" stroke="'+stroke+'" stroke-width="1.5"/>' +
@@ -300,6 +372,7 @@ window.__BOOT=function(M){
       '<circle cx="22" cy="22" r="4.5" stroke="'+stroke+'" stroke-width="1.5"/>' +
       '<path d="M5 5 L12 12 M39 5 L32 12 M5 39 L12 32 M39 39 L32 32" stroke="'+stroke+'" stroke-width="1.5"/></svg>';
   }
+  /* decorative top strip (40 tiles) + one progress tile per week of the pack */
   var strip=document.getElementById('tileStrip'), s='';
   for(var i=0;i<40;i++){s+=tileSVG('#17497E');} strip.innerHTML=s;
   var tilesEl=document.getElementById('tiles'), tt='';
@@ -308,37 +381,97 @@ window.__BOOT=function(M){
 
   // Variant token {a||b}: a = variants[0], b = variants[1] (manifest order is load-bearing)
   var VARIDX=0, VAR=(M.variants[0]||{}).id;
+  /* index of a variant id in M.variants (unknown id → 0, the manifest's first variant) */
   function varIdx(id){for(var i=0;i<M.variants.length;i++){if(M.variants[i].id===id)return i;}return 0;}
+  /* set the active variant by id, keeping VARIDX and VAR in sync */
   function setVar(id){VARIDX=varIdx(id); VAR=M.variants[VARIDX].id;}
+  /* the active variant object ({} for a variant-less project) */
   function activeVariant(){return M.variants[VARIDX]||M.variants[0]||{};}
   setVar(M.defaultVariant);
+  /**
+   * Variant-token replacement — the per-variant text mechanism for ALL pack
+   * strings. A token {a||b||c} renders the branch whose position equals the
+   * active variant's index in M.variants, so branch order in the content
+   * must mirror manifest order (pt: {BR form||EU form}). The index is
+   * clamped to the LAST branch — a two-branch token still renders sensibly
+   * for a hypothetical third variant. Branches may be empty ({x||} → '' for
+   * variant 2), tokens don't nest, and text without '||' passes through
+   * untouched.
+   */
   function T(s){return s.replace(/\{([^{}]*\|\|[^{}]*)\}/g,function(m,body){var p=body.split('||');return p[Math.min(VARIDX,p.length-1)];});}
 
   /* ---- v2.1: device TTS (backup to ElevenReader) ---- */
   var voices=[];
+  /* snapshot the device voice list (Chrome populates it async, hence onvoiceschanged below) */
   function loadVoices(){try{voices=window.speechSynthesis?speechSynthesis.getVoices():[];}catch(e){voices=[];}}
   if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
+  /* best on-device voice for the active variant (exact locale first, then base language; null → browser default) */
   function ptVoice(){return STUDY.ttsVoice(M, activeVariant(), voices);}
+  /* queue one utterance at a slightly slow 0.9 rate; with no matching voice
+     installed we still set the lang tag so the default voice approximates it */
   function sayUtter(txt){var u=new SpeechSynthesisUtterance(txt);
     var v=ptVoice();if(v){u.voice=v;u.lang=v.lang;}else{u.lang=activeVariant().ttsLocale||M.ttsLang;}
     u.rate=0.9;speechSynthesis.speak(u);}
+  /**
+   * Speak one short snippet (the 🔊 vocab buttons). Cancels whatever is
+   * already playing, then flattens display punctuation the TTS would
+   * otherwise read out: ellipses dropped, '/' alternatives and '→' arrows
+   * become commas, whitespace collapsed.
+   */
   function speak(txt){if(!window.speechSynthesis||!txt)return;
     try{speechSynthesis.cancel();
       sayUtter(txt.replace(/…/g,'').replace(/\s*\/\s*/g,', ').replace(/→/g,', ').replace(/\s+/g,' ').trim());}catch(e){}}
+  /**
+   * Speak a multi-line text (listening texts, podcast episodes). Acts as a
+   * play/STOP toggle: clicked while anything is speaking it just cancels.
+   * Each line becomes its own utterance so the voice pauses naturally
+   * between dialogue lines; leading dialogue dashes ('— Olá…') are stripped
+   * because TTS voices read them aloud.
+   */
   function speakLong(txt){if(!window.speechSynthesis||!txt)return;
     try{if(speechSynthesis.speaking){speechSynthesis.cancel();return;}
       txt.split(/\n+/).forEach(function(line){
         line=line.replace(/^[—–-]\s*/,'').trim(); if(line)sayUtter(line);});}catch(e){}}
 
   /* ---- v2.1: answer checking ---- */
+  /**
+   * Normalise a string for answer comparison — deliberately forgiving:
+   *  1. lowercase;
+   *  2. accent-insensitive: NFD-decompose, then strip the combining marks
+   *     (U+0300–U+036F) so 'está' matches 'esta' — typing accents on a phone
+   *     keyboard is not the skill being tested (try/catch guards engines
+   *     without String.normalize, which simply stay accent-sensitive);
+   *  3. punctuation → spaces: . , ! ? ¡ ¿ … · ; : straight AND curly quotes,
+   *     parentheses, hyphens, em/en dashes — so 'Olá!' matches 'ola';
+   *  4. collapse whitespace runs, trim.
+   * Also normalises both sides of the search box match, for the same reason.
+   */
   function norm(s){s=String(s).toLowerCase();
     try{s=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');}catch(e){}
     return s.replace(/[.,!?¡¿…·;:"“”'’()\-—–]/g,' ').replace(/\s+/g,' ').trim();}
+  /**
+   * Expand an authored answer string into every acceptable answer. Packs
+   * write answers like 'Estou bem (I am fine) / Tudo bem':
+   *  - parenthetical hints/translations are stripped first,
+   *  - each ' / '-separated alternative becomes an accepted answer,
+   *  - the raw untouched string is ALSO accepted (so an answer that itself
+   *    contains parentheses or a slash can still be typed verbatim).
+   * Callers compare in norm() space; entry [0] — the first alternative,
+   * hint-free — doubles as the canonical form checkInput() writes back so
+   * the student sees the properly accented spelling.
+   */
   function answerSet(a){
     var outAll=[], base=a.replace(/\([^)]*\)/g,' ');
     base.split(' / ').forEach(function(p){p=p.trim();if(p)outAll.push(p);});
     if(a.trim())outAll.push(a.trim());
     return outAll;}
+  /**
+   * Check one typed .ans input against its data-ans attribute (fires on
+   * Enter and on leaving a non-empty field). An empty input is ignored —
+   * tabbing past a question is not a fail. Marks the field ok/bad, sets the
+   * ✓/✗ mark, replaces a correct answer with the canonical accented form,
+   * records the verdict in data-ok, and re-scores the surrounding block.
+   */
   function checkInput(inp){
     var ansRaw=inp.getAttribute('data-ans')||'', got=norm(inp.value);
     if(!got)return;
@@ -349,6 +482,14 @@ window.__BOOT=function(M){
     if(ok)inp.value=answerSet(ansRaw)[0]; /* show the accented form back */
     inp.setAttribute('data-ok',ok?'1':'0');
     updateScore(inp);}
+  /**
+   * Recompute the score line of the exercise block around `inp` from the
+   * inputs' data-ok flags: 'Score: good / total · N to go'. A perfect full
+   * sweep fires the confetti. When the block is a TEST (.test) and every
+   * question has been attempted, the result is persisted into state.scores
+   * under the block's data-ex id — shown as 'last: g/n' on the next rebuild
+   * and read by the tutor/dashboard through the sync bundle (API.md §5).
+   */
   function updateScore(inp){
     var blk=inp.closest('.ex'); if(!blk)return;
     var inputs=blk.querySelectorAll('.ans'), done=0, good=0;
@@ -360,12 +501,22 @@ window.__BOOT=function(M){
     if(blk.classList.contains('test')&&done===inputs.length){
       state.scores=state.scores||{}; state.scores[blk.getAttribute('data-ex')]=good+'/'+inputs.length; saveState();}}
   var toastEl=null, toastTimer=null;
+  /* transient status pill at the bottom of the viewport (created on first use, visible 2.6 s) */
   function toast(msg){
     if(!toastEl){toastEl=document.createElement('div');toastEl.id='toast';document.body.appendChild(toastEl);}
     toastEl.textContent=msg; toastEl.classList.add('show');
     clearTimeout(toastTimer); toastTimer=setTimeout(function(){toastEl.classList.remove('show');},2600);}
 
+  /* drop HTML tags from an authored string (packs may use <b>, <em>… in questions and answers) */
   function stripHtml(s){return s.replace(/<[^>]*>/g,'');}
+  /**
+   * Reduce an exercise answer to one clean quotable sentence for the audio
+   * lesson and the Claude prompts' "target sentences" list:
+   *  - resolve variant tokens and strip HTML,
+   *  - keep only the FIRST ' / ' alternative (one canonical form, not all),
+   *  - drop parenthetical hints, collapse whitespace,
+   *  - trim trailing dots/ellipses (pnct() re-adds a single '.' for TTS).
+   */
   function cleanAns(a){
     a = T(stripHtml(a));
     a = a.split(' / ')[0];
@@ -373,6 +524,17 @@ window.__BOOT=function(M){
     a = a.replace(/[.…\s]+$/,'').trim();
     return a;
   }
+  /**
+   * Heuristic filter: is this cleaned answer worth keeping as a standalone
+   * target-language sentence? Drops:
+   *  - empties and one-character fragments,
+   *  - the '—' placeholder and answers that are only a parenthesised note,
+   *  - 'answers will vary' items (/your own|personal/ in the answer),
+   *  - answers to "what does X mean?" questions (those answers are English),
+   *  - answers that START like English glosses ('it's…', 'do you…', 'yes'…).
+   * A false negative just shortens the recap list; a false positive would
+   * feed English into a Portuguese TTS voice — so it errs toward dropping.
+   */
   function keepAns(q,a){
     if(!a || a.length<2) return false;
     if(a==='—' || a.charAt(0)==='(') return false;
@@ -381,13 +543,23 @@ window.__BOOT=function(M){
     if(/^(it |it's|its |do you|anything|what |so-so|the |i don|yes|no,)/i.test(a)) return false;
     return true;
   }
+  /* the day's "target sentences": every keepable cleaned answer from its exercises + test */
   function sentencesOf(d){
     var src=(d.ex||[]).concat(d.test||[]), arr=[];
     src.forEach(function(p){var a=cleanAns(p[1]); if(keepAns(p[0],a)) arr.push(a);});
     return arr;
   }
   // Audio lesson: vocab as PT→EN→PT flashcards + every key sentence twice. Built for a Portuguese TTS voice.
+  /* guarantee terminal punctuation so the TTS voice drops its pitch between items */
   function pnct(s){return /[.!?…]$/.test(s)?s:s+'.';}
+  /**
+   * Build the day's audio-lesson script for a target-language TTS voice
+   * (pasted into ElevenReader): a header line ('Dia N. Vocabulário.'), each
+   * vocab pair read PT → EN → PT (flashcards for the ears), then every
+   * target sentence twice, with '…' pauses between repetitions. Returns ''
+   * when the day has neither vocab nor sentences — which hides the
+   * audio-lesson block entirely in build().
+   */
   function audioOf(d){
     var parts=[];
     if(d.voc && d.voc.length){
@@ -405,6 +577,16 @@ window.__BOOT=function(M){
     }
     return parts.length?parts.join('\n'):'';
   }
+  /**
+   * Compile "everything covered so far" up to — but not including — day di
+   * of week wi (both 0-based). This is the grounding that keeps a pasted
+   * Claude chat inside the student's level: one line per finished week
+   * (title + every day's focus, variant-resolved), plus a partial line for
+   * the current week when di > 0. Day 1 has no history, so it returns the
+   * pack's day1Note instead. An A2 pack sets historyPreamble to fold in the
+   * whole A1 course, and weekOffset keeps the printed week numbers global
+   * (its week 1 says 'Week 9').
+   */
   function historyUpTo(wi,di){
     if(wi===0 && di===0) return PACK.day1Note;
     var lines=PACK.historyPreamble?[PACK.historyPreamble]:[];
@@ -418,6 +600,13 @@ window.__BOOT=function(M){
     }
     return lines.join('\n');
   }
+  /**
+   * The full grounding block for day `d`, pasted into a Claude chat with no
+   * other context: '=== TODAY ===' (focus, key points, vocabulary, the
+   * day's target sentences) followed by '=== ALREADY COVERED ===' from
+   * historyUpTo(). This is what lets the iron rule "never use material
+   * beyond the current day" survive the copy-paste into a fresh chat.
+   */
   function groundingOf(d){
     var g='=== TODAY (day '+d._num+'): '+T(stripHtml(d.f))+' ===';
     if(d.les){g+='\nKey points: '+d.les.map(function(l){return T(stripHtml(l));}).join(' | ');}
@@ -427,6 +616,14 @@ window.__BOOT=function(M){
     g+='\n\n=== ALREADY COVERED (use this for the recap) ===\n'+historyUpTo(d._wi,d._di);
     return g;
   }
+  /**
+   * The day card's Claude prompt. A day with a hand-written prompt (d.cp —
+   * e.g. the week-8 conversation day) gets it verbatim + grounding + the
+   * strict stay-in-level close. Every other day gets the standard 4-step
+   * session script (recap warm-up → 5-exercise drill → mini-conversation →
+   * wrap-up), mirroring the tutor's "run day N" protocol in CLAUDE.md so
+   * the chat session and the book teach the same way.
+   */
   function buildPrompt(d){
     if(d.cp){
       return T(d.cp)+'\n\n'+groundingOf(d)+'\n\nStay strictly within this material — never use grammar or words I have not covered yet.';
@@ -440,16 +637,36 @@ window.__BOOT=function(M){
       +'4) WRAP-UP — my 3 most useful mistakes, one pronunciation tip, and one teaser sentence for tomorrow.\n'
       +PACK.strictClose;
   }
+  /* everything covered through week wi INCLUSIVE (0-based) — grounding for the weekly extras */
   function weekHistory(wi){return historyUpTo(wi+1,0);}
+  /* the active variant's name as written inside prompts ('Brazilian', 'European', or '') */
   function variantName(){return activeVariant().promptName||'';}
+  /* e.g. 'Brazilian Portuguese' — the variant prefix only when the project actually has variants */
   function langFull(){return (M.variants.length>1?variantName()+' ':'')+M.langName;}
+  /**
+   * Claude prompt for the week's surprise role-play scene: casts Claude as
+   * the scenario's role, one short line at a time with hints, corrections
+   * deferred to the end — then appends the week's covered-material
+   * grounding and the stay-in-level clause (as all four builders do).
+   */
   function scenPrompt(wi){
     var sc=EXTRAS[wi].scen;
     return 'Surprise role-play in '+langFull()+' ('+PACK.stage.replace('{W}',String(wi+1+PACK.weekOffset))+'). Scenario: '+T(sc.setup)+' You play '+sc.role+'; I play myself. Speak ONLY simple '+PACK.speakLevel+' '+M.langName+', ONE short line at a time, and wait for my reply. I have NOT prepared this scenario — that is the point — so keep me afloat with small hints if I stall. Collect my mistakes and give gentle corrections in English at the end. Start now.\n\n=== MATERIAL I HAVE COVERED SO FAR ===\n'+weekHistory(wi)+'\n\nStay strictly within this material — never use grammar or words I have not covered.';
   }
+  /**
+   * Claude prompt for the weekly dictation: Claude writes 5 NEW sentences
+   * from covered material, the student round-trips them by ear through
+   * ElevenReader, and Claude explains the sound rule behind each mismatch.
+   */
   function dictPrompt(wi){
     return 'Dictation coach ('+langFull()+', '+PACK.stage.replace('{W}',String(wi+1+PACK.weekOffset))+'). Step 1: write me 5 NEW numbered dictation sentences using ONLY the material below — short and natural. Step 2: I will paste them into ElevenReader, listen WITHOUT reading, and type back what I hear. Step 3: compare my transcription with your originals, mark every difference, and explain the sound rule behind each mistake.\n\n=== MATERIAL I HAVE COVERED SO FAR ===\n'+weekHistory(wi)+'\n\nStay strictly within this material.';
   }
+  /**
+   * Claude prompt for a fresh weekly podcast episode ('Episódio'): a
+   * 2-minute monologue at exactly the student's level, target-language
+   * text ONLY (ready to paste into ElevenReader), ending with one preview
+   * word for the following week.
+   */
   function podPrompt(wi){
     return 'Write me a brand-new 2-minute podcast episode ("'+(pf('podName')||'Episódio')+'") in '+langFull()+' at exactly my level ('+PACK.stage.replace('{W}',String(wi+1+PACK.weekOffset))+'). Style: warm spoken monologue, a little funny, short sentences, deliberate repetition of key structures, one or two rhetorical questions to me, and end with ONE preview word for the following week. Output ONLY the '+M.langName+' text so I can paste it straight into ElevenReader. Use ONLY the material below.\n\n=== MATERIAL I HAVE COVERED SO FAR ===\n'+weekHistory(wi)+'\n\nStay strictly within this material.';
   }
@@ -460,25 +677,58 @@ window.__BOOT=function(M){
   var WEEKS=PACK.weeks, EXTRAS=PACK.extras;
 
   // ---------- state ----------
+  /* per-level saved state, persisted under PACK.storageKey (schema: API.md §2):
+     variant  chosen variant id (null until picked or inherited),
+     days     {dayId:true} — checked days, canonical ids 'w1d1'…,
+     open     {weekNum:true} — expanded week accordions,
+     scores   {exId:'good/total'} — last fully-answered test results.
+     (opend is initialised for symmetry but never persisted — a day card's
+     open/closed state lives only in the DOM) */
   var state={variant:null, days:{}, open:{1:true}, opend:{}, scores:{}};
   var memoryOnly=false, KEY=PACK.storageKey;
   /* window.storage exists only inside the claude.ai artifact host; elsewhere back it with localStorage */
   try{if(typeof window.storage==='undefined'&&window.localStorage){window.storage={
     get:function(k){var v=null;try{v=localStorage.getItem(k)}catch(e){}return Promise.resolve(v==null?null:{value:v})},
     set:function(k,v){try{localStorage.setItem(k,String(v))}catch(e){}return Promise.resolve()}};}}catch(e){}
+  /* true when a storage backend exists (the artifact host's window.storage or the localStorage shim above) */
   function hasStorage(){return typeof window.storage!=='undefined' && window.storage && window.storage.get;}
+  /**
+   * Hydrate `state` from PACK.storageKey. No backend → memoryOnly mode
+   * (everything works, nothing persists). Missing fields fall back to their
+   * defaults. Note that state.variant stays null on a level's FIRST visit:
+   * the startup chain at the bottom then inherits the variant the student
+   * already chose elsewhere in the project via M.keys.variantFallback
+   * (typically the first level's book state) before defaulting to
+   * M.defaultVariant — so starting the A2 book never re-asks BR vs EU.
+   */
   async function loadState(){
     if(!hasStorage()){memoryOnly=true; return;}
     try{var r=await window.storage.get(KEY); if(r&&r.value){var s=JSON.parse(r.value); state.variant=s.variant||null; state.days=s.days||{}; state.open=s.open||{1:true}; state.scores=s.scores||{};}}catch(e){}
   }
+  /* persist state back to PACK.storageKey (no-op in memoryOnly mode; never throws) */
   async function saveState(){
     if(memoryOnly||!hasStorage())return;
     try{await window.storage.set(KEY, JSON.stringify({variant:state.variant, days:state.days, open:state.open, scores:state.scores||{}}));}catch(e){}
   }
 
+  /* minimal HTML escape (& and <) for interpolating pack text into markup;
+     '"' is escaped separately at the attribute call sites in build() */
   function esc(x){return x.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 
   // ---------- build ----------
+  /**
+   * Render every week and day into #weeks in one innerHTML pass (fastest on
+   * file:// with 56+ day cards). Assigns each day its canonical id
+   * 'w<w>d<d>' (both 1-based within the pack) and the derived fields used
+   * everywhere else: _num (cumulative day number + dayOffset — weeks may be
+   * ANY length), _wi/_di (0-based indices for historyUpTo). All visible
+   * text goes through T() for the variant and esc() where interpolated; the
+   * correct answers ride along in data-ans attributes for checkInput().
+   * Weekly extras (podcast / dictation / surprise scene) render after each
+   * week's days; every action button carries a data-* ref resolved by the
+   * delegated click handler below. TTS buttons are hidden wholesale when
+   * the browser has no speechSynthesis.
+   */
   function build(){
     var out='', cum=0;
     WEEKS.forEach(function(wk,wi){
@@ -560,15 +810,25 @@ window.__BOOT=function(M){
     if(!window.speechSynthesis){document.querySelectorAll('.sayv,.playtx').forEach(function(b){b.style.display='none';});}
   }
 
+  /* find a day object by its canonical id (assigned in build) */
   function getDay(id){
     for(var wi=0;wi<WEEKS.length;wi++){var ds=WEEKS[wi].days;
       for(var di=0;di<ds.length;di++){ if(ds[di]._id===id) return ds[di]; }}
     return null;
   }
 
+  /* copy to clipboard + '✓ Copied' button flash (shared suite behaviour — see projects/suite.js) */
   function copyText(btn, txt){STUDY.copyText(btn, txt);}
 
   // ---------- render ----------
+  /**
+   * Sync the DOM with `state` (idempotent — called after every state
+   * change): day checkboxes + done styling, week open/complete classes and
+   * aria-expanded, per-week progress bars, painted tiles, the total count
+   * line (or the pack's completion message), and the variant pill highlight
+   * + note. Everything derives from state.days, so an inbox markDays and a
+   * hand-clicked checkbox render identically.
+   */
   function render(){
     var doneDays=0, doneWeeks=0;
     document.querySelectorAll('input[data-id]').forEach(function(cb){
@@ -596,9 +856,12 @@ window.__BOOT=function(M){
       if(av&&av.vnote)document.getElementById('vnote').textContent=av.vnote;}
   }
 
+  /* full refresh: re-generate the HTML (variant text may have changed), then re-sync state */
   function rebuild(){ build(); render(); }
 
   // ---------- events ----------
+  /* day checkbox: persist, then fire milestone celebrations — full pack >
+     week tile > halfway, checked in that order so only the biggest shows */
   document.addEventListener('change',function(e){
     var cb=e.target.closest('input[data-id]'); if(!cb)return;
     var id=cb.getAttribute('data-id');
@@ -614,6 +877,11 @@ window.__BOOT=function(M){
       }
     }
   });
+  /* one delegated click handler for the whole page: week accordions,
+     show/hide-answer toggles, every copy button (weekly extras via
+     'pod|podp|dictx|dictp|scenp|scend-<weekNum>' refs, day blocks via
+     'lis|aud|cp-<dayId>'), the 🔊/▶ TTS buttons, vocab-row reveals, and
+     day-card open/close (ignoring clicks on the checkbox itself) */
   document.addEventListener('click',function(e){
     var wh=e.target.closest('[data-toggle]');
     if(wh){var wn=wh.getAttribute('data-toggle'); state.open[wn]=!state.open[wn]; render(); saveState(); return;}
@@ -650,16 +918,21 @@ window.__BOOT=function(M){
     if(dh && !e.target.closest('input')){
       var day=dh.closest('.day'); day.classList.toggle('opend'); return;}
   });
+  /* keyboard: Enter reveals a focused vocab row / checks a focused answer input */
   document.addEventListener('keydown',function(e){
     if(e.key==='Enter' && e.target.classList && e.target.classList.contains('vrow')){e.target.classList.toggle('show');}
     if(e.key==='Enter' && e.target.classList && e.target.classList.contains('ans')){e.preventDefault(); checkInput(e.target);}
   });
+  /* leaving a non-empty answer field checks it too, so Enter isn't required */
   document.addEventListener('focusout',function(e){
     if(e.target.classList && e.target.classList.contains('ans') && e.target.value.trim())checkInput(e.target);
   });
 
   /* ---- v2.1: search + jump-to-today ---- */
   var q=document.getElementById('q');
+  /* live search over day titles, focus lines and vocabulary — both sides go
+     through norm(), so accent-free queries still hit; matching weeks
+     auto-open and non-matching days hide (clearing the box restores all) */
   q.addEventListener('input',function(){
     var t=norm(q.value);
     if(!t){render(); document.querySelectorAll('.day.qhide').forEach(function(d){d.classList.remove('qhide');}); return;}
@@ -675,6 +948,15 @@ window.__BOOT=function(M){
       if(wEl&&hit)wEl.classList.add('open');
     });
   });
+  /**
+   * Open and scroll to day `rel` — a 1-based CUMULATIVE position within the
+   * active pack (callers convert absolute course days by subtracting
+   * PACK.dayOffset). Walks the weeks accumulating each week's REAL length
+   * to locate the (week, day) pair — nothing assumes 7-day weeks — then
+   * clears the search, expands the week, scrolls the card into view and
+   * replays the pulse highlight (the offsetWidth read restarts the CSS
+   * animation).
+   */
   function jumpToDay(rel){ /* rel = 1..totalDays within the active pack; weeks may vary in length */
     if(rel<1)rel=1; if(rel>PACK.totalDays)rel=PACK.totalDays;
     var acc=0, wn=1, dn=1;
@@ -688,6 +970,11 @@ window.__BOOT=function(M){
       el.scrollIntoView({behavior:'smooth',block:'center'});
       el.classList.remove('hl'); void el.offsetWidth; el.classList.add('hl');}
   }
+  /* 📍 Today: jump to the tutor's current day (window.TUTOR_PROGRESS from the
+     project's progress-data.js). A day that belongs to ANOTHER level's pack
+     switches level first — the jump is parked in sessionStorage, the gate
+     override is set so the switch can't bounce, and the startup chain
+     consumes the parked jump after the reload. */
   document.getElementById('todayBtn').addEventListener('click',function(){
     var day=(window.TUTOR_PROGRESS&&window.TUTOR_PROGRESS.currentDay)||1;
     if(day>=PACK.dayOffset+1&&day<=PACK.dayOffset+PACK.totalDays){jumpToDay(day-PACK.dayOffset);return;}
@@ -699,6 +986,8 @@ window.__BOOT=function(M){
         setLevel(pk); return;}}
     jumpToDay(1);
   });
+  /* variant pills: hidden for single-variant projects; clicking one persists
+     the choice and rebuilds the page (every T() string may change) */
   (function(){
     var row=document.getElementById('varRow'), box=document.getElementById('varPills');
     document.getElementById('varLabel').textContent=M.variantLabel||'Variant';
@@ -714,28 +1003,50 @@ window.__BOOT=function(M){
 
   /* ---- Claude Code inbox (command reference: API.md §4; plumbing: projects/suite.js) ---- */
   var inboxReload=false;
+  /**
+   * Apply the tutor's pending commands from claude-inbox.js (reference:
+   * API.md §4). The suite-wide commands (setTheme / setProject) are handled
+   * inside STUDY.applyInbox; the handlers below are this page's own. Each
+   * returns true only when it changed SAVED state (so the caller knows to
+   * re-render and persist); reloads are deferred via inboxReload so the
+   * startup chain can save state before rebooting the page.
+   */
   function applyInbox(){
     var res=STUDY.applyInbox(PID, PACK.inboxApp, {
+      /* markDays {days:['w1d1',…]}: check days off; each id is validated
+         against the built weeks/days so a typo can't create phantom progress */
       markDays:function(c){var t=false; if(c.days&&c.days.forEach){c.days.forEach(function(d){
         var m=/^w(\d+)d(\d+)$/.exec(d), w2=m?+m[1]:0, d2=m?+m[2]:0;
         /* store the CANONICAL id — 'w01d1' must not create a phantom key beside 'w1d1' */
         if(m&&WEEKS[w2-1]&&WEEKS[w2-1].days[d2-1]){state.days['w'+w2+'d'+d2]=true;t=true;}});} return t;},
+      /* setVariant {v}: only ids that exist in M.variants are accepted */
       setVariant:function(c){if(M.variants.some(function(v){return v.id===c.v;})){state.variant=c.v;return true;}return false;},
+      /* setLevel {v}: persists the level key AND sets the gate override so
+         the target level is actually reachable, then defers a reload; always
+         returns false — the level lives in its own key, not in `state` */
       setLevel:function(c){if(window.COURSE_PACKS&&window.COURSE_PACKS[c.v]){
         var wrote=false;
         try{localStorage.setItem(M.keys.activeLevel,c.v);wrote=localStorage.getItem(M.keys.activeLevel)===c.v;
           var LD=lvlDef(c.v); if(LD&&LD.gate)localStorage.setItem(LD.gate.overrideKey,'1');}catch(e){}
         if(wrote&&c.v!==LEVEL)inboxReload=true;} return false;},
+      /* resetApp {confirm:true}: wipe THIS level's saved state — variant,
+         checked days, open weeks, test scores; the explicit confirm guards
+         against a stray command erasing weeks of progress */
       resetApp:function(c){if(c.confirm===true){state.variant=null;state.days={};state.open={1:true};state.scores={};return true;}return false;}
     });
     if(res.reload)inboxReload=true;
     return res.touched;
   }
 
+  /* startup chain: hydrate saved state → apply inbox commands (a level or
+     project switch reloads only AFTER the state write lands, so nothing is
+     lost) → inherit or default the variant → first build+render → persist
+     anything the inbox touched → consume a parked cross-level jump */
   loadState().then(function(){
     var t=applyInbox();
     if(inboxReload){if(t)saveState().then(function(){location.reload();});else location.reload();return;}
     /* first visit to this level: inherit the variant already chosen elsewhere in the project */
+    /* (M.keys.variantFallback names another pack's storage key — for pt, the A1 book — whose saved variant wins) */
     if(!state.variant){try{var fv=JSON.parse(localStorage.getItem(M.keys.variantFallback)||'{}').variant;
       if(fv&&M.variants.some(function(v){return v.id===fv;})){state.variant=fv;t=true;}}catch(e){}}
     setVar(state.variant || M.defaultVariant); rebuild(); if(t)saveState();
@@ -748,6 +1059,10 @@ window.__BOOT=function(M){
 };
 </script>
 <script>
+/* page bootstrap: theme button, then load the active project (see suite.js).
+   files(M) requests EVERY level's course pack — not just the active one — so
+   the level gate can count the previous pack's days and the Today button can
+   jump across levels; progress-data.js supplies window.TUTOR_PROGRESS. */
 STUDY.themeInit();
 STUDY.boot({base:'../',
   fatal:function(msg){document.getElementById('weeks').textContent=msg;},

@@ -1,4 +1,22 @@
 <!DOCTYPE html>
+<!-- ==========================================================================
+  apps/flashcards.html — the flashcard ENGINE (content-free)
+
+  Renders any project's deck: window.STUDY_CONTENT.flashcards, authored in
+  projects/<id>/content/flashcards.js. Leitner-style spaced repetition with
+  five boxes (5 min / 1 day / 3 days / 7 days / 16 days), self-graded
+  Again/Hard/Good, optional hints (which cap the grade at Hard), TTS via the
+  Web Speech API, and swipe grading on touch.
+
+  Card scheduling state is saved under M.keys.flashcards KEYED BY CARD INDEX
+  in the deck array — deck order is load-bearing: content authors must only
+  APPEND cards, never reorder or delete existing ones, or every student's
+  saved boxes shift onto the wrong words.
+
+  Boot flow (same on every page): registry.js -> claude-inbox.js -> suite.js
+  load statically, then STUDY.boot() injects the active project's manifest +
+  content and calls window.__BOOT(M, C). Architecture: API.md §0.
+=========================================================================== -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -7,10 +25,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
+  /* ---- design tokens + base typography (shared palette across the suite) ---- */
   :root{--cobalt:#17497E;--ink:#0E2A47;--sky:#DCE9F5;--paper:#FAFBFD;--line:#B9CFE4;--tram:#F5B62E;--tram-deep:#C98D0B;--card:#fff;--ink2:#33506E;--muted:#7C93AC;--cobalt-ink:#17497E;--panel:#0E2A47;--claude:#6B4FA1;--testbg:#FFF9EC;--ok:#2E7D53;--bad:#C0392B;
     --display:'Fraunces',Georgia,serif;--body:'Public Sans',sans-serif;}
   *{box-sizing:border-box;margin:0;padding:0;}
   body{font-family:var(--body);background:var(--paper);color:var(--ink);line-height:1.5;}
+  /* ---- page chrome: header, control pills, stat tiles ---- */
   .wrap{max-width:640px;margin:0 auto;padding:0 18px 70px;}
   .bar{height:8px;background:var(--cobalt);}
   header{padding:26px 0 14px;}
@@ -29,6 +49,7 @@
   .stat b{display:block;font-family:var(--display);font-size:19px;color:var(--cobalt-ink);}
   .stat span{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);}
   .stat.due b{color:var(--tram-deep);}
+  /* ---- the flashcard, grade buttons, queue-clear screen ---- */
   .cardzone{margin-top:22px;}
   .fc{background:var(--card);border:2px solid var(--cobalt);border-radius:18px;min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:28px 22px;cursor:pointer;text-align:center;position:relative;box-shadow:0 4px 0 var(--sky);}
   .fc:focus-visible{outline:4px solid var(--tram);outline-offset:3px;}
@@ -51,6 +72,7 @@
   .big:focus-visible{outline:3px solid var(--tram);outline-offset:2px;}
   .foot{margin-top:26px;font-size:12px;color:var(--muted);}
   .foot b{color:var(--ink2);}
+  /* ---- card extras: emoji, hint text, example sentence, say/hint buttons, flip + swipe motion ---- */
   .fc .pic{font-size:44px;line-height:1;}
   .fc .hinttxt{font-size:15px;color:var(--tram-deep);font-weight:600;letter-spacing:.08em;}
   .fc .ex{font-size:14px;color:var(--ink2);visibility:hidden;font-style:italic;max-width:100%;cursor:pointer;}
@@ -64,6 +86,7 @@
   .fc.anim{animation:flipY .32s ease;}
   @keyframes flipY{0%{transform:perspective(700px) rotateY(0);}50%{transform:perspective(700px) rotateY(90deg);}100%{transform:perspective(700px) rotateY(0);}}
   .fc.drag{transition:none;}
+  /* ---- session recap on the queue-clear screen ---- */
   #recap{margin-top:10px;font-size:13px;text-align:left;display:inline-block;}
   #recap b{color:var(--cobalt-ink);}
   #recap .fell{color:#C0392B;font-weight:600;}
@@ -76,9 +99,13 @@
   html.dark .a{color:#5BBF8F;}
   #themeBtn{position:fixed;top:10px;right:12px;z-index:60;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 10px;font-size:14px;cursor:pointer;line-height:1;}
   #themeBtn:focus-visible{outline:3px solid var(--tram);outline-offset:2px;}
+  /* ---- milestone confetti (spawned by window.__sparks in suite.js) ---- */
   .spark{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:999;animation:sparkfall .9s ease-out forwards;}
   @keyframes sparkfall{to{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0;}}
 </style>
+<!-- pre-paint theme: reads the global 'study-theme' key (migrating the legacy
+     'portuguese-theme' once) BEFORE first paint so dark mode never flashes
+     white. STUDY.themeInit() adds the toggle button later. -->
 <script>try{var _t=localStorage.getItem('study-theme');if(_t==null){_t=localStorage.getItem('portuguese-theme');if(_t!=null)localStorage.setItem('study-theme',_t);}if(_t==='dark'||(_t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.className+=' dark';}catch(e){}</script>
 </head>
 <body>
@@ -144,6 +171,17 @@
 <script src="../claude-inbox.js"></script>
 <script src="../projects/suite.js"></script>
 <script>
+/**
+ * Render the page for the loaded project.
+ * @param M the project manifest (window.STUDY_MANIFESTS[id])
+ * @param C the flashcard content (window.STUDY_CONTENT.flashcards):
+ *          {eyebrow, h1em, sub, cards} — `cards` is the whole deck, an array
+ *          of {pt, en, w, d, img?, ex?} authored in
+ *          projects/<id>/content/flashcards.js. The `pt`/`en` field names
+ *          are historical: `pt` is always the TARGET language, `en` the
+ *          gloss, whatever the project. Scheduling state is keyed by index
+ *          into this array (see the file header) under M.keys.flashcards.
+ */
 window.__BOOT=function(M,C){
   var PID=M.id;
   if(!C||!C.cards){document.querySelector('.cardzone').textContent='Content missing — expected projects/'+PID+'/'+((M.apps.flashcards||{}).file||'content/flashcards.js');return;}
@@ -153,54 +191,135 @@ window.__BOOT=function(M,C){
   var CARDS=C.cards;
   // Variant token {a||b}: a = variants[0], b = variants[1] (manifest order is load-bearing)
   var VARIDX=0, VAR=(M.variants[0]||{}).id;
+  /** index of variant `id` in M.variants; unknown ids fall back to 0 (the first variant). */
   function varIdx(id){for(var i=0;i<M.variants.length;i++){if(M.variants[i].id===id)return i;}return 0;}
+  /** switch the active variant; VARIDX/VAR drive T() expansion and the TTS voice choice. */
   function setVar(id){VARIDX=varIdx(id); VAR=M.variants[VARIDX].id;}
+  /** the active variant object from the manifest (empty object for variant-less projects). */
   function activeVariant(){return M.variants[VARIDX]||M.variants[0]||{};}
   setVar(M.defaultVariant);
+  /** expand {a||b} variant tokens: keep the part at VARIDX (clamped to the last part). */
   function T(s){return s.replace(/\{([^{}]*\|\|[^{}]*)\}/g,function(m,body){var p=body.split('||');return p[Math.min(VARIDX,p.length-1)];});}
 
   /* --- speech (Web Speech API; silently absent if the browser has no PT voice) --- */
   var voices=[];
+  /** refresh the cached voice list (arrives async on some browsers, hence onvoiceschanged). */
   function loadVoices(){try{voices=window.speechSynthesis?speechSynthesis.getVoices():[];}catch(e){voices=[];}}
   if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
+  /** best available voice for the active variant (STUDY.ttsVoice in suite.js), or null. */
   function ptVoice(){return STUDY.ttsVoice(M, activeVariant(), voices);}
+  /** prep card text for TTS: expand variant tokens, drop ellipses, read '/' and '→' as pauses, collapse whitespace. */
   function ttsClean(s){return T(s).replace(/…/g,'').replace(/\s*\/\s*/g,', ').replace(/→/g,', ').replace(/\s+/g,' ').trim();}
+  /**
+   * speak `txt` aloud: cancel any running utterance first (rapid card
+   * turnover must not queue up speech), prefer the variant's exact voice,
+   * otherwise just set the locale and let the OS pick. rate 0.9 = slightly
+   * slow, for learners. no-op without speechSynthesis; never throws.
+   */
   function speak(txt){if(!window.speechSynthesis||!txt)return;
     try{speechSynthesis.cancel();
       var u=new SpeechSynthesisUtterance(ttsClean(txt));
       var v=ptVoice(); if(v){u.voice=v;u.lang=v.lang;}else{u.lang=activeVariant().ttsLocale||M.ttsLang;}
       u.rate=0.9; speechSynthesis.speak(u);}catch(e){}}
+  /**
+   * build the 💡 hint: keep each word's first letter and punctuation, blank
+   * the rest with underscores ("bom dia" → "b__ d__") — enough shape to jog
+   * the memory without giving the answer away.
+   */
   function hintOf(s){return s.split(' ').map(function(w){
     return w.charAt(0)+w.slice(1).replace(/[^?!.,…\-]/g,'_');}).join(' ');}
+  /**
+   * the Leitner interval table, indexed by BOX NUMBER (1..5): INT[b] is how
+   * long a card that just LANDED in box b waits before coming due again.
+   * box 1 = 5 min (relearn within this session), box 2 = 1 day, box 3 =
+   * 3 days, box 4 = 7 days, box 5 = 16 days. box 5 is the ceiling — mastered
+   * cards keep cycling every 16 days forever, they are never retired.
+   * INT[0] is a filler so box numbers index directly. these values are
+   * quoted in the .foot line of the markup — change both together.
+   */
   var INT=[0, 5*60*1000, 24*3600*1000, 3*24*3600*1000, 7*24*3600*1000, 16*24*3600*1000]; // box index 1..5 → wait after "good" lands you in that box
 
+  /* the persisted app state (saved as one JSON blob under M.keys.flashcards):
+     cards maps card INDEX → {b: box 1..5, due: epoch ms}; wk is the "my week"
+     cap; mode is the prompt direction ('pt' = target→EN); doneToday/doneDate
+     back the daily counter; speak toggles auto-pronounce on flip */
   var state={variant:M.defaultVariant, mode:'pt', wk:1, cards:{}, doneToday:0, doneDate:'', speak:true};
   var memoryOnly=false, KEY=M.keys.flashcards;
+  /* deck extents: highest week/day present — bounds for the week dropdown and inbox validation */
   var maxW=1, maxD=1;
   CARDS.forEach(function(c){if(c.w>maxW)maxW=c.w; if(c.d>maxD)maxD=c.d;});
   /* window.storage exists only inside the claude.ai artifact host; elsewhere back it with localStorage */
   try{if(typeof window.storage==='undefined'&&window.localStorage){window.storage={
     get:function(k){var v=null;try{v=localStorage.getItem(k)}catch(e){}return Promise.resolve(v==null?null:{value:v})},
     set:function(k,v){try{localStorage.setItem(k,String(v))}catch(e){}return Promise.resolve()}};}}catch(e){}
+  /** true when a storage backend exists (artifact-host window.storage or the shim above). */
   function hasStorage(){return typeof window.storage!=='undefined'&&window.storage&&window.storage.get;}
+  /**
+   * hydrate `state` from storage. only keys already present in the default
+   * state are copied over, so stale fields in an old blob are dropped and
+   * fields added in later releases keep their defaults. a storage-less
+   * browser flips memoryOnly so save() becomes a silent no-op.
+   */
   async function load(){ if(!hasStorage()){memoryOnly=true;return;}
     try{var r=await window.storage.get(KEY); if(r&&r.value){var s=JSON.parse(r.value); Object.keys(state).forEach(function(k){ if(s[k]!==undefined) state[k]=s[k]; });}}catch(e){} }
+  /** persist `state` as one JSON blob (fire-and-forget; skipped in memory-only mode). */
   async function save(){ if(memoryOnly||!hasStorage())return; try{await window.storage.set(KEY, JSON.stringify(state));}catch(e){} }
 
+  /** local calendar date 'YYYY-M-D' (unpadded) — only compared to itself, for the midnight reset of the done-today counter. */
   function todayStr(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+  /**
+   * the studyable slice of the deck: cards whose week ≤ the "my week" cap,
+   * each stamped with its deck index as c._i — the key used everywhere
+   * (state.cards, dueList, seeding). cards above the cap keep their saved
+   * state; they just stop being scheduled until the cap rises again.
+   */
   function pool(){ return CARDS.map(function(c,i){c._i=i;return c;}).filter(function(c){return c.w<=state.wk;}); }
+  /** scheduling state {b, due} for card index i, or undefined if the card is unseen. */
   function stOf(i){ return state.cards[i]; }
+  /**
+   * every seen card in the pool whose due time has passed, sorted LOWEST
+   * BOX FIRST (ties broken by earliest due). low boxes are the cards the
+   * student is actively failing, so when the queue is long they outrank
+   * comfortable box-4/5 reviews; within a box the longest-waiting card goes
+   * first. pick() always takes element 0 of this list.
+   */
   function dueList(){ var now=Date.now();
     return pool().filter(function(c){var s=stOf(c._i); return s && s.due<=now;})
       .sort(function(a,b){return (stOf(a._i).b-stOf(b._i).b)||(stOf(a._i).due-stOf(b._i).due);}); }
+  /** pool cards never graded (no saved state) — the reservoir for "Add 10 new cards" and inbox seedDay. */
   function newList(){ return pool().filter(function(c){return !stOf(c._i);}); }
 
-  var current=null, flipped=false, hintUsed=false;
+  var current=null, flipped=false, hintUsed=false; /* the card on screen + its per-card UI flags */
+  /**
+   * choose the next card: the head of dueList(), or null when nothing is
+   * due. unseen cards are deliberately NOT auto-drawn here — new material
+   * enters the queue only through explicit seeding (the first-visit day-1
+   * seed, the "Add 10 new cards" button, or an inbox seedDay), so a large
+   * backlog of unseen words can never flood a daily review session. also
+   * resets the per-card flip/hint flags.
+   */
   function pick(){ var d=dueList(); current=d.length?d[0]:null; flipped=false; hintUsed=false; }
+  /**
+   * stat-tile tallies over the current pool. nw counts unseen cards; every
+   * SEEN card lands in exactly one box bucket — b12 = boxes 1–2 (learning),
+   * b34 = boxes 3–4 (maturing), b5 = box 5 (known) — matching the three
+   * header tiles. due is an overlay, not a sixth bucket: it counts seen
+   * cards past their due time regardless of box.
+   */
   function counts(){ var p=pool(), now=Date.now(); var due=0,nw=0,b12=0,b34=0,b5=0;
     p.forEach(function(c){var s=stOf(c._i); if(!s){nw++;return;} if(s.due<=now)due++; if(s.b<=2)b12++; else if(s.b<=4)b34++; else b5++;});
     return {due:due,nw:nw,b12:b12,b34:b34,b5:b5}; }
 
+  /**
+   * the single redraw path for the whole page. rolls the done-today counter
+   * over at midnight, refreshes stat tiles + control pills, picks a card if
+   * none is current, then shows one of two layouts: the card (front/back by
+   * direction, box tag, emoji, hint, example sentence; grade row visible
+   * only after the flip) or the queue-clear screen (session recap, "Add 10
+   * new cards" only while unseen cards remain, one confetti burst per
+   * cleared session). safe to call at any time — it renders purely from
+   * state + current.
+   */
   function render(){
     if(state.doneDate!==todayStr()){state.doneDate=todayStr();state.doneToday=0;}
     var c=counts();
@@ -244,7 +363,31 @@ window.__BOOT=function(M,C){
     }
   }
 
-  var session=[], celebrated=false;
+  var session=[], celebrated=false; /* this visit's review log (feeds recapHTML) + one-shot confetti latch */
+  /**
+   * apply a self-grade to the current card — the Leitner core.
+   *
+   * g: 0 = Again → demote to box 1, due in INT[1] (5 min: relearn NOW,
+   *                within this same session)
+   *    1 = Hard  → KEEP the box, due in INT[2] (1 day) whatever the box —
+   *                a deliberate simplification: a shaky answer earns a
+   *                short fixed check-in instead of the box's full interval,
+   *                without the demotion sting of Again
+   *    2 = Good  → promote one box (capped at 5), due in the NEW box's
+   *                interval, so each success stretches the wait along
+   *                5 min → 1 d → 3 d → 7 d → 16 d
+   *
+   * a hinted answer never counts as Good: if 💡 was used on this card, g=2
+   * is downgraded to 1 before any math. reading "b__ d__" and recalling
+   * cold are different skills — letting hinted answers promote cards would
+   * quietly hollow out the top boxes.
+   *
+   * an unseen card grades from the virtual {b:1, due:0}, so its first Good
+   * lands it in box 2. also logs the box movement for the session recap,
+   * bumps the daily counter, and clears `current` so render() pulls the
+   * next due card. ignored until the card is flipped — you can't grade an
+   * answer you haven't seen.
+   */
   function gradeCard(g){
     if(!current||!flipped) return;
     if(hintUsed&&g===2)g=1; /* a hinted answer never counts as Good */
@@ -256,6 +399,12 @@ window.__BOOT=function(M,C){
     state.cards[i]=s; state.doneToday++;
     current=null; render(); save();
   }
+  /**
+   * one-line summary for the queue-clear screen: total reviews this visit,
+   * how many cards climbed a box, how many fell, plus up to 5 fallen words
+   * as a "watch out for" list. session[] lives only in memory, so the recap
+   * resets on every page load.
+   */
   function recapHTML(){
     if(!session.length)return '';
     var up=0, down=0, fell=[];
@@ -265,6 +414,7 @@ window.__BOOT=function(M,C){
     return h;
   }
 
+  /* DOM handles, grabbed once (ids match the markup above) */
   var fc=document.getElementById('fc'),grade=document.getElementById('grade'),empty=document.getElementById('empty'),
       fcFront=document.getElementById('fcFront'),fcBack=document.getElementById('fcBack'),fcTag=document.getElementById('fcTag'),
       fcBox=document.getElementById('fcBox'),emptyMsg=document.getElementById('emptyMsg'),addNew=document.getElementById('addNew'),
@@ -275,9 +425,18 @@ window.__BOOT=function(M,C){
       fcPic=document.getElementById('fcPic'),fcHintTxt=document.getElementById('fcHintTxt'),fcEx=document.getElementById('fcEx'),
       sayBtn=document.getElementById('sayBtn'),hintBtn=document.getElementById('hintBtn'),spk=document.getElementById('spk');
 
+  /* no speech engine: hide every speaker affordance rather than show dead buttons */
   if(!window.speechSynthesis){sayBtn.hidden=true;spk.style.display='none';fcEx.title='';}
 
+  /** auto-pronounce the target-language side right after a flip when 🔊 auto is on. */
   function afterFlip(){if(flipped&&state.speak&&current)speak(current.pt);}
+  /**
+   * flip the card with the rotateY animation: the face swap happens at the
+   * 160 ms midpoint, when the card is edge-on and the swap is invisible;
+   * the .anim guard blocks re-entry until the 320 ms animation ends.
+   * reduced-motion users (and the no-card state) get an instant swap.
+   * either path ends in afterFlip() for auto-speech.
+   */
   function flip(){
     if(fc.classList.contains('anim'))return;
     var rm=false; try{rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
@@ -286,7 +445,7 @@ window.__BOOT=function(M,C){
     setTimeout(function(){flipped=!flipped;render();afterFlip();},160);
     setTimeout(function(){fc.classList.remove('anim');},340);
   }
-  var suppressClick=false;
+  var suppressClick=false; /* a finished swipe fires a synthetic click on touch devices — swallow it once */
   fc.addEventListener('click',function(){ if(suppressClick){suppressClick=false;return;} flip(); });
   fc.addEventListener('keydown',function(e){ if(e.key===' '||e.key==='Enter'){e.preventDefault();flip();} });
 
@@ -317,6 +476,7 @@ window.__BOOT=function(M,C){
     fc.style.opacity='0';
     setTimeout(function(){fc.style.transform='';fc.style.opacity='';gradeCard(g);},170);
   });
+  /* keyboard shortcuts: 1/2/3 = Again/Hard/Good, h = hint (front side only), s = speak */
   document.addEventListener('keydown',function(e){
     if(e.key==='1')gradeCard(0); else if(e.key==='2')gradeCard(1); else if(e.key==='3')gradeCard(2);
     else if(e.key==='h'||e.key==='H'){if(current&&!flipped){hintUsed=true;render();}}
@@ -327,11 +487,14 @@ window.__BOOT=function(M,C){
   fcEx.addEventListener('click',function(e){e.stopPropagation();if(current&&current.ex)speak(current.ex.t);});
   spk.addEventListener('click',function(){state.speak=!state.speak;render();save();});
   grade.addEventListener('click',function(e){var b=e.target.closest('[data-g]'); if(b)gradeCard(parseInt(b.getAttribute('data-g'),10));});
+  /* "Add 10 new cards": seed the next 10 unseen cards (deck order) into box 1, due immediately */
   addNew.addEventListener('click',function(){
     var nw=newList().slice(0,10), now=Date.now();
     nw.forEach(function(c){state.cards[c._i]={b:1,due:now};});
     current=null; render(); save();
   });
+  /* one-time control setup: direction pill labels, the "my week" dropdown
+     (1..maxW), and variant pills — hidden entirely for single-variant projects */
   (function(){
     /* the deck's language on the direction pills comes from the manifest, not a pt literal */
     var L2=(M.ttsLang||'??').toUpperCase();
@@ -354,6 +517,24 @@ window.__BOOT=function(M,C){
 
   /* ---- Claude Code inbox (command reference: API.md §4; plumbing: projects/suite.js) ---- */
   var inboxReload=false;
+  /**
+   * apply claude-inbox.js commands addressed to this page; returns true when
+   * saved state changed so the boot chain re-renders and saves. handlers:
+   *
+   *   unlockWeek {wk}  SETS state.wk to exactly wk — absolute, not a
+   *                    max() merge — so the tutor can also wind the cap
+   *                    BACK (e.g. after a long break). validated 1..maxW.
+   *   seedDay {day}    put every card of that course day into box 1, due
+   *                    now — but only cards with NO saved state yet, so
+   *                    re-seeding a day never resets boxes already earned.
+   *   setVariant {v}   switch the dialect pill (id must exist in the manifest).
+   *   resetApp         wipe all scheduling state + the week cap; requires
+   *                    confirm:true so a hand-edited inbox can't nuke
+   *                    months of reviews by accident.
+   *
+   * setTheme/setProject are handled suite-wide inside STUDY.applyInbox; a
+   * project switch sets inboxReload so the boot chain reloads the page.
+   */
   function applyInbox(){
     var res=STUDY.applyInbox(PID, (M.apps.flashcards||{}).tag||'flashcards', {
       unlockWeek:function(c){if(c.wk>=1&&c.wk<=maxW){state.wk=c.wk;return true;}return false;},
@@ -366,6 +547,9 @@ window.__BOOT=function(M,C){
     return res.touched;
   }
 
+  /* boot chain: hydrate saved state → apply the inbox (a project switch saves
+     any inbox changes first, then reloads) → seed day 1 on a fresh install →
+     first render */
   load().then(function(){ var t=applyInbox();
     if(inboxReload){if(t)save().then(function(){location.reload();});else location.reload();return;}
     if(Object.keys(state.cards).length===0){ // seed week-1 day-1 so the first visit isn't empty
@@ -374,6 +558,7 @@ window.__BOOT=function(M,C){
 };
 </script>
 <script>
+/* page bootstrap: theme button, then load the active project (see suite.js) */
 STUDY.themeInit();
 STUDY.boot({base:'../',
   fatal:function(msg){document.querySelector('.cardzone').textContent=msg;},

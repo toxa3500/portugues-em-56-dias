@@ -1,4 +1,24 @@
 <!doctype html>
+<!-- ==========================================================================
+  index.html — the dashboard ENGINE ("Mission Control", content-free)
+
+  One page that aggregates every app's saved state for the active project:
+  the tutor's progress-data.js snapshot (current day / streak / open
+  mistakes / next plan), the course-book progress ring + week tiles
+  (level-aware), flashcard box counts, journal fill, a test-score sparkline
+  and a 56-day session heatmap. It refreshes live off storage/focus events,
+  so ticking a day in the book in another tab updates this page.
+
+  The dashboard also owns the Claude Code bridge's browser end: it builds
+  the sync bundle — all of the project's localStorage keys as one JSON blob,
+  wrapped in an envelope that names the project — for pasting into Claude
+  Code after "sync apps" (API.md §5), and applies the claude-inbox.js
+  command channel (API.md §4).
+
+  Boot flow (same on every page): registry.js -> claude-inbox.js -> suite.js
+  load statically, then STUDY.boot() injects the active project's manifest +
+  content and calls window.__BOOT(M). Architecture: API.md §0.
+=========================================================================== -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -8,6 +28,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
+/* ---- design tokens + base typography (shared palette across the suite) ---- */
 :root{--cobalt:#17497E;--ink:#0E2A47;--sky:#DCE9F5;--paper:#FAFBFD;--line:#B9CFE4;
   --tram:#F5B62E;--tram-deep:#C98D0B;--card:#fff;--ink2:#33506E;--muted:#7C93AC;--cobalt-ink:#17497E;--panel:#0E2A47;--claude:#6B4FA1;--testbg:#FFF9EC;--ok:#2E7D53;
   --display:'Fraunces',Georgia,serif;--body:'Public Sans',-apple-system,'Segoe UI',Roboto,sans-serif;}
@@ -15,6 +36,7 @@
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.55}
 :focus-visible{outline:3px solid var(--tram);outline-offset:2px}
+/* ---- page chrome: azulejo strip, hero, project pills, notes, sync button ---- */
 .tile-strip{height:40px;display:flex;border-bottom:3px solid var(--cobalt);overflow:hidden}
 .tile-strip svg{flex:0 0 40px}
 .wrap{max-width:880px;margin:0 auto;padding:0 20px 80px}
@@ -29,6 +51,7 @@ p.lede{color:var(--ink2);max-width:62ch;margin:0 0 14px}
 .pill.on{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
 .pill:focus-visible{outline:3px solid var(--tram);outline-offset:2px}
 .note{border:1.5px solid var(--line);border-left:5px solid var(--tram);background:var(--card);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--ink2);margin:10px 0}
+/* ---- stat cards: tutor log, book ring + week tiles, flashcards, journal bar ---- */
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:18px}
 .card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px 18px}
 .card h2{font-family:var(--display);font-weight:900;font-size:18px;margin:0 0 10px}
@@ -58,6 +81,7 @@ p.lede{color:var(--ink2);max-width:62ch;margin:0 0 14px}
 .bar{height:10px;background:var(--sky);border-radius:999px;overflow:hidden;margin:8px 0 4px}
 .bar .fill{height:100%;width:0;background:var(--cobalt);border-radius:999px;transition:width .6s ease}
 .count{font-size:13.5px;color:var(--cobalt-ink);font-weight:600}
+/* ---- session heatmap + test-score sparkline ---- */
 .heat{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;margin:8px 0 4px}
 .heat i{aspect-ratio:1;border-radius:3px;background:var(--sky);display:block}
 .heat i.on{background:var(--cobalt)}
@@ -65,6 +89,7 @@ p.lede{color:var(--ink2);max-width:62ch;margin:0 0 14px}
 .spark-line polyline{fill:none;stroke:var(--cobalt);stroke-width:2}
 .spark-line circle{fill:var(--cobalt)}
 .spark-line text{font-family:var(--body);font-size:9px;fill:var(--muted)}
+/* ---- app library links + footer ---- */
 h2.sec{font-family:var(--display);font-weight:900;font-size:25px;margin:34px 0 12px}
 .links{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
 a.app{display:block;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:13px 16px;text-decoration:none;color:var(--ink)}
@@ -85,6 +110,9 @@ html.dark{--paper:#0B1B2E;--card:#102540;--ink:#E8F0F8;--ink2:#B8CCE0;--muted:#7
 .spark{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:999;animation:sparkfall .9s ease-out forwards;}
 @keyframes sparkfall{to{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0;}}
 </style>
+<!-- pre-paint theme: reads the global 'study-theme' key (migrating the legacy
+     'portuguese-theme' once) BEFORE first paint so dark mode never flashes
+     white. STUDY.themeInit() adds the toggle button later. -->
 <script>try{var _t=localStorage.getItem('study-theme');if(_t==null){_t=localStorage.getItem('portuguese-theme');if(_t!=null)localStorage.setItem('study-theme',_t);}if(_t==='dark'||(_t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.className+=' dark';}catch(e){}</script>
 </head>
 <body>
@@ -172,10 +200,21 @@ html.dark{--paper:#0B1B2E;--card:#102540;--ink:#E8F0F8;--ink2:#B8CCE0;--muted:#7
 <script src="claude-inbox.js"></script>
 <script src="projects/suite.js"></script>
 <script>
+/**
+ * Render the dashboard for the loaded project and wire up the bridge.
+ * @param M the project manifest (window.STUDY_MANIFESTS[id])
+ * No content argument: unlike the app engines, the dashboard reads several
+ * globals that cfg.files below loaded side by side — window.COURSE_PACKS
+ * (every level's course pack), window.STUDY_CONTENT.journal / .tests
+ * (for prompt/question counts) and window.TUTOR_PROGRESS (the tutor's
+ * progress-data.js outbox, API.md §3) — plus the apps' live localStorage.
+ */
 window.__BOOT=function(M){
   var PID=M.id;
   if(M.dash&&M.dash.title)document.title=M.dash.title;
+  /** read + JSON-parse a localStorage key; null when missing, unparsable, or storage is blocked. */
   function ls(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}}
+  /** getElementById shorthand — the whole page is addressed by ids. */
   function el(id){return document.getElementById(id)}
 
   /* hero + app library from the manifest */
@@ -193,16 +232,27 @@ window.__BOOT=function(M){
   })();
 
   /* decorative azulejo strip + week tiles (same motif family as the book) */
+  /** one 40×40 star-and-dot azulejo tile as an SVG string, stroked in `stroke` (a CSS color). */
   function tileSVG(stroke){return '<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" fill="none">'
     +'<path d="M20 4 L26 14 L36 20 L26 26 L20 36 L14 26 L4 20 L14 14 Z" stroke="'+stroke+'" stroke-width="1.6"/>'
     +'<circle cx="20" cy="20" r="5" stroke="'+stroke+'" stroke-width="1.6"/></svg>';}
   var strip='';for(var i=0;i<40;i++)strip+=tileSVG(i%2?'#B9CFE4':'#17497E');
   el('tileStrip').innerHTML=strip;
 
+  /* progress ring setup: circumference of the r=38 circle; refresh() moves
+     the dashoffset from RING_C (empty) toward 0 (full) */
   var RING_C=2*Math.PI*38;
   el('ringProg').setAttribute('stroke-dasharray',RING_C);
   el('ringProg').setAttribute('stroke-dashoffset',RING_C);
 
+  /**
+   * Repaint every card from the current localStorage + loaded globals.
+   * Called once at boot and again on every storage/focus event — it is
+   * cheap enough to just rebuild everything rather than diff. Sections,
+   * in order: tutor log (TUTOR_PROGRESS), session heatmap, course book
+   * ring + week tiles (active level pack), other levels' status line,
+   * flashcards, journal, test-score sparkline, footer + empty-state note.
+   */
   function refresh(){
     var TP=window.TUTOR_PROGRESS||null;
 
@@ -216,7 +266,15 @@ window.__BOOT=function(M){
         ?'<b>Weak topics:</b> '+TP.weakTopics.join(', ')
         :'<b>Weak topics:</b> none on record 🎉';
       el('tMeta').textContent='Updated '+(TP.updated||'—')+(TP.lastSession?' · last session '+TP.lastSession:' · no sessions logged yet');
-      /* heatmap: last 56 days from sessionDates */
+      /* heatmap: last 56 days from sessionDates — one cell per calendar day,
+         oldest first, ending TODAY (14 columns × 4 rows = the "8 weeks" label
+         counted in fortnight rows). Date math: clone today, then
+         setDate(today.getDate()-di) for di = 55…0 — Date normalises month and
+         year underflow, so this walks real calendar days. The ISO key is
+         built by hand from LOCAL getFullYear/getMonth/getDate with regex
+         zero-padding, deliberately NOT toISOString(): that returns the UTC
+         date, which near midnight is a different day than the one the
+         session was logged under. */
       var dates={}; (TP.sessionDates||[]).forEach(function(d){dates[d]=1;});
       if(TP.sessionDates&&TP.sessionDates.length){
         var h='', today=new Date();
@@ -233,11 +291,17 @@ window.__BOOT=function(M){
 
     /* --- course book (level-aware: shows the ACTIVE study pack's progress) --- */
     var PACKS=window.COURSE_PACKS||{};
-    /* totalDays is DERIVED from the data (same rule as the course engine) */
+    /* totalDays is DERIVED from the data (same rule as the course engine):
+       the sum of every weeks[].days length in the pack, overwriting whatever
+       totalDays the pack file might claim. This keeps the ring's "of N", the
+       completion checks and the gate logic below honest for packs of ANY
+       shape — 8×7, 8-week A2 with an offset, or the es demo's single short
+       week — with no counts hard-coded in the engine. */
     for(var pk0 in PACKS){var P0=PACKS[pk0],n0=0;(P0.weeks||[]).forEach(function(w0){n0+=w0.days.length;});P0.totalDays=n0;}
     var lvl=(M.levels[0]||{}).id;
     try{var _lv=localStorage.getItem(M.keys.activeLevel);if(_lv&&PACKS[_lv])lvl=_lv;}catch(e){}
     var AP=PACKS[lvl]||{weeks:[],totalDays:56,weekOffset:0,storageKey:''};
+    /** count of ticked days in a pack's saved store ({days:{w1d1:true,…}} under pack.storageKey). */
     function daysDone(pack){var st=ls(pack.storageKey),n=0;if(st&&st.days){for(var k in st.days){if(st.days[k])n++;}}return n;}
     var s=ls(AP.storageKey), days=(s&&s.days)||{};
     var doneDays=0, weeksDone=0, tiles='';
@@ -252,7 +316,9 @@ window.__BOOT=function(M){
     el('ringOf').textContent='of '+AP.totalDays;
     el('ringProg').setAttribute('stroke-dashoffset',RING_C*(1-doneDays/(AP.totalDays||1)));
     el('bookCount').textContent='Level '+(AP.level||lvl.toUpperCase())+': '+(s?(weeksDone+' of '+AP.weeks.length+' weeks'+(doneDays===AP.totalDays?' — complete! 🎉':'')):'no data yet — open the book and tick your first day.');
-    /* the other levels' status line */
+    /* the other levels' status line: for gated levels (e.g. A2 behind A1)
+       "open" means the previous pack is 100% done OR the gate's manual
+       override key is set — same unlock rule as the course engine */
     var others=[];
     M.levels.forEach(function(lv){
       if(lv.id===lvl||!PACKS[lv.id])return;
@@ -267,6 +333,7 @@ window.__BOOT=function(M){
     });
     el('a2line').hidden=!others.length;
     el('a2line').textContent=others.join(' · ');
+    /* one-time confetti when the FIRST level's panel completes (flag kept under M.keys.dashCelebrated) */
     if(doneDays===AP.totalDays&&lvl===(M.levels[0]||{}).id){
       try{if(!localStorage.getItem(M.keys.dashCelebrated)){localStorage.setItem(M.keys.dashCelebrated,'1');if(window.__sparks)window.__sparks();}}catch(e){}
     }
@@ -297,7 +364,11 @@ window.__BOOT=function(M){
     el('jBar').style.width=Math.round(jn/jTotal*100)+'%';
 
     /* --- test-score sparkline: tutor testScores + test-bank self-scores --- */
-    /* tutor scores are keyed by ABSOLUTE week, so scan up to the active pack's last week */
+    /* tutor scores are keyed by ABSOLUTE week, so scan up to the active pack's last week.
+       Tutor scores ("8/10" strings) win; only when the tutor has logged NONE
+       do the test bank's self-scores count, and a self-scored test counts
+       only once fully answered (dn >= that test's question count). Both are
+       normalised to percent so mixed /10 and /12 tests share one axis. */
     var pts=[], maxWk=Math.max(AP.weekOffset+AP.weeks.length,8);
     if(TP&&TP.testScores){for(var wk2=1;wk2<=maxWk;wk2++){var sc=TP.testScores[wk2]||TP.testScores[String(wk2)];
       if(sc){var mm=String(sc).match(/(\d+)\s*\/\s*(\d+)/); if(mm)pts.push({x:wk2,pct:100*mm[1]/mm[2],lbl:'W'+wk2});}}}
@@ -335,11 +406,27 @@ window.__BOOT=function(M){
   window.addEventListener('storage',refresh);
   window.addEventListener('focus',refresh);
 
-  /* ---- Claude Code bridge (API.md §4–5; plumbing: projects/suite.js) ---- */
+  /* ---- Claude Code bridge (API.md §4–5; plumbing: projects/suite.js) ----
+     the dashboard registers no app-specific handlers — only the suite-wide
+     setTheme/setProject apply here; a project switch reloads the page */
   var inboxRes=STUDY.applyInbox(PID,'dash',{});
   if(inboxRes.reload){location.reload();return;}
 
   /* sync bundle: the active project's keys + course pack stores + globals (API.md §5) */
+  /**
+   * The full list of localStorage keys that belong in the sync bundle,
+   * composed from four sources:
+   *   1. every value in the manifest's M.keys map (all the per-app stores:
+   *      flashcards, journal, test scores, listening variant, level, …),
+   *   2. every loaded course pack's storageKey (book progress per level —
+   *      pack files that failed to load are missing here, hence the
+   *      incomplete-bundle warning in the loader's done()),
+   *   3. each level's gate.overrideKey (the manual "unlock anyway" flags),
+   *   4. the 3 suite-wide globals: study-active-project, study-theme,
+   *      study-inbox-applied.
+   * De-duplicated (keys may legitimately repeat across sources) and
+   * cleared of empty entries, so the bundle loop can trust every name.
+   */
   function syncKeys(){
     var keys=[];
     for(var k in (M.keys||{}))keys.push(M.keys[k]);
@@ -348,18 +435,33 @@ window.__BOOT=function(M){
     keys.push('study-active-project','study-theme','study-inbox-applied');
     return keys.filter(function(x,i){return x&&keys.indexOf(x)===i;});
   }
+  /**
+   * Build the sync-bundle object the student pastes into Claude Code.
+   * Envelope: {exported: ISO timestamp, project: PID, bundle: {…}} — the
+   * "project" field is load-bearing: it tells the tutor WHICH project's
+   * progress.md / progress-data.js to reconcile (API.md §5), since the
+   * key names alone don't always carry the project id. Each present key's
+   * value is JSON-parsed when possible so the bundle nests real objects;
+   * plain-string keys (study-theme, variant ids…) stay strings. Missing
+   * keys are simply omitted.
+   */
   function makeBundle(){
     var out={exported:new Date().toISOString(),project:PID,bundle:{}};
     syncKeys().forEach(function(k){try{var v=localStorage.getItem(k);
       if(v!=null){try{out.bundle[k]=JSON.parse(v);}catch(e){out.bundle[k]=v;}}}catch(e){}});
     return out;
   }
+  /* the header button copies a ready-to-paste message: the literal words
+     'sync apps' + the bundle in a fenced json block */
   document.getElementById('syncBtn').addEventListener('click',function(){
     var btn=this;
     STUDY.clip('sync apps\n```json\n'+JSON.stringify(makeBundle(),null,2)+'\n```',
       function(){btn.textContent='✓ Copied — paste it into Claude Code';setTimeout(function(){btn.textContent='📋 Copy sync bundle for Claude';},2200);});
   });
-  /* headless-verification hook: index.html#sync-debug renders the bundle (API.md §5) */
+  /* headless-verification hook: index.html#sync-debug renders the bundle (API.md §5).
+     Clipboard access is unavailable to a headless browser, so this dumps the
+     same makeBundle() JSON into the on-page note <pre> where a DOM snapshot
+     can read it. Harmless for students — it only triggers on the exact hash. */
   if(location.hash==='#sync-debug'){
     var dbg=el('note'); dbg.hidden=false;
     dbg.innerHTML='<pre style="white-space:pre-wrap;font-size:11px" id="syncDebug"></pre>';
@@ -368,6 +470,14 @@ window.__BOOT=function(M){
 };
 </script>
 <script>
+/* page bootstrap: theme button, then load the active project (see suite.js).
+   fatal: boot errors land in the hero note box.
+   files: unlike the single-file app engines, the dashboard asks for EVERY
+   course level pack (book card, gate check, syncKeys), the journal + tests
+   content (prompt and question counts), and progress-data.js (tutor card).
+   done: a partial failure is survivable — warn that cards and the sync
+   bundle may be incomplete, then boot with whatever loaded. progress-data.js
+   simply not existing yet (day 0) is the common, expected case. */
 STUDY.themeInit();
 /* dashboard loads every course level (book card + gate) + journal/tests content (counts) + progress-data */
 STUDY.boot({base:'',
