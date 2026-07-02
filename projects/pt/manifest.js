@@ -55,6 +55,7 @@ window.STUDY_MANIFESTS['pt'] = {
 
   /* dashboard hero */
   dash:{
+    title:'Português — Mission Control',
     eyebrow:'Português em 56 dias · study hub',
     lede:'Your whole Portuguese project at a glance: the tutor\'s log from Claude Code, the book panel, flashcards, and the writing journal. It refreshes live — tick a day in the book in another tab and watch this page follow.'
   }

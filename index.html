@@ -170,9 +170,11 @@ html.dark{--paper:#0B1B2E;--card:#102540;--ink:#E8F0F8;--ink2:#B8CCE0;--muted:#7
 
 <script src="projects/registry.js"></script>
 <script src="claude-inbox.js"></script>
+<script src="projects/suite.js"></script>
 <script>
 window.__BOOT=function(M){
   var PID=M.id;
+  if(M.dash&&M.dash.title)document.title=M.dash.title;
   function ls(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}}
   function el(id){return document.getElementById(id)}
 
@@ -322,7 +324,7 @@ window.__BOOT=function(M){
       +' · App cards read this browser’s saved data live; the tutor card reads the project’s progress-data.js, which Claude Code refreshes after every session.';
     if(!s&&!f&&!j){
       var note=el('note');note.hidden=false;
-      note.textContent='No saved app data found in this browser. Open the apps from this page (same browser every time) and their progress will appear here. Tip: Chrome or Edge share saved data across all local pages; Firefox keeps each file separate.';
+      note.textContent='No saved data for THIS project yet in this browser (other projects keep their own progress). Open the apps from this page — same browser every time — and their progress will appear here. Tip: Chrome shares saved data across all local pages; Firefox keeps each file separate.';
     }
   }
 
@@ -331,31 +333,9 @@ window.__BOOT=function(M){
   window.addEventListener('storage',refresh);
   window.addEventListener('focus',refresh);
 
-  /* ---- Claude Code bridge (API.md §4–5) ---- */
-  function loadSeen(){
-    var seen=null;
-    try{seen=JSON.parse(localStorage.getItem('study-inbox-applied')||'null');}catch(e){}
-    if(seen)return seen;
-    seen={};
-    try{var old=JSON.parse(localStorage.getItem('portuguese-inbox-applied')||'{}')||{};
-      for(var k in old){var p=k.split(':'); seen[p.length===2?(p[0]+':pt:'+p[1]):k]=old[k];}}catch(e){}
-    return seen;
-  }
-  try{var box=window.CLAUDE_INBOX;
-    if(box&&box.id&&(box.commands||[]).length){var seen=loadSeen();
-      if(!seen[box.id+':'+PID+':dash']){
-        var reload=false;
-        (box.commands||[]).forEach(function(c){
-          if(c.project&&c.project!==PID)return;
-          if(c.app!=='*'&&c.app!=='dash')return;
-          if(c.cmd==='setTheme'&&/^(auto|light|dark)$/.test(c.v||'')){try{localStorage.setItem('study-theme',c.v)}catch(e){}}
-          else if(c.cmd==='setProject'&&c.v&&(window.STUDY_PROJECTS||[]).some(function(p){return p.id===c.v;})){
-            try{localStorage.setItem('study-active-project',c.v);}catch(e){}
-            if(c.v!==PID)reload=true;}
-        });
-        seen[box.id+':'+PID+':dash']=new Date().toISOString().slice(0,10);
-        localStorage.setItem('study-inbox-applied',JSON.stringify(seen));
-        if(reload){location.reload();}}}}catch(e){}
+  /* ---- Claude Code bridge (API.md §4–5; plumbing: projects/suite.js) ---- */
+  var inboxRes=STUDY.applyInbox(PID,'dash',{});
+  if(inboxRes.reload){location.reload();return;}
 
   /* sync bundle: the active project's keys + course pack stores + globals (API.md §5) */
   function syncKeys(){
@@ -373,11 +353,9 @@ window.__BOOT=function(M){
     return out;
   }
   document.getElementById('syncBtn').addEventListener('click',function(){
-    var txt='sync apps\n```json\n'+JSON.stringify(makeBundle(),null,2)+'\n```';
     var btn=this;
-    function ok(){btn.textContent='✓ Copied — paste it into Claude Code';setTimeout(function(){btn.textContent='📋 Copy sync bundle for Claude';},2200);}
-    function fb(){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok();}catch(e){}document.body.removeChild(ta);}
-    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,fb);}else{fb();}
+    STUDY.clip('sync apps\n```json\n'+JSON.stringify(makeBundle(),null,2)+'\n```',
+      function(){btn.textContent='✓ Copied — paste it into Claude Code';setTimeout(function(){btn.textContent='📋 Copy sync bundle for Claude';},2200);});
   });
   /* headless-verification hook: index.html#sync-debug renders the bundle (API.md §5) */
   if(location.hash==='#sync-debug'){
@@ -388,76 +366,24 @@ window.__BOOT=function(M){
 };
 </script>
 <script>
-(function(){
-  function pref(){try{return localStorage.getItem('study-theme')||'auto'}catch(e){return 'auto'}}
-  function icon(t){return t==='dark'?'🌙':(t==='light'?'☀️':'🌗');}
-  var btn=document.createElement('button');btn.id='themeBtn';btn.type='button';btn.setAttribute('aria-label','Switch color theme');
-  document.body.appendChild(btn);
-  function apply(){var t=pref(),dark=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
-    document.documentElement.classList.toggle('dark',dark);btn.textContent=icon(t);btn.title='Theme: '+t+' (click to change)';}
-  btn.addEventListener('click',function(){var t=pref(),next=t==='auto'?'dark':(t==='dark'?'light':'auto');
-    try{localStorage.setItem('study-theme',next)}catch(e){}apply();});
-  if(window.matchMedia){try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',apply)}catch(e){}}
-  apply();
-})();
-</script>
-<script>
-window.__sparks=function(x,y){
-  try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;}catch(e){}
-  if(x==null){x=window.innerWidth/2;y=window.innerHeight/3;}
-  var cols=['#F5B62E','#3D77B8','#5BBF8F','#E77B6B','#93C1EE'];
-  for(var i=0;i<24;i++){var s=document.createElement('span');s.className='spark';
-    s.style.left=x+'px';s.style.top=y+'px';s.style.background=cols[i%cols.length];
-    s.style.setProperty('--dx',(Math.random()*240-120)+'px');
-    s.style.setProperty('--dy',(Math.random()*-170-30)+'px');
-    s.style.animationDelay=(Math.random()*0.15)+'s';
-    document.body.appendChild(s);
-    setTimeout((function(el2){return function(){if(el2.parentNode)el2.parentNode.removeChild(el2)}})(s),1400);}
-};
-</script>
-<script>
-/* ---- project loader (architecture: API.md §0/§7) ----
-   Dashboard needs: manifest + every course level file (COURSE_PACKS for the book card)
-   + the journal content file (prompt total) + the project's progress-data.js. */
-(function(){
-  var BASE='';
-  var pid='pt'; try{pid=localStorage.getItem('study-active-project')||'pt';}catch(e){}
-  var REG=window.STUDY_PROJECTS||[], proj=null;
-  for(var i=0;i<REG.length;i++){if(REG[i].id===pid)proj=REG[i];}
-  var pnote=document.getElementById('projNote');
-  if(!proj&&REG.length){proj=REG[0];
-    if(pnote){pnote.hidden=false;pnote.textContent='Project "'+pid+'" not found — showing '+proj.name+'.';}}
-  if(!proj){document.getElementById('note').hidden=false;document.getElementById('note').textContent='No study projects registered — projects/registry.js is empty.';return;}
-  var box=document.getElementById('projPills');
-  REG.forEach(function(p){
-    var b=document.createElement('button'); b.type='button'; b.className='pill';
-    b.textContent=p.flag+' '+p.name+(p.demo?' · demo':'');
-    b.classList.toggle('on',p.id===proj.id);
-    b.addEventListener('click',function(){if(p.id===proj.id)return;
-      try{localStorage.setItem('study-active-project',p.id);}catch(e){} location.reload();});
-    box.appendChild(b);
-  });
-  function inject(src,cb){var s=document.createElement('script');s.src=src;
-    s.onload=function(){cb(true);};s.onerror=function(){cb(false);};document.head.appendChild(s);}
-  inject(BASE+proj.dir+'/manifest.js',function(ok){
-    var M=(window.STUDY_MANIFESTS||{})[proj.id];
-    if(!ok||!M){document.getElementById('note').hidden=false;document.getElementById('note').textContent='Project "'+proj.id+'" is missing '+proj.dir+'/manifest.js';return;}
-    var apps=M.apps||{}, list=[];
-    (M.levels||[]).forEach(function(lv){list.push(proj.dir+'/'+lv.file);});
-    if((apps.journal||{}).file)list.push(proj.dir+'/'+apps.journal.file);
-    if((apps.tests||{}).file)list.push(proj.dir+'/'+apps.tests.file);
-    list.push(proj.dir+'/progress-data.js');
-    var n=0, failed=[];
-    (function next(){
-      if(n>=list.length){
-        if(failed.length){var nt=document.getElementById('note');nt.hidden=false;
-          nt.textContent='Some project files failed to load ('+failed.join(', ')+') — the cards and the sync bundle may be incomplete.';}
-        window.__BOOT(M);return;}
-      var f2=list[n++];
-      inject(BASE+f2,function(ok2){if(!ok2)failed.push(f2);next();});
-    })();
-  });
-})();
+STUDY.themeInit();
+/* dashboard loads every course level (book card + gate) + journal/tests content (counts) + progress-data */
+STUDY.boot({base:'',
+  fatal:function(msg){var n=document.getElementById('note');n.hidden=false;n.textContent=msg;},
+  files:function(M){
+    var apps=M.apps||{}, l=[];
+    (M.levels||[]).forEach(function(lv){l.push(lv.file);});
+    if((apps.journal||{}).file)l.push(apps.journal.file);
+    if((apps.tests||{}).file)l.push(apps.tests.file);
+    l.push('progress-data.js');
+    return l;
+  },
+  done:function(M,failed){
+    if(failed&&failed.length){var nt=document.getElementById('note');nt.hidden=false;
+      nt.textContent='Some project files failed to load ('+failed.join(', ')+') — the cards and the sync bundle may be incomplete.';}
+    window.__BOOT(M);
+  }
+});
 </script>
 </body>
 </html>

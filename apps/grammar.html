@@ -74,40 +74,13 @@
 </div>
 <script src="../projects/registry.js"></script>
 <script src="../claude-inbox.js"></script>
+<script src="../projects/suite.js"></script>
 <script>
 window.__BOOT=function(M,C){
   var PID=M.id;
-  /* ---- Claude Code inbox (command reference: API.md §4) — runs even when content is missing ---- */
-  function loadSeen(){
-    var seen=null;
-    try{seen=JSON.parse(localStorage.getItem('study-inbox-applied')||'null');}catch(e){}
-    if(seen)return seen;
-    seen={};
-    try{var old=JSON.parse(localStorage.getItem('portuguese-inbox-applied')||'{}')||{};
-      for(var k in old){var p=k.split(':'); seen[p.length===2?(p[0]+':pt:'+p[1]):k]=old[k];}}catch(e){}
-    return seen;
-  }
-  try{
-    var box=window.CLAUDE_INBOX;
-    if(box&&box.id&&(box.commands||[]).length){
-      var seen=loadSeen(), tag=(M.apps.grammar||{}).tag||'grammar';
-      var key=box.id+':'+PID+':'+tag;
-      if(!seen[key]){
-        var reload=false;
-        box.commands.forEach(function(c){
-          if(c.project&&c.project!==PID)return;
-          if(c.app!==tag&&c.app!=='*')return;
-          if(c.cmd==='setTheme'&&/^(auto|light|dark)$/.test(c.v||'')){try{localStorage.setItem('study-theme',c.v);}catch(e){}}
-          else if(c.cmd==='setProject'&&c.v&&(window.STUDY_PROJECTS||[]).some(function(p){return p.id===c.v;})){
-            try{localStorage.setItem('study-active-project',c.v);}catch(e){}
-            if(c.v!==PID)reload=true;}
-        });
-        seen[key]=new Date().toISOString().slice(0,10);
-        try{localStorage.setItem('study-inbox-applied',JSON.stringify(seen));}catch(e){}
-        if(reload){location.reload();return;}
-      }
-    }
-  }catch(e){}
+  /* inbox (setTheme/setProject only — the page has no other state); runs even when content is missing */
+  var inboxRes=STUDY.applyInbox(PID, (M.apps.grammar||{}).tag||'grammar', {});
+  if(inboxRes.reload){location.reload();return;}
   if(!C||!C.html){document.getElementById('cols').textContent='Content missing — expected projects/'+PID+'/'+((M.apps.grammar||{}).file||'content/grammar.js');return;}
   document.getElementById('hdEyebrow').textContent=C.eyebrow||'';
   if(C.h1em)document.getElementById('hdH1').innerHTML='Grammar Compendium — <em>'+C.h1em+'</em>';
@@ -116,49 +89,12 @@ window.__BOOT=function(M,C){
 };
 </script>
 <script>
-(function(){
-  function pref(){try{return localStorage.getItem('study-theme')||'auto'}catch(e){return 'auto'}}
-  function icon(t){return t==='dark'?'🌙':(t==='light'?'☀️':'🌗');}
-  var btn=document.createElement('button');btn.id='themeBtn';btn.type='button';btn.setAttribute('aria-label','Switch color theme');
-  document.body.appendChild(btn);
-  function apply(){var t=pref(),dark=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
-    document.documentElement.classList.toggle('dark',dark);btn.textContent=icon(t);btn.title='Theme: '+t+' (click to change)';}
-  btn.addEventListener('click',function(){var t=pref(),next=t==='auto'?'dark':(t==='dark'?'light':'auto');
-    try{localStorage.setItem('study-theme',next)}catch(e){}apply();});
-  if(window.matchMedia){try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',apply)}catch(e){}}
-  apply();
-})();
-</script>
-<script>
-/* ---- project loader (architecture: API.md §0/§7) ---- */
-(function(){
-  var BASE='../', APP='grammar';
-  var pid='pt'; try{pid=localStorage.getItem('study-active-project')||'pt';}catch(e){}
-  var REG=window.STUDY_PROJECTS||[], proj=null;
-  for(var i=0;i<REG.length;i++){if(REG[i].id===pid)proj=REG[i];}
-  var pnote=document.getElementById('projNote');
-  if(!proj&&REG.length){proj=REG[0];
-    if(pnote){pnote.hidden=false;pnote.textContent='Project "'+pid+'" not found — showing '+proj.name+'.';}}
-  if(!proj){document.getElementById('cols').textContent='No study projects registered — projects/registry.js is empty.';return;}
-  var box=document.getElementById('projPills');
-  REG.forEach(function(p){
-    var b=document.createElement('button'); b.type='button'; b.className='pill';
-    b.textContent=p.flag+' '+p.name+(p.demo?' · demo':'');
-    b.classList.toggle('on',p.id===proj.id);
-    b.addEventListener('click',function(){if(p.id===proj.id)return;
-      try{localStorage.setItem('study-active-project',p.id);}catch(e){} location.reload();});
-    box.appendChild(b);
-  });
-  function inject(src,cb){var s=document.createElement('script');s.src=src;
-    s.onload=function(){cb(true);};s.onerror=function(){cb(false);};document.head.appendChild(s);}
-  inject(BASE+proj.dir+'/manifest.js',function(ok){
-    var M=(window.STUDY_MANIFESTS||{})[proj.id];
-    if(!ok||!M){document.getElementById('cols').textContent='Project "'+proj.id+'" is missing '+proj.dir+'/manifest.js';return;}
-    var f=(M.apps[APP]||{}).file;
-    if(!f){window.__BOOT(M,null);return;}
-    inject(BASE+proj.dir+'/'+f,function(){window.__BOOT(M,(window.STUDY_CONTENT||{})[APP]);});
-  });
-})();
+STUDY.themeInit();
+STUDY.boot({base:'../',
+  fatal:function(msg){document.getElementById('cols').textContent=msg;},
+  files:function(M){var f=((M.apps||{}).grammar||{}).file;return f?[f]:[];},
+  done:function(M){window.__BOOT(M,(window.STUDY_CONTENT||{}).grammar);}
+});
 </script>
 </body>
 </html>

@@ -6,6 +6,7 @@ window.STUDY_CONTENT.listening = {
   eyebrow: 'ElevenReader companion · Português A1 · works alongside «Português em 56 Dias»',
   h1em: 'drills, stories, dictations & travel audio',
   sub: 'Everything here is written to be pasted into ElevenReader with a Portuguese voice. Slow speed (0.8×) for first listens, 1× for shadowing, 1.1× for review. Reveal buttons hide answer keys until you\'ve listened.',
+  footer: '<b>Pro move:</b> keep each drill as a separate item in your ElevenReader library, named by section ("Nasal bootcamp", "Track 2 — phones"). Your library becomes a mixing desk: one drill + one story + yesterday\'s course text = a perfect 10-minute ears session.',
   dictPerfect: 'perfeito! 🎉',
   travelIntro: 'Frases de viagem',
   sections: {

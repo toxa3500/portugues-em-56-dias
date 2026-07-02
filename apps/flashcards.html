@@ -142,6 +142,7 @@
 
 <script src="../projects/registry.js"></script>
 <script src="../claude-inbox.js"></script>
+<script src="../projects/suite.js"></script>
 <script>
 window.__BOOT=function(M,C){
   var PID=M.id;
@@ -162,10 +163,7 @@ window.__BOOT=function(M,C){
   var voices=[];
   function loadVoices(){try{voices=window.speechSynthesis?speechSynthesis.getVoices():[];}catch(e){voices=[];}}
   if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
-  function ptVoice(){var want=(activeVariant().ttsLocale||'').toLowerCase();
-    for(var i=0;i<voices.length;i++){var l=(voices[i].lang||'').replace('_','-').toLowerCase();if(l===want)return voices[i];}
-    for(var j=0;j<voices.length;j++){if(((voices[j].lang||'').toLowerCase()).indexOf(M.ttsLang)===0)return voices[j];}
-    return null;}
+  function ptVoice(){return STUDY.ttsVoice(M, activeVariant(), voices);}
   function ttsClean(s){return T(s).replace(/…/g,'').replace(/\s*\/\s*/g,', ').replace(/→/g,', ').replace(/\s+/g,' ').trim();}
   function speak(txt){if(!window.speechSynthesis||!txt)return;
     try{speechSynthesis.cancel();
@@ -354,41 +352,18 @@ window.__BOOT=function(M,C){
   wk.addEventListener('change',function(){state.wk=parseInt(wk.value,10);current=null;render();save();});
 
 
-  /* ---- Claude Code inbox (command reference: API.md §4) ---- */
-  function loadSeen(){
-    var seen=null;
-    try{seen=JSON.parse(localStorage.getItem('study-inbox-applied')||'null');}catch(e){}
-    if(seen)return seen;
-    seen={};
-    try{var old=JSON.parse(localStorage.getItem('portuguese-inbox-applied')||'{}')||{};
-      for(var k in old){var p=k.split(':'); seen[p.length===2?(p[0]+':pt:'+p[1]):k]=old[k];}}catch(e){}
-    return seen;
-  }
+  /* ---- Claude Code inbox (command reference: API.md §4; plumbing: projects/suite.js) ---- */
   var inboxReload=false;
   function applyInbox(){
-    var touched=false;
-    try{
-      var box=window.CLAUDE_INBOX;
-      if(!box||!box.id||!(box.commands||[]).length)return false;
-      var seen=loadSeen(), tag=(M.apps.flashcards||{}).tag||'flashcards';
-      var key=box.id+':'+PID+':'+tag; if(seen[key])return false;
-      box.commands.forEach(function(c){
-        if(c.project&&c.project!==PID)return;
-        if(c.app!==tag&&c.app!=='*')return;
-        if(c.cmd==='unlockWeek'&&c.wk>=1&&c.wk<=maxW){state.wk=c.wk;touched=true;}
-        else if(c.cmd==='seedDay'&&c.day>=1&&c.day<=maxD){
-          CARDS.forEach(function(cd,ci){if(cd.d===c.day&&!state.cards[ci]){state.cards[ci]={b:1,due:Date.now()};touched=true;}});}
-        else if(c.cmd==='setVariant'&&M.variants.some(function(v){return v.id===c.v;})){state.variant=c.v;touched=true;}
-        else if(c.cmd==='setTheme'&&/^(auto|light|dark)$/.test(c.v||'')){try{localStorage.setItem('study-theme',c.v);}catch(e){}}
-        else if(c.cmd==='setProject'&&c.v&&(window.STUDY_PROJECTS||[]).some(function(p){return p.id===c.v;})){
-          try{localStorage.setItem('study-active-project',c.v);}catch(e){}
-          if(c.v!==PID)inboxReload=true;}
-        else if(c.cmd==='resetApp'&&c.confirm===true){state.cards={};state.wk=1;state.doneToday=0;touched=true;}
-      });
-      seen[key]=new Date().toISOString().slice(0,10);
-      try{localStorage.setItem('study-inbox-applied',JSON.stringify(seen));}catch(e){}
-    }catch(e){}
-    return touched;
+    var res=STUDY.applyInbox(PID, (M.apps.flashcards||{}).tag||'flashcards', {
+      unlockWeek:function(c){if(c.wk>=1&&c.wk<=maxW){state.wk=c.wk;return true;}return false;},
+      seedDay:function(c){var t=false; if(c.day>=1&&c.day<=maxD){
+        CARDS.forEach(function(cd,ci){if(cd.d===c.day&&!state.cards[ci]){state.cards[ci]={b:1,due:Date.now()};t=true;}});} return t;},
+      setVariant:function(c){if(M.variants.some(function(v){return v.id===c.v;})){state.variant=c.v;return true;}return false;},
+      resetApp:function(c){if(c.confirm===true){state.cards={};state.wk=1;state.doneToday=0;return true;}return false;}
+    });
+    if(res.reload)inboxReload=true;
+    return res.touched;
   }
 
   load().then(function(){ var t=applyInbox();
@@ -399,63 +374,12 @@ window.__BOOT=function(M,C){
 };
 </script>
 <script>
-(function(){
-  function pref(){try{return localStorage.getItem('study-theme')||'auto'}catch(e){return 'auto'}}
-  function icon(t){return t==='dark'?'🌙':(t==='light'?'☀️':'🌗');}
-  var btn=document.createElement('button');btn.id='themeBtn';btn.type='button';btn.setAttribute('aria-label','Switch color theme');
-  document.body.appendChild(btn);
-  function apply(){var t=pref(),dark=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
-    document.documentElement.classList.toggle('dark',dark);btn.textContent=icon(t);btn.title='Theme: '+t+' (click to change)';}
-  btn.addEventListener('click',function(){var t=pref(),next=t==='auto'?'dark':(t==='dark'?'light':'auto');
-    try{localStorage.setItem('study-theme',next)}catch(e){}apply();});
-  if(window.matchMedia){try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',apply)}catch(e){}}
-  apply();
-})();
-</script>
-<script>
-window.__sparks=function(x,y){
-  try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;}catch(e){}
-  if(x==null){x=window.innerWidth/2;y=window.innerHeight/3;}
-  var cols=['#F5B62E','#3D77B8','#5BBF8F','#E77B6B','#93C1EE'];
-  for(var i=0;i<24;i++){var s=document.createElement('span');s.className='spark';
-    s.style.left=x+'px';s.style.top=y+'px';s.style.background=cols[i%cols.length];
-    s.style.setProperty('--dx',(Math.random()*240-120)+'px');
-    s.style.setProperty('--dy',(Math.random()*-170-30)+'px');
-    s.style.animationDelay=(Math.random()*0.15)+'s';
-    document.body.appendChild(s);
-    setTimeout((function(el){return function(){if(el.parentNode)el.parentNode.removeChild(el)}})(s),1400);}
-};
-</script>
-<script>
-/* ---- project loader (architecture: API.md §0/§7) ---- */
-(function(){
-  var BASE='../', APP='flashcards';
-  var pid='pt'; try{pid=localStorage.getItem('study-active-project')||'pt';}catch(e){}
-  var REG=window.STUDY_PROJECTS||[], proj=null;
-  for(var i=0;i<REG.length;i++){if(REG[i].id===pid)proj=REG[i];}
-  var pnote=document.getElementById('projNote');
-  if(!proj&&REG.length){proj=REG[0];
-    if(pnote){pnote.hidden=false;pnote.textContent='Project "'+pid+'" not found — showing '+proj.name+'.';}}
-  if(!proj){document.querySelector('.cardzone').textContent='No study projects registered — projects/registry.js is empty.';return;}
-  var box=document.getElementById('projPills');
-  REG.forEach(function(p){
-    var b=document.createElement('button'); b.type='button'; b.className='pill';
-    b.textContent=p.flag+' '+p.name+(p.demo?' · demo':'');
-    b.classList.toggle('on',p.id===proj.id);
-    b.addEventListener('click',function(){if(p.id===proj.id)return;
-      try{localStorage.setItem('study-active-project',p.id);}catch(e){} location.reload();});
-    box.appendChild(b);
-  });
-  function inject(src,cb){var s=document.createElement('script');s.src=src;
-    s.onload=function(){cb(true);};s.onerror=function(){cb(false);};document.head.appendChild(s);}
-  inject(BASE+proj.dir+'/manifest.js',function(ok){
-    var M=(window.STUDY_MANIFESTS||{})[proj.id];
-    if(!ok||!M){document.querySelector('.cardzone').textContent='Project "'+proj.id+'" is missing '+proj.dir+'/manifest.js';return;}
-    var f=(M.apps[APP]||{}).file;
-    if(!f){window.__BOOT(M,null);return;}
-    inject(BASE+proj.dir+'/'+f,function(){window.__BOOT(M,(window.STUDY_CONTENT||{})[APP]);});
-  });
-})();
+STUDY.themeInit();
+STUDY.boot({base:'../',
+  fatal:function(msg){document.querySelector('.cardzone').textContent=msg;},
+  files:function(M){var f=((M.apps||{}).flashcards||{}).file;return f?[f]:[];},
+  done:function(M){window.__BOOT(M,(window.STUDY_CONTENT||{}).flashcards);}
+});
 </script>
 </body>
 </html>

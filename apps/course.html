@@ -231,6 +231,7 @@
 
 <script src="../projects/registry.js"></script>
 <script src="../claude-inbox.js"></script>
+<script src="../projects/suite.js"></script>
 <script>
 window.__BOOT=function(M){
   /* M = the active project's manifest (schema: API.md §7); course packs are injected by the loader below */
@@ -312,10 +313,7 @@ window.__BOOT=function(M){
   var voices=[];
   function loadVoices(){try{voices=window.speechSynthesis?speechSynthesis.getVoices():[];}catch(e){voices=[];}}
   if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
-  function ptVoice(){var want=(activeVariant().ttsLocale||'').toLowerCase();
-    for(var i=0;i<voices.length;i++){var l=(voices[i].lang||'').replace('_','-').toLowerCase();if(l===want)return voices[i];}
-    for(var j=0;j<voices.length;j++){if(((voices[j].lang||'').toLowerCase()).indexOf(M.ttsLang)===0)return voices[j];}
-    return null;}
+  function ptVoice(){return STUDY.ttsVoice(M, activeVariant(), voices);}
   function sayUtter(txt){var u=new SpeechSynthesisUtterance(txt);
     var v=ptVoice();if(v){u.voice=v;u.lang=v.lang;}else{u.lang=activeVariant().ttsLocale||M.ttsLang;}
     u.rate=0.9;speechSynthesis.speak(u);}
@@ -563,19 +561,7 @@ window.__BOOT=function(M){
     return null;
   }
 
-  function copyText(btn, txt){
-    function ok(){btn.textContent='✓ Copied'; setTimeout(function(){btn.textContent=btn.getAttribute('data-lbl');},1600);}
-    btn.setAttribute('data-lbl', btn.textContent);
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(txt).then(ok, function(){fallback();});
-    } else { fallback(); }
-    function fallback(){
-      var ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0';
-      document.body.appendChild(ta); ta.select();
-      try{document.execCommand('copy'); ok();}catch(e){btn.textContent='Select & copy manually';}
-      document.body.removeChild(ta);
-    }
-  }
+  function copyText(btn, txt){STUDY.copyText(btn, txt);}
 
   // ---------- render ----------
   function render(){
@@ -721,49 +707,24 @@ window.__BOOT=function(M){
     });
   })();
 
-  /* ---- Claude Code inbox (command reference: API.md §4) ----
-     v3: applied-once registry is global ('study-inbox-applied', key = id:project:app);
-     commands may carry project:'<id>' to target one project (default: applies to the active one). */
+  /* ---- Claude Code inbox (command reference: API.md §4; plumbing: projects/suite.js) ---- */
   var inboxReload=false;
-  function loadSeen(){
-    var seen=null;
-    try{seen=JSON.parse(localStorage.getItem('study-inbox-applied')||'null');}catch(e){}
-    if(seen)return seen;
-    seen={};
-    /* one-time migration from the v2 registry: 'id:app' entries were all Portuguese → 'id:pt:app' */
-    try{var old=JSON.parse(localStorage.getItem('portuguese-inbox-applied')||'{}')||{};
-      for(var k in old){var p=k.split(':'); seen[p.length===2?(p[0]+':pt:'+p[1]):k]=old[k];}}catch(e){}
-    return seen;
-  }
   function applyInbox(){
-    var touched=false;
-    try{
-      var box=window.CLAUDE_INBOX;
-      if(!box||!box.id||!(box.commands||[]).length)return false;
-      var seen=loadSeen();
-      var key=box.id+':'+PID+':'+PACK.inboxApp; if(seen[key])return false;
-      box.commands.forEach(function(c){
-        if(c.project&&c.project!==PID)return;
-        if(c.app!==PACK.inboxApp&&c.app!=='*')return;
-        if(c.cmd==='markDays'&&c.days&&c.days.forEach){c.days.forEach(function(d){
-          var m=/^w(\d+)d(\d+)$/.exec(d), w2=m?+m[1]:0, d2=m?+m[2]:0;
-          /* store the CANONICAL id — 'w01d1' must not create a phantom key beside 'w1d1' */
-          if(m&&WEEKS[w2-1]&&WEEKS[w2-1].days[d2-1]){state.days['w'+w2+'d'+d2]=true;touched=true;}});}
-        else if(c.cmd==='setVariant'&&M.variants.some(function(v){return v.id===c.v;})){state.variant=c.v;touched=true;}
-        else if(c.cmd==='setTheme'&&/^(auto|light|dark)$/.test(c.v||'')){try{localStorage.setItem('study-theme',c.v);}catch(e){}}
-        else if(c.cmd==='setLevel'&&window.COURSE_PACKS&&window.COURSE_PACKS[c.v]){
-          try{localStorage.setItem(M.keys.activeLevel,c.v);
-            var LD=lvlDef(c.v); if(LD&&LD.gate)localStorage.setItem(LD.gate.overrideKey,'1');}catch(e){}
-          if(c.v!==LEVEL)inboxReload=true;}
-        else if(c.cmd==='setProject'&&c.v&&(window.STUDY_PROJECTS||[]).some(function(p){return p.id===c.v;})){
-          try{localStorage.setItem('study-active-project',c.v);}catch(e){}
-          if(c.v!==PID)inboxReload=true;}
-        else if(c.cmd==='resetApp'&&c.confirm===true){state.variant=null;state.days={};state.open={1:true};state.scores={};touched=true;}
-      });
-      seen[key]=new Date().toISOString().slice(0,10);
-      try{localStorage.setItem('study-inbox-applied',JSON.stringify(seen));}catch(e){}
-    }catch(e){}
-    return touched;
+    var res=STUDY.applyInbox(PID, PACK.inboxApp, {
+      markDays:function(c){var t=false; if(c.days&&c.days.forEach){c.days.forEach(function(d){
+        var m=/^w(\d+)d(\d+)$/.exec(d), w2=m?+m[1]:0, d2=m?+m[2]:0;
+        /* store the CANONICAL id — 'w01d1' must not create a phantom key beside 'w1d1' */
+        if(m&&WEEKS[w2-1]&&WEEKS[w2-1].days[d2-1]){state.days['w'+w2+'d'+d2]=true;t=true;}});} return t;},
+      setVariant:function(c){if(M.variants.some(function(v){return v.id===c.v;})){state.variant=c.v;return true;}return false;},
+      setLevel:function(c){if(window.COURSE_PACKS&&window.COURSE_PACKS[c.v]){
+        var wrote=false;
+        try{localStorage.setItem(M.keys.activeLevel,c.v);wrote=localStorage.getItem(M.keys.activeLevel)===c.v;
+          var LD=lvlDef(c.v); if(LD&&LD.gate)localStorage.setItem(LD.gate.overrideKey,'1');}catch(e){}
+        if(wrote&&c.v!==LEVEL)inboxReload=true;} return false;},
+      resetApp:function(c){if(c.confirm===true){state.variant=null;state.days={};state.open={1:true};state.scores={};return true;}return false;}
+    });
+    if(res.reload)inboxReload=true;
+    return res.touched;
   }
 
   loadState().then(function(){
@@ -782,70 +743,12 @@ window.__BOOT=function(M){
 };
 </script>
 <script>
-(function(){
-  function pref(){try{return localStorage.getItem('study-theme')||'auto'}catch(e){return 'auto'}}
-  function icon(t){return t==='dark'?'🌙':(t==='light'?'☀️':'🌗');}
-  var btn=document.createElement('button');btn.id='themeBtn';btn.type='button';btn.setAttribute('aria-label','Switch color theme');
-  document.body.appendChild(btn);
-  function apply(){var t=pref(),dark=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
-    document.documentElement.classList.toggle('dark',dark);btn.textContent=icon(t);btn.title='Theme: '+t+' (click to change)';}
-  btn.addEventListener('click',function(){var t=pref(),next=t==='auto'?'dark':(t==='dark'?'light':'auto');
-    try{localStorage.setItem('study-theme',next)}catch(e){}apply();});
-  if(window.matchMedia){try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',apply)}catch(e){}}
-  apply();
-})();
-</script>
-<script>
-window.__sparks=function(x,y){
-  try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;}catch(e){}
-  if(x==null){x=window.innerWidth/2;y=window.innerHeight/3;}
-  var cols=['#F5B62E','#3D77B8','#5BBF8F','#E77B6B','#93C1EE'];
-  for(var i=0;i<24;i++){var s=document.createElement('span');s.className='spark';
-    s.style.left=x+'px';s.style.top=y+'px';s.style.background=cols[i%cols.length];
-    s.style.setProperty('--dx',(Math.random()*240-120)+'px');
-    s.style.setProperty('--dy',(Math.random()*-170-30)+'px');
-    s.style.animationDelay=(Math.random()*0.15)+'s';
-    document.body.appendChild(s);
-    setTimeout((function(el){return function(){if(el.parentNode)el.parentNode.removeChild(el)}})(s),1400);}
-};
-</script>
-<script>
-/* ---- project loader (architecture: API.md §0/§7) ----
-   Resolves the active project from 'study-active-project', renders the language pills,
-   then injects the project's manifest + course level files + progress-data.js and boots. */
-(function(){
-  var BASE='../';
-  var pid='pt'; try{pid=localStorage.getItem('study-active-project')||'pt';}catch(e){}
-  var REG=window.STUDY_PROJECTS||[], proj=null;
-  for(var i=0;i<REG.length;i++){if(REG[i].id===pid)proj=REG[i];}
-  var pnote=document.getElementById('projNote');
-  if(!proj&&REG.length){proj=REG[0];
-    if(pnote){pnote.hidden=false;pnote.textContent='Project "'+pid+'" not found in projects/registry.js — showing '+proj.name+' instead.';}}
-  if(!proj){document.getElementById('weeks').textContent='No study projects registered — projects/registry.js is empty.';return;}
-  var box=document.getElementById('projPills');
-  REG.forEach(function(p){
-    var b=document.createElement('button'); b.type='button';
-    b.textContent=p.flag+' '+p.name+(p.demo?' · demo':'');
-    b.classList.toggle('on',p.id===proj.id);
-    b.addEventListener('click',function(){if(p.id===proj.id)return;
-      try{localStorage.setItem('study-active-project',p.id);}catch(e){} location.reload();});
-    box.appendChild(b);
-  });
-  function inject(src,cb){var s=document.createElement('script');s.src=src;
-    s.onload=function(){cb(true);};s.onerror=function(){cb(false);};document.head.appendChild(s);}
-  inject(BASE+proj.dir+'/manifest.js',function(ok){
-    var M=(window.STUDY_MANIFESTS||{})[proj.id];
-    if(!ok||!M){document.getElementById('weeks').textContent='Project "'+proj.id+'" is missing '+proj.dir+'/manifest.js';return;}
-    var list=[];
-    (M.levels||[]).forEach(function(lv){list.push(proj.dir+'/'+lv.file);});
-    list.push(proj.dir+'/progress-data.js');
-    var n=0;
-    (function next(){
-      if(n>=list.length){window.__BOOT(M);return;}
-      inject(BASE+list[n++],function(){next();});
-    })();
-  });
-})();
+STUDY.themeInit();
+STUDY.boot({base:'../',
+  fatal:function(msg){document.getElementById('weeks').textContent=msg;},
+  files:function(M){var l=[];(M.levels||[]).forEach(function(lv){l.push(lv.file);});l.push('progress-data.js');return l;},
+  done:function(M){window.__BOOT(M);}
+});
 </script>
 </body>
 </html>

@@ -5,6 +5,7 @@ window.STUDY_CONTENT.listening = {
   eyebrow: 'Demo listening lab · paste into ElevenReader with a Spanish voice',
   h1em: 'drills, stories & a dictation',
   sub: 'Same lab as the Portuguese course: play with the device voice or copy into ElevenReader. Slow speed first, then shadow.',
+  footer: '<b>Pro move:</b> keep each drill as a separate item in your ElevenReader library, named by section ("ñ and ll", "Track 1 — numbers"). One drill + one story + a course text = a perfect 10-minute ears session.',
   dictPerfect: '¡perfecto! 🎉',
   travelIntro: 'Frases de viaje',
   sections: {

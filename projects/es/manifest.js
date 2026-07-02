@@ -45,6 +45,7 @@ window.STUDY_MANIFESTS['es'] = {
   },
 
   dash:{
+    title:'Español — Mission Control (demo)',
     eyebrow:'Español · demo project',
     lede:'A tiny Spanish sample proving the whole suite swaps language per project: three course days, ten flashcards, a dictation, a test. Switch back to Português any time — each project keeps its own saved progress.'
   }
