@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Listening Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--cobalt:#17497E;--ink:#0E2A47;--sky:#DCE9F5;--paper:#FAFBFD;--line:#B9CFE4;--tram:#F5B62E;--tram-deep:#C98D0B;--card:#fff;--ink2:#33506E;--muted:#7C93AC;--cobalt-ink:#17497E;--panel:#0E2A47;--claude:#6B4FA1;--testbg:#FFF9EC;--ok:#2E7D53;
+    --display:'Fraunces',Georgia,serif;--body:'Public Sans',sans-serif;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:var(--body);background:var(--paper);color:var(--ink);line-height:1.55;}
+  .wrap{max-width:860px;margin:0 auto;padding:0 20px 80px;}
+  .bar{height:8px;background:var(--cobalt);}
+  header{padding:30px 0 10px;}
+  .eyebrow{font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--cobalt-ink);}
+  h1{font-family:var(--display);font-weight:900;font-size:clamp(26px,5vw,40px);margin-top:6px;}
+  h1 em{font-style:italic;color:var(--cobalt-ink);}
+  .sub{font-size:14px;color:var(--ink2);margin-top:8px;max-width:64ch;}
+  .variant{margin-top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .variant .lbl{font-size:12px;font-weight:700;color:var(--ink2);}
+  .pill{font-family:var(--body);font-size:13px;font-weight:600;padding:7px 14px;border-radius:999px;cursor:pointer;border:1.5px solid var(--line);background:var(--card);}
+  .pill.on{background:var(--cobalt);border-color:var(--cobalt);color:#fff;}
+  .pill:focus-visible,.copy:focus-visible,.tgl:focus-visible{outline:3px solid var(--tram);outline-offset:2px;}
+  h2.sec{font-family:var(--display);font-weight:900;font-size:23px;margin:42px 0 4px;}
+  p.secsub{font-size:13.5px;color:var(--ink2);margin-bottom:14px;max-width:66ch;}
+  .grid{display:grid;grid-template-columns:1fr;gap:12px;}
+  @media(min-width:700px){.grid.two{grid-template-columns:1fr 1fr;}}
+  .box{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;}
+  .box h3{font-family:var(--display);font-size:16px;color:var(--cobalt-ink);margin-bottom:3px;}
+  .box .why{font-size:12.5px;color:var(--ink2);margin-bottom:8px;}
+  .box .tagw{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.07em;padding:2px 8px;border-radius:999px;background:var(--sky);color:var(--cobalt-ink);margin-bottom:6px;text-transform:uppercase;}
+  .txt{font-size:13.5px;font-style:italic;white-space:pre-line;line-height:1.7;background:var(--sky);border-radius:8px;padding:10px 13px;}
+  .copy{margin-top:9px;font-family:var(--body);font-size:12px;font-weight:700;padding:6px 13px;border-radius:999px;border:1.5px solid var(--cobalt);background:var(--card);color:var(--cobalt-ink);cursor:pointer;}
+  .copy:hover{background:var(--sky);}
+  .tgl{margin-top:9px;margin-left:6px;font-family:var(--body);font-size:12px;font-weight:700;padding:6px 13px;border-radius:999px;border:1.5px solid var(--tram-deep);background:var(--card);color:var(--tram-deep);cursor:pointer;}
+  .key{display:none;margin-top:9px;font-size:13px;background:var(--testbg);border:1.5px dashed var(--tram-deep);border-radius:8px;padding:9px 12px;white-space:pre-line;}
+  .box.show .key{display:block;}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px;}
+  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--sky);}
+  th{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);}
+  td.pt{font-weight:700;}
+  footer{margin-top:50px;padding-top:16px;border-top:3px solid var(--cobalt);font-size:13px;color:var(--ink2);}
+  @media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none !important; animation:none !important;}}
+
+  /* ---- v2.1 interactivity ---- */
+  .play{margin-top:9px;margin-right:6px;font-family:var(--body);font-size:12px;font-weight:700;padding:6px 13px;border-radius:999px;border:1.5px solid var(--ok);background:var(--card);color:var(--ok);cursor:pointer;}
+  .play:focus-visible{outline:3px solid var(--tram);outline-offset:2px;}
+  .dictin{display:block;width:100%;margin-top:9px;font-family:var(--body);font-size:13px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);resize:vertical;}
+  .chk{margin-top:8px;font-family:var(--body);font-size:12px;font-weight:700;padding:6px 13px;border-radius:999px;border:1.5px solid var(--cobalt);background:var(--cobalt);color:#fff;cursor:pointer;}
+  .chk:focus-visible,.dictin:focus-visible{outline:3px solid var(--tram);outline-offset:2px;}
+  .dicres{margin-top:8px;font-size:13px;}
+  .dicres .dscore{font-weight:800;color:var(--cobalt-ink);margin-bottom:4px;}
+  .dicres .drow.ok{color:var(--ok);}
+  .dicres .drow.no{color:#C0392B;}
+  .dicres .drow i{font-style:normal;font-weight:600;}
+  .spark{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:999;animation:sparkfall .9s ease-out forwards;}
+  @keyframes sparkfall{to{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0;}}
+
+  /* ---- v2.1 dark theme ---- */
+  html.dark{--paper:#0B1B2E;--card:#102540;--ink:#E8F0F8;--ink2:#B8CCE0;--muted:#7E97B0;
+    --sky:#14304F;--line:#2A4A70;--tile-line:#2A4A70;--cobalt:#3D77B8;--cobalt-ink:#93C1EE;
+    --claude:#B9A3E3;--testbg:#26200E;--panel:#0A1F38;}
+  html.dark .a{color:#5BBF8F;}
+  #themeBtn{position:fixed;top:10px;right:12px;z-index:60;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 10px;font-size:14px;cursor:pointer;line-height:1;}
+  #themeBtn:focus-visible{outline:3px solid var(--tram);outline-offset:2px;}
+</style>
+<script>try{var _t=localStorage.getItem('study-theme');if(_t==null){_t=localStorage.getItem('portuguese-theme');if(_t!=null)localStorage.setItem('study-theme',_t);}if(_t==='dark'||(_t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.className+=' dark';}catch(e){}</script>
+</head>
+<body>
+<div class="bar"></div>
+<div class="wrap">
+<header>
+  <div class="eyebrow" id="hdEyebrow">ElevenReader companion · Português A1 · works alongside «Português em 56 Dias»</div>
+  <h1 id="hdH1">Listening Lab — <em>drills, stories, dictations & travel audio</em></h1>
+  <p class="sub" id="hdSub">Everything here is written to be pasted into ElevenReader with a Portuguese voice. Slow speed (0.8×) for first listens, 1× for shadowing, 1.1× for review. Reveal buttons hide answer keys until you've listened.</p>
+  <div class="variant" role="group" aria-label="Language project">
+    <span class="lbl">Language</span>
+    <span id="projPills" style="display:contents"></span>
+    <span class="lbl" id="projNote" hidden></span>
+  </div>
+  <div class="variant" role="group" aria-label="Variant" id="varRow">
+    <span class="lbl" id="varLabel">Which Portuguese?</span>
+    <span id="varPills" style="display:contents"></span>
+  </div>
+</header>
+
+<h2 class="sec" id="hPron">1 · Pronunciation lab</h2>
+<p class="secsub" id="sPron">Loop these until your mouth stops negotiating. Minimal pairs train your ear to hear differences that English ignores; the chants automate verb endings so conversation doesn't have to think about them.</p>
+<div class="grid two" id="pron"></div>
+
+<h2 class="sec" id="hStories">2 · Bonus story library</h2>
+<p class="secsub" id="sStories">Sixteen extra micro-stories, two per week, using only that week's cumulative material. When a week's course texts wear out, come here. First listen slow, second reading along, third shadowing.</p>
+<div class="grid two" id="stories"></div>
+
+<h2 class="sec" id="hDict">3 · Numbers & dates dictation tracks</h2>
+<p class="secsub" id="sDict">Numbers are the last thing beginners catch at full speed — pure drilling fixes it. Copy a track, listen WITHOUT reading, write the digits, then reveal the key. Redo any track until you score 8/8.</p>
+<div class="grid two" id="dict"></div>
+
+<h2 class="sec" id="hTravel">4 · Travel phrasebook album</h2>
+<p class="secsub" id="sTravel">Situations the course skips, for when a real trip appears. Each section shows phrase + meaning; the copy button sends a listening version (every phrase twice) to ElevenReader. New words beyond the course are fair game here — that's the point.</p>
+<div class="grid" id="travel"></div>
+
+<footer><b>Pro move:</b> keep each drill as a separate item in your ElevenReader library, named by section ("Nasal bootcamp", "Track 2 — phones"). Your library becomes a mixing desk: one drill + one story + yesterday's course text = a perfect 10-minute ears session.</footer>
+</div>
+
+<script src="../projects/registry.js"></script>
+<script src="../claude-inbox.js"></script>
+<script>
+window.__BOOT=function(M,C){
+  var PID=M.id;
+  if(!C){document.getElementById('pron').textContent='Content missing — expected projects/'+PID+'/'+((M.apps.listening||{}).file||'content/listening.js');return;}
+  document.getElementById('hdEyebrow').textContent=C.eyebrow||'';
+  if(C.h1em)document.getElementById('hdH1').innerHTML='Listening Lab — <em>'+C.h1em+'</em>';
+  if(C.sub)document.getElementById('hdSub').textContent=C.sub;
+  ['Pron','Stories','Dict','Travel'].forEach(function(sec){
+    var key=sec.toLowerCase(), meta=(C.sections||{})[key]||{};
+    var hEl=document.getElementById('h'+sec), sEl=document.getElementById('s'+sec), gEl=document.getElementById(key);
+    if(meta.h)hEl.textContent=meta.h; if(meta.sub)sEl.textContent=meta.sub;
+    if(!(C[key]||[]).length){hEl.style.display='none';sEl.style.display='none';gEl.style.display='none';}
+  });
+  // Variant token {a||b}: a = variants[0], b = variants[1] (manifest order is load-bearing)
+  var VARIDX=0, VAR=(M.variants[0]||{}).id;
+  function varIdx(id){for(var i=0;i<M.variants.length;i++){if(M.variants[i].id===id)return i;}return 0;}
+  function setVar(id){VARIDX=varIdx(id); VAR=M.variants[VARIDX].id;}
+  function activeVariant(){return M.variants[VARIDX]||M.variants[0]||{};}
+  setVar(M.defaultVariant);
+  /* remember the variant choice; first visit inherits it from the main book's saved state */
+  try{var _v=localStorage.getItem(M.keys.listeningVariant)||(JSON.parse(localStorage.getItem(M.keys.variantFallback)||'{}').variant);
+    if(_v&&M.variants.some(function(v){return v.id===_v;}))setVar(_v);}catch(e){}
+  function T(s){return s.replace(/\{([^|{}]*)\|\|([^}]*)\}/g,function(m,a,b){return VARIDX===1?b:a;});}
+  function esc(x){return x.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+
+  /* ---- v2.1: device TTS ---- */
+  var voices=[];
+  function loadVoices(){try{voices=window.speechSynthesis?speechSynthesis.getVoices():[];}catch(e){voices=[];}}
+  if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
+  function ptVoice(){var want=(activeVariant().ttsLocale||'').toLowerCase();
+    for(var i=0;i<voices.length;i++){var l=(voices[i].lang||'').replace('_','-').toLowerCase();if(l===want)return voices[i];}
+    for(var j=0;j<voices.length;j++){if(((voices[j].lang||'').toLowerCase()).indexOf(M.ttsLang)===0)return voices[j];}
+    return null;}
+  function playText(txt,rate){if(!window.speechSynthesis||!txt)return;
+    try{if(speechSynthesis.speaking){speechSynthesis.cancel();return;}
+      txt.split(/[…\n]+/).forEach(function(chunk){
+        chunk=chunk.replace(/^[—–-]\s*/,'').trim(); if(!chunk)return;
+        var u=new SpeechSynthesisUtterance(chunk);
+        var v=ptVoice(); if(v){u.voice=v;u.lang=v.lang;}else{u.lang=activeVariant().ttsLocale||M.ttsLang;}
+        u.rate=rate||0.9; speechSynthesis.speak(u);});}catch(e){}}
+
+  /* ---- v2.1: dictation checking (compares digit sequences, so 4,50 = 4.50 = 450) ---- */
+  function digitsOf(s){return String(s).replace(/\D+/g,'');}
+  function keyItems(k){return k.split(/\s*\d+\.\s*/).filter(function(x){return x.trim();});}
+  function userItems(v){
+    var lines=v.split(/\n+/).map(function(x){return x.replace(/^\s*\d+[\.\)]\s*/,'').trim();}).filter(Boolean);
+    if(lines.length<=1&&v.indexOf(',')>-1&&v.indexOf('\n')===-1){
+      lines=v.split(/[;,]/).map(function(x){return x.replace(/^\s*\d+[\.\)]\s*/,'').trim();}).filter(Boolean);}
+    return lines;}
+  function checkDict(i){
+    var box=document.querySelector('[data-box="dict-'+i+'"]'); if(!box)return;
+    var ta=box.querySelector('.dictin'), out=box.querySelector('.dicres');
+    var ki=keyItems(T(DICT[i].k)), ui=userItems(ta.value);
+    if(!ui.length){out.textContent='Type what you heard first — one item per line.';return;}
+    var h='', good=0;
+    ki.forEach(function(k,n){
+      var u=ui[n]||'', ok=u&&digitsOf(u)===digitsOf(k)&&digitsOf(k);
+      if(ok)good++;
+      h+='<div class="drow'+(ok?' ok':' no')+'"><b>'+(n+1)+'.</b> '+(ok?'✓':'✗')+' you: <i>'+esc(u||'—')+'</i>'+(ok?'':' → key: <i>'+esc(k.trim())+'</i>')+'</div>';});
+    h='<div class="dscore">'+good+' / '+ki.length+(good===ki.length?' — '+(C.dictPerfect||'perfeito! 🎉'):'')+'</div>'+h;
+    out.innerHTML=h;
+    if(good===ki.length&&window.__sparks)window.__sparks();}
+
+  // ---------- 1. PRONUNCIATION ----------
+  var PRON=C.pron;
+
+  // ---------- 2. STORIES ----------
+  var STORIES=C.stories;
+
+  // ---------- 3. DICTATION TRACKS ----------
+  var DICT=C.dict;
+
+  // ---------- 4. TRAVEL PHRASEBOOK ----------
+  var TRAVEL=C.travel;
+
+  // ---------- render ----------
+  function copyText(btn, txt){
+    function ok(){var l=btn.getAttribute('data-lbl')||btn.textContent; btn.setAttribute('data-lbl',l); btn.textContent='✓ Copied'; setTimeout(function(){btn.textContent=l;},1600);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,function(){fb();});}else{fb();}
+    function fb(){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok();}catch(e){btn.textContent='Select & copy manually';}document.body.removeChild(ta);}
+  }
+  function travelAudio(sec){
+    var lines=[(C.travelIntro||'Frases de viagem')+'. '+sec.h.replace(/^[^ ]+ /,'')+'.'];
+    sec.rows.forEach(function(r){var p=T(r[0]); lines.push(p+' … '+p);});
+    return lines.join('\n');
+  }
+  function render(){
+    var vpills=document.getElementById('varPills');
+    Array.prototype.forEach.call(vpills.children,function(b){b.classList.toggle('on',b.getAttribute('data-var')===VAR);});
+    var h='';
+    PRON.forEach(function(p,i){h+='<div class="box"><h3>'+p.h+'</h3><div class="why">'+p.why+'</div><div class="txt">'+esc(T(p.t))+'</div><button class="play" data-p="pron-'+i+'">▶ Play</button><button class="copy" data-c="pron-'+i+'">Copy for ElevenReader</button></div>';});
+    document.getElementById('pron').innerHTML=h;
+    h='';
+    STORIES.forEach(function(s,i){h+='<div class="box"><span class="tagw">after week '+s.w+'</span><h3>'+s.h+'</h3><div class="txt">'+esc(T(s.t))+'</div><button class="play" data-p="story-'+i+'">▶ Play</button><button class="copy" data-c="story-'+i+'">Copy for ElevenReader</button></div>';});
+    document.getElementById('stories').innerHTML=h;
+    h='';
+    DICT.forEach(function(d,i){h+='<div class="box" data-box="dict-'+i+'"><h3>'+d.h+'</h3><div class="why">Play (or copy to ElevenReader) WITHOUT reading → type one item per line → check. The checker compares the digits, so 4,50 / 4.50 / 450 all count.</div>'
+      +'<button class="play" data-p="dict-'+i+'">▶ Play track</button>'
+      +'<button class="copy" data-c="dict-'+i+'">Copy track for ElevenReader</button>'
+      +'<button class="tgl" data-t="dict-'+i+'">Reveal key</button>'
+      +'<textarea class="dictin" rows="4" placeholder="1.&#10;2.&#10;3.&#10;…one answer per line" aria-label="Your dictation answers"></textarea>'
+      +'<button class="chk" data-chk="'+i+'">Check my answers</button>'
+      +'<div class="dicres" aria-live="polite"></div>'
+      +'<div class="key">'+esc(T(d.k))+'</div></div>';});
+    document.getElementById('dict').innerHTML=h;
+    h='';
+    TRAVEL.forEach(function(s,i){
+      h+='<div class="box"><h3>'+s.h+'</h3><table><tr><th>Portuguese</th><th>English</th></tr>';
+      s.rows.forEach(function(r){h+='<tr><td class="pt">'+esc(T(r[0]))+'</td><td>'+esc(r[1])+'</td></tr>';});
+      h+='</table><button class="copy" data-c="trav-'+i+'">Copy listening version (each phrase ×2)</button></div>';});
+    document.getElementById('travel').innerHTML=h;
+    if(!window.speechSynthesis){document.querySelectorAll('.play').forEach(function(b){b.style.display='none';});}
+  }
+  document.addEventListener('click',function(e){
+    var p=e.target.closest('[data-p]');
+    if(p){var pm=p.getAttribute('data-p').split('-'),pi=parseInt(pm[1],10);
+      if(pm[0]==='pron')playText(T(PRON[pi].t),0.85);
+      else if(pm[0]==='story')playText(T(STORIES[pi].t),0.9);
+      else if(pm[0]==='dict')playText(T(DICT[pi].t),0.85);
+      return;}
+    var k=e.target.closest('[data-chk]');
+    if(k){checkDict(parseInt(k.getAttribute('data-chk'),10)); return;}
+    var c=e.target.closest('[data-c]');
+    if(c){var m=c.getAttribute('data-c').split('-'),i=parseInt(m[1],10);
+      if(m[0]==='pron')copyText(c,T(PRON[i].t));
+      else if(m[0]==='story')copyText(c,T(STORIES[i].t));
+      else if(m[0]==='dict')copyText(c,T(DICT[i].t));
+      else if(m[0]==='trav')copyText(c,travelAudio(TRAVEL[i]));
+      return;}
+    var t=e.target.closest('[data-t]');
+    if(t){var b=document.querySelector('[data-box="'+t.getAttribute('data-t')+'"]');
+      b.classList.toggle('show'); t.textContent=b.classList.contains('show')?'Hide key':'Reveal key';}
+  });
+  (function(){
+    var row=document.getElementById('varRow'), box=document.getElementById('varPills');
+    if(M.variants.length<2){row.hidden=true;return;}
+    M.variants.forEach(function(v){
+      var b=document.createElement('button'); b.type='button'; b.className='pill';
+      b.textContent=v.label; b.setAttribute('data-var',v.id);
+      b.addEventListener('click',function(){setVar(v.id);try{localStorage.setItem(M.keys.listeningVariant,v.id)}catch(e){}render();});
+      box.appendChild(b);
+    });
+  })();
+  /* ---- Claude Code inbox (command reference: API.md §4) ---- */
+  function loadSeen(){
+    var seen=null;
+    try{seen=JSON.parse(localStorage.getItem('study-inbox-applied')||'null');}catch(e){}
+    if(seen)return seen;
+    seen={};
+    try{var old=JSON.parse(localStorage.getItem('portuguese-inbox-applied')||'{}')||{};
+      for(var k in old){var p=k.split(':'); seen[p.length===2?(p[0]+':pt:'+p[1]):k]=old[k];}}catch(e){}
+    return seen;
+  }
+  (function(){
+    try{
+      var box=window.CLAUDE_INBOX;
+      if(!box||!box.id||!(box.commands||[]).length)return;
+      var seen=loadSeen(), tag=(M.apps.listening||{}).tag||'listening';
+      var key=box.id+':'+PID+':'+tag; if(seen[key])return;
+      var reload=false;
+      box.commands.forEach(function(c){
+        if(c.project&&c.project!==PID)return;
+        if(c.app!==tag&&c.app!=='*')return;
+        if(c.cmd==='setVariant'&&M.variants.some(function(v){return v.id===c.v;})){setVar(c.v);try{localStorage.setItem(M.keys.listeningVariant,c.v);}catch(e){}}
+        else if(c.cmd==='setTheme'&&/^(auto|light|dark)$/.test(c.v||'')){try{localStorage.setItem('study-theme',c.v);}catch(e){}}
+        else if(c.cmd==='setProject'&&c.v&&(window.STUDY_PROJECTS||[]).some(function(p){return p.id===c.v;})){
+          try{localStorage.setItem('study-active-project',c.v);}catch(e){}
+          if(c.v!==PID)reload=true;}
+        else if(c.cmd==='resetApp'&&c.confirm===true){try{localStorage.removeItem(M.keys.listeningVariant);}catch(e){} setVar(M.defaultVariant);}
+      });
+      seen[key]=new Date().toISOString().slice(0,10);
+      try{localStorage.setItem('study-inbox-applied',JSON.stringify(seen));}catch(e){}
+      if(reload)location.reload();
+    }catch(e){}
+  })();
+  render();
+};
+</script>
+<script>
+(function(){
+  function pref(){try{return localStorage.getItem('study-theme')||'auto'}catch(e){return 'auto'}}
+  function icon(t){return t==='dark'?'🌙':(t==='light'?'☀️':'🌗');}
+  var btn=document.createElement('button');btn.id='themeBtn';btn.type='button';btn.setAttribute('aria-label','Switch color theme');
+  document.body.appendChild(btn);
+  function apply(){var t=pref(),dark=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.classList.toggle('dark',dark);btn.textContent=icon(t);btn.title='Theme: '+t+' (click to change)';}
+  btn.addEventListener('click',function(){var t=pref(),next=t==='auto'?'dark':(t==='dark'?'light':'auto');
+    try{localStorage.setItem('study-theme',next)}catch(e){}apply();});
+  if(window.matchMedia){try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',apply)}catch(e){}}
+  apply();
+})();
+</script>
+<script>
+window.__sparks=function(x,y){
+  try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;}catch(e){}
+  if(x==null){x=window.innerWidth/2;y=window.innerHeight/3;}
+  var cols=['#F5B62E','#3D77B8','#5BBF8F','#E77B6B','#93C1EE'];
+  for(var i=0;i<24;i++){var s=document.createElement('span');s.className='spark';
+    s.style.left=x+'px';s.style.top=y+'px';s.style.background=cols[i%cols.length];
+    s.style.setProperty('--dx',(Math.random()*240-120)+'px');
+    s.style.setProperty('--dy',(Math.random()*-170-30)+'px');
+    s.style.animationDelay=(Math.random()*0.15)+'s';
+    document.body.appendChild(s);
+    setTimeout((function(el){return function(){if(el.parentNode)el.parentNode.removeChild(el)}})(s),1400);}
+};
+</script>
+<script>
+/* ---- project loader (architecture: API.md §0/§7) ---- */
+(function(){
+  var BASE='../', APP='listening';
+  var pid='pt'; try{pid=localStorage.getItem('study-active-project')||'pt';}catch(e){}
+  var REG=window.STUDY_PROJECTS||[], proj=null;
+  for(var i=0;i<REG.length;i++){if(REG[i].id===pid)proj=REG[i];}
+  var pnote=document.getElementById('projNote');
+  if(!proj&&REG.length){proj=REG[0];
+    if(pnote){pnote.hidden=false;pnote.textContent='Project "'+pid+'" not found — showing '+proj.name+'.';}}
+  if(!proj){document.getElementById('pron').textContent='No study projects registered — projects/registry.js is empty.';return;}
+  var box=document.getElementById('projPills');
+  REG.forEach(function(p){
+    var b=document.createElement('button'); b.type='button'; b.className='pill';
+    b.textContent=p.flag+' '+p.name+(p.demo?' · demo':'');
+    b.classList.toggle('on',p.id===proj.id);
+    b.addEventListener('click',function(){if(p.id===proj.id)return;
+      try{localStorage.setItem('study-active-project',p.id);}catch(e){} location.reload();});
+    box.appendChild(b);
+  });
+  function inject(src,cb){var s=document.createElement('script');s.src=src;
+    s.onload=function(){cb(true);};s.onerror=function(){cb(false);};document.head.appendChild(s);}
+  inject(BASE+proj.dir+'/manifest.js',function(ok){
+    var M=(window.STUDY_MANIFESTS||{})[proj.id];
+    if(!ok||!M){document.getElementById('pron').textContent='Project "'+proj.id+'" is missing '+proj.dir+'/manifest.js';return;}
+    var f=(M.apps[APP]||{}).file;
+    if(!f){window.__BOOT(M,null);return;}
+    inject(BASE+proj.dir+'/'+f,function(){window.__BOOT(M,(window.STUDY_CONTENT||{})[APP]);});
+  });
+})();
+</script>
+</body>
+</html>

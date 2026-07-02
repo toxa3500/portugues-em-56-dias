@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grammar Compendium</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--cobalt:#17497E;--ink:#0E2A47;--sky:#DCE9F5;--paper:#FAFBFD;--line:#B9CFE4;--tram:#F5B62E;--tram-deep:#C98D0B;--card:#fff;--ink2:#33506E;--muted:#7C93AC;--cobalt-ink:#17497E;--panel:#0E2A47;--claude:#6B4FA1;--testbg:#FFF9EC;--ok:#2E7D53;
+    --display:'Fraunces',Georgia,serif;--body:'Public Sans',sans-serif;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:var(--body);background:var(--paper);color:var(--ink);line-height:1.45;font-size:13px;}
+  .wrap{max-width:900px;margin:0 auto;padding:0 20px 60px;}
+  .bar{height:8px;background:var(--cobalt);}
+  header{padding:26px 0 8px;display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;}
+  .eyebrow{font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--cobalt-ink);}
+  h1{font-family:var(--display);font-weight:900;font-size:clamp(24px,4.6vw,36px);margin-top:4px;}
+  h1 em{font-style:italic;color:var(--cobalt-ink);}
+  .sub{font-size:13px;color:var(--ink2);margin-top:6px;max-width:64ch;}
+  .printbtn{font-family:var(--body);font-size:13px;font-weight:700;padding:9px 17px;border-radius:999px;border:none;background:var(--cobalt);color:#fff;cursor:pointer;}
+  .pills{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:12px;font-weight:700;color:var(--ink2);}
+  .pill{font-family:var(--body);font-size:13px;font-weight:600;padding:7px 13px;border-radius:999px;cursor:pointer;border:1.5px solid var(--line);background:var(--card);color:var(--ink);}
+  .pill.on{background:var(--cobalt);border-color:var(--cobalt);color:#fff;}
+  .pill:focus-visible{outline:3px solid var(--tram);outline-offset:2px;}
+  @media print{.pills{display:none;}}
+  .cols{column-count:1;column-gap:22px;margin-top:14px;}
+  @media(min-width:760px){.cols{column-count:2;}}
+  section{break-inside:avoid;background:var(--card);border:1.5px solid var(--line);border-radius:11px;padding:12px 14px;margin-bottom:14px;}
+  h2{font-family:var(--display);font-size:15.5px;color:var(--cobalt-ink);margin-bottom:6px;}
+  h3{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:9px 0 3px;}
+  p{margin-bottom:5px;color:var(--ink2);}
+  b{color:var(--ink);}
+  table{width:100%;border-collapse:collapse;margin:4px 0 6px;}
+  th,td{text-align:left;padding:3.5px 6px;border-bottom:1px solid var(--sky);vertical-align:top;}
+  th{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);}
+  td:first-child{font-weight:700;}
+  .note{background:var(--testbg);border-left:3px solid var(--tram-deep);padding:6px 9px;border-radius:0 7px 7px 0;font-size:12px;color:var(--ink2);margin-top:5px;}
+  .flagline{font-size:12px;}
+  @media print{
+    .printbtn{display:none;} .bar{display:none;}
+    body{background:var(--card);font-size:10.5px;}
+    .cols{column-count:2;}
+    section{border-color:#ccc;page-break-inside:avoid;}
+    header{padding-top:6px;}
+  }
+  @media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none !important; animation:none !important;}}
+
+  /* ---- v2.1 dark theme ---- */
+  html.dark{--paper:#0B1B2E;--card:#102540;--ink:#E8F0F8;--ink2:#B8CCE0;--muted:#7E97B0;
+    --sky:#14304F;--line:#2A4A70;--tile-line:#2A4A70;--cobalt:#3D77B8;--cobalt-ink:#93C1EE;
+    --claude:#B9A3E3;--testbg:#26200E;--panel:#0A1F38;}
+  html.dark .a{color:#5BBF8F;}
+  #themeBtn{position:fixed;top:10px;right:12px;z-index:60;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 10px;font-size:14px;cursor:pointer;line-height:1;}
+  #themeBtn:focus-visible{outline:3px solid var(--tram);outline-offset:2px;}
+</style>
+<script>try{var _t=localStorage.getItem('study-theme');if(_t==null){_t=localStorage.getItem('portuguese-theme');if(_t!=null)localStorage.setItem('study-theme',_t);}if(_t==='dark'||(_t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.className+=' dark';}catch(e){}</script>
+</head>
+<body>
+<div class="bar"></div>
+<div class="wrap">
+<header>
+  <div>
+    <div class="eyebrow" id="hdEyebrow">Companion to «Português em 56 Dias» · everything from weeks 1–8 on one page</div>
+    <h1 id="hdH1">Grammar Compendium — <em>the glance-at-it page</em></h1>
+    <p class="sub" id="hdSub">Both variants shown side by side as 🇧🇷 / 🇵🇹. Print it, fold it, keep it next to your coffee during week-8 conversations.</p>
+    <div class="pills"><span>Language</span><span id="projPills" style="display:contents"></span><span id="projNote" hidden></span></div>
+  </div>
+  <button class="printbtn" onclick="window.print()">🖨️ Print / save as PDF</button>
+</header>
+
+<div class="cols" id="cols">
+</div>
+</div>
+<script src="../projects/registry.js"></script>
+<script>
+window.__BOOT=function(M,C){
+  var PID=M.id;
+  if(!C||!C.html){document.getElementById('cols').textContent='Content missing — expected projects/'+PID+'/'+((M.apps.grammar||{}).file||'content/grammar.js');return;}
+  document.getElementById('hdEyebrow').textContent=C.eyebrow||'';
+  if(C.h1em)document.getElementById('hdH1').innerHTML='Grammar Compendium — <em>'+C.h1em+'</em>';
+  if(C.sub)document.getElementById('hdSub').textContent=C.sub;
+  document.getElementById('cols').innerHTML=C.html;
+};
+</script>
+<script>
+(function(){
+  function pref(){try{return localStorage.getItem('study-theme')||'auto'}catch(e){return 'auto'}}
+  function icon(t){return t==='dark'?'🌙':(t==='light'?'☀️':'🌗');}
+  var btn=document.createElement('button');btn.id='themeBtn';btn.type='button';btn.setAttribute('aria-label','Switch color theme');
+  document.body.appendChild(btn);
+  function apply(){var t=pref(),dark=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.classList.toggle('dark',dark);btn.textContent=icon(t);btn.title='Theme: '+t+' (click to change)';}
+  btn.addEventListener('click',function(){var t=pref(),next=t==='auto'?'dark':(t==='dark'?'light':'auto');
+    try{localStorage.setItem('study-theme',next)}catch(e){}apply();});
+  if(window.matchMedia){try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',apply)}catch(e){}}
+  apply();
+})();
+</script>
+<script>
+/* ---- project loader (architecture: API.md §0/§7) ---- */
+(function(){
+  var BASE='../', APP='grammar';
+  var pid='pt'; try{pid=localStorage.getItem('study-active-project')||'pt';}catch(e){}
+  var REG=window.STUDY_PROJECTS||[], proj=null;
+  for(var i=0;i<REG.length;i++){if(REG[i].id===pid)proj=REG[i];}
+  var pnote=document.getElementById('projNote');
+  if(!proj&&REG.length){proj=REG[0];
+    if(pnote){pnote.hidden=false;pnote.textContent='Project "'+pid+'" not found — showing '+proj.name+'.';}}
+  if(!proj){document.getElementById('cols').textContent='No study projects registered — projects/registry.js is empty.';return;}
+  var box=document.getElementById('projPills');
+  REG.forEach(function(p){
+    var b=document.createElement('button'); b.type='button'; b.className='pill';
+    b.textContent=p.flag+' '+p.name+(p.demo?' · demo':'');
+    b.classList.toggle('on',p.id===proj.id);
+    b.addEventListener('click',function(){if(p.id===proj.id)return;
+      try{localStorage.setItem('study-active-project',p.id);}catch(e){} location.reload();});
+    box.appendChild(b);
+  });
+  function inject(src,cb){var s=document.createElement('script');s.src=src;
+    s.onload=function(){cb(true);};s.onerror=function(){cb(false);};document.head.appendChild(s);}
+  inject(BASE+proj.dir+'/manifest.js',function(ok){
+    var M=(window.STUDY_MANIFESTS||{})[proj.id];
+    if(!ok||!M){document.getElementById('cols').textContent='Project "'+proj.id+'" is missing '+proj.dir+'/manifest.js';return;}
+    var f=(M.apps[APP]||{}).file;
+    if(!f){window.__BOOT(M,null);return;}
+    inject(BASE+proj.dir+'/'+f,function(){window.__BOOT(M,(window.STUDY_CONTENT||{})[APP]);});
+  });
+})();
+</script>
+</body>
+</html>
