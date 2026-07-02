@@ -35,6 +35,11 @@
   .day.done .drow .p{color:var(--muted);}
   .tgl{margin-top:8px;margin-left:28px;font-size:11.5px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--tram-deep);background:var(--card);color:var(--tram-deep);cursor:pointer;font-family:var(--body);}
   .model{display:none;margin:8px 0 2px 28px;font-size:13px;font-style:italic;background:var(--testbg);border:1.5px dashed var(--tram-deep);border-radius:8px;padding:8px 11px;}
+  .jin{display:block;width:calc(100% - 28px);margin:8px 0 2px 28px;font-family:var(--body);font-size:13px;padding:7px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);resize:vertical;}
+  .jin:focus-visible{outline:3px solid var(--tram);outline-offset:1px;}
+  .jwc{margin-left:28px;font-size:11px;color:var(--muted);min-height:1em;}
+  .wkcopy{font-family:var(--body);font-size:11.5px;font-weight:700;padding:4px 11px;border-radius:999px;border:1.5px solid var(--claude);background:var(--card);color:var(--claude);cursor:pointer;margin-left:8px;vertical-align:2px;}
+  .wkcopy:focus-visible{outline:3px solid var(--tram);outline-offset:2px;}
   .day.show .model{display:block;}
   input:focus-visible,.tgl:focus-visible,.pill:focus-visible,.copy:focus-visible{outline:3px solid var(--tram);outline-offset:2px;}
   footer{margin-top:40px;padding-top:16px;border-top:3px solid var(--cobalt);font-size:13px;color:var(--ink2);}
@@ -144,7 +149,7 @@
 
   var CHECK='You are my Portuguese writing coach ({Brazilian||European} Portuguese, A1, following the 56-day course). Below are my journal entries for this week (day numbers included). For each: 1) correct it minimally, keeping MY sentence, not rewriting it; 2) explain each fix in a few words; 3) mark anything that was already perfect with a ✓. End with the ONE grammar pattern I should review, and one slightly upgraded (still A1) version of my best sentence.\n\nMY ENTRIES:\n[PASTE YOUR WEEK\u2019S ENTRIES HERE]';
 
-  var state={variant:'br',done:{}};
+  var state={variant:'br',done:{},texts:{}};
   var memoryOnly=false, KEY='portuguese-writing-journal-v1';
   /* window.storage exists only inside the claude.ai artifact host; elsewhere back it with localStorage */
   try{if(typeof window.storage==='undefined'&&window.localStorage){window.storage={
@@ -152,7 +157,7 @@
     set:function(k,v){try{localStorage.setItem(k,String(v))}catch(e){}return Promise.resolve()}};}}catch(e){}
   function hasStorage(){return typeof window.storage!=='undefined'&&window.storage&&window.storage.get;}
   async function load(){if(!hasStorage()){memoryOnly=true;return;}
-    try{var r=await window.storage.get(KEY); if(r&&r.value){var s=JSON.parse(r.value); state.variant=s.variant||'br'; state.done=s.done||{};}}catch(e){}}
+    try{var r=await window.storage.get(KEY); if(r&&r.value){var s=JSON.parse(r.value); state.variant=s.variant||'br'; state.done=s.done||{}; state.texts=s.texts||{};}}catch(e){}}
   async function save(){if(memoryOnly||!hasStorage())return; try{await window.storage.set(KEY,JSON.stringify(state));}catch(e){}}
 
   var WT=["Sounds & first words","Polite survival kit","Ser & estar","Verbs in the present","Questions, no\u2019s & food","The past","Getting around & opinions","The conversation"];
@@ -163,11 +168,15 @@
     var h='',done=0;
     P.forEach(function(p,i){
       var dn=i+1, wi=Math.floor(i/7);
-      if(i%7===0)h+='<div class="wk">Week '+(wi+1)+' — '+WT[wi]+'</div>';
+      if(i%7===0)h+='<div class="wk">Week '+(wi+1)+' — '+WT[wi]
+        +' <button class="wkcopy" data-wkcopy="'+(wi+1)+'">📋 Send week '+(wi+1)+' to Claude</button></div>';
       var isDone=!!state.done[dn]; if(isDone)done++;
+      var txt=state.texts[dn]||'', wc=txt.trim()?txt.trim().split(/\s+/).length:0;
       h+='<div class="day'+(isDone?' done':'')+'" data-day="'+dn+'"><div class="drow">'
         +'<input type="checkbox" data-id="'+dn+'"'+(isDone?' checked':'')+' aria-label="Day '+dn+' done">'
         +'<div class="p"><b>Day '+dn+'</b>'+esc(T(p[0]))+'</div></div>'
+        +'<textarea class="jin" data-jin="'+dn+'" rows="2" placeholder="Write your 2–3 lines here — they save automatically…">'+esc(txt)+'</textarea>'
+        +'<div class="jwc" data-jwc="'+dn+'">'+(wc?wc+' words':'')+'</div>'
         +'<button class="tgl" data-t="'+dn+'">Peek at model</button>'
         +'<div class="model">'+esc(T(p[1])).replace(/\n/g,'<br>')+'</div></div>';
     });
@@ -178,7 +187,34 @@
     var cb=e.target.closest('input[data-id]'); if(!cb)return;
     state.done[cb.getAttribute('data-id')]=cb.checked; render(); save();
   });
+  /* v2.1: in-app writing, autosaved */
+  var saveTimer=null;
+  document.addEventListener('input',function(e){
+    var ta=e.target.closest('[data-jin]'); if(!ta)return;
+    var dn=ta.getAttribute('data-jin');
+    state.texts[dn]=ta.value;
+    var wc=ta.value.trim()?ta.value.trim().split(/\s+/).length:0;
+    var el=document.querySelector('[data-jwc="'+dn+'"]'); if(el)el.textContent=wc?wc+' words':'';
+    clearTimeout(saveTimer); saveTimer=setTimeout(save,400);
+  });
+  function weekBundle(w){
+    var entries=[];
+    for(var d=(w-1)*7+1; d<=w*7 && d<=56; d++){
+      if((state.texts[d]||'').trim())entries.push('Day '+d+' — '+T(P[d-1][0])+'\n'+state.texts[d].trim());
+    }
+    return entries;
+  }
   document.addEventListener('click',function(e){
+    var wc=e.target.closest('[data-wkcopy]');
+    if(wc){var w=parseInt(wc.getAttribute('data-wkcopy'),10), entries=weekBundle(w);
+      if(!entries.length){wc.textContent='Nothing written yet!';setTimeout(function(){wc.textContent='📋 Send week '+w+' to Claude';},1600);return;}
+      var base=T(CHECK), txt=base.replace(/\[PASTE YOUR WEEK.S ENTRIES HERE\]/,entries.join('\n\n'));
+      if(txt===base)txt=base+'\n\n'+entries.join('\n\n');
+      var btn=wc;
+      function ok(){btn.textContent='✓ Copied — paste it to Claude';setTimeout(function(){btn.textContent='📋 Send week '+w+' to Claude';},2000);}
+      function fb(){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok();}catch(e2){}document.body.removeChild(ta);}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,fb);}else{fb();}
+      return;}
     var t=e.target.closest('[data-t]');
     if(t){var d=document.querySelector('.day[data-day="'+t.getAttribute('data-t')+'"]');
       d.classList.toggle('show'); t.textContent=d.classList.contains('show')?'Hide model':'Peek at model'; return;}
