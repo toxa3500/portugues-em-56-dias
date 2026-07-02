@@ -137,6 +137,30 @@
   footer{margin-top:54px; padding-top:20px; border-top:3px solid var(--cobalt); font-size:13.5px; color:var(--ink2);}
   footer strong{color:var(--ink);}
 
+  /* ---- v2.1 interactivity ---- */
+  .ans{font-family:var(--body);font-size:13px;padding:5px 9px;margin:2px 0 2px 6px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-width:180px;max-width:100%;}
+  .ans:focus-visible{outline:3px solid var(--tram);outline-offset:1px;}
+  .ans.ok{border-color:var(--ok);}
+  .ans.bad{border-color:#C0392B;}
+  .mark{font-size:13px;font-weight:800;margin-left:4px;}
+  .mark.ok{color:var(--ok);} .mark.bad{color:#C0392B;}
+  .exscore{margin-top:9px;font-size:13px;font-weight:700;color:var(--cobalt-ink);}
+  .wbar{flex:0 0 84px;height:7px;background:var(--sky);border-radius:999px;overflow:hidden;margin-right:9px;align-self:center;}
+  .wbar i{display:block;height:100%;width:0;background:var(--cobalt);border-radius:999px;transition:width .3s ease;}
+  .sayv{border:none;background:none;cursor:pointer;font-size:13px;padding:0 3px;line-height:1;}
+  .playtx{font-family:var(--body);font-size:12px;font-weight:700;padding:6px 13px;border-radius:999px;border:1.5px solid var(--ok);background:var(--card);color:var(--ok);cursor:pointer;margin-right:6px;}
+  .playtx:focus-visible{outline:3px solid var(--tram);outline-offset:2px;}
+  .toolrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px;}
+  #q{font-family:var(--body);font-size:13.5px;padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);flex:1;min-width:210px;}
+  #q:focus-visible{outline:3px solid var(--tram);outline-offset:2px;}
+  #todayBtn{font-family:var(--body);font-size:13px;font-weight:700;padding:8px 15px;border-radius:999px;border:1.5px solid var(--cobalt);background:var(--cobalt);color:#fff;cursor:pointer;}
+  #todayBtn:focus-visible{outline:3px solid var(--tram);outline-offset:2px;}
+  .day.hl{animation:daypulse 1.5s ease 2;}
+  @keyframes daypulse{50%{box-shadow:0 0 0 5px var(--tram);}}
+  .day.qhide{display:none;}
+  #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:26px;background:var(--panel);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;z-index:70;opacity:0;transition:opacity .3s ease;pointer-events:none;}
+  #toast.show{opacity:1;}
+
   /* ---- v2.1 dark theme ---- */
   html.dark{--paper:#0B1B2E;--card:#102540;--ink:#E8F0F8;--ink2:#B8CCE0;--muted:#7E97B0;
     --sky:#14304F;--line:#2A4A70;--tile-line:#2A4A70;--cobalt:#3D77B8;--cobalt-ink:#93C1EE;
@@ -184,6 +208,10 @@
 
   <h2 class="sec">The 56 days</h2>
   <p class="sec-sub">Tap a week, then tap a day to open its full lesson. Check the box when the day is done. Day 6 = test day, day 7 = story day (your big ElevenReader session).</p>
+  <div class="toolrow">
+    <input id="q" type="search" placeholder="Search the 56 days — try: café, ser, numbers…" aria-label="Search the course">
+    <button id="todayBtn" type="button" title="Jump to your current day (from your tutor progress)">📍 Today</button>
+  </div>
   <div id="weeks"></div>
 
   <footer>
@@ -191,6 +219,7 @@
   </footer>
 </div>
 
+<script src="../progress-data.js"></script>
 <script>
 (function(){
   function tileSVG(stroke){
@@ -209,6 +238,60 @@
   // Variant token: {brazilian||european}
   var VAR='br';
   function T(s){return s.replace(/\{([^|{}]*)\|\|([^}]*)\}/g, function(m,a,b){return VAR==='eu'?b:a;});}
+
+  /* ---- v2.1: device TTS (backup to ElevenReader) ---- */
+  var voices=[];
+  function loadVoices(){try{voices=window.speechSynthesis?speechSynthesis.getVoices():[];}catch(e){voices=[];}}
+  if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
+  function ptVoice(){var want=(VAR==='eu'?'pt-pt':'pt-br');
+    for(var i=0;i<voices.length;i++){var l=(voices[i].lang||'').replace('_','-').toLowerCase();if(l===want)return voices[i];}
+    for(var j=0;j<voices.length;j++){if(((voices[j].lang||'').toLowerCase()).indexOf('pt')===0)return voices[j];}
+    return null;}
+  function sayUtter(txt){var u=new SpeechSynthesisUtterance(txt);
+    var v=ptVoice();if(v){u.voice=v;u.lang=v.lang;}else{u.lang=(VAR==='eu'?'pt-PT':'pt-BR');}
+    u.rate=0.9;speechSynthesis.speak(u);}
+  function speak(txt){if(!window.speechSynthesis||!txt)return;
+    try{speechSynthesis.cancel();
+      sayUtter(txt.replace(/…/g,'').replace(/\s*\/\s*/g,', ').replace(/→/g,', ').replace(/\s+/g,' ').trim());}catch(e){}}
+  function speakLong(txt){if(!window.speechSynthesis||!txt)return;
+    try{if(speechSynthesis.speaking){speechSynthesis.cancel();return;}
+      txt.split(/\n+/).forEach(function(line){
+        line=line.replace(/^[—–-]\s*/,'').trim(); if(line)sayUtter(line);});}catch(e){}}
+
+  /* ---- v2.1: answer checking ---- */
+  function norm(s){s=String(s).toLowerCase();
+    try{s=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');}catch(e){}
+    return s.replace(/[.,!?…·;:"“”'’()\-—–]/g,' ').replace(/\s+/g,' ').trim();}
+  function answerSet(a){
+    var outAll=[], base=a.replace(/\([^)]*\)/g,' ');
+    base.split(' / ').forEach(function(p){p=p.trim();if(p)outAll.push(p);});
+    if(a.trim())outAll.push(a.trim());
+    return outAll;}
+  function checkInput(inp){
+    var ansRaw=inp.getAttribute('data-ans')||'', got=norm(inp.value);
+    if(!got)return;
+    var ok=answerSet(ansRaw).some(function(a){return norm(a)===got;});
+    var mark=inp.parentNode.querySelector('.mark');
+    inp.classList.toggle('ok',ok); inp.classList.toggle('bad',!ok);
+    if(mark){mark.textContent=ok?'✓':'✗'; mark.className='mark '+(ok?'ok':'bad');}
+    if(ok)inp.value=answerSet(ansRaw)[0]; /* show the accented form back */
+    inp.setAttribute('data-ok',ok?'1':'0');
+    updateScore(inp);}
+  function updateScore(inp){
+    var blk=inp.closest('.ex'); if(!blk)return;
+    var inputs=blk.querySelectorAll('.ans'), done=0, good=0;
+    inputs.forEach(function(x){var v=x.getAttribute('data-ok');
+      if(v==='1'){good++;done++;} else if(v==='0'){done++;}});
+    var sl=blk.querySelector('.exscore');
+    if(sl)sl.textContent=done?('Score: '+good+' / '+inputs.length+(done<inputs.length?' · '+(inputs.length-done)+' to go':'')):'';
+    if(inputs.length&&done===inputs.length&&good===inputs.length&&window.__sparks)window.__sparks();
+    if(blk.classList.contains('test')&&done===inputs.length){
+      state.scores=state.scores||{}; state.scores[blk.getAttribute('data-ex')]=good+'/'+inputs.length; saveState();}}
+  var toastEl=null, toastTimer=null;
+  function toast(msg){
+    if(!toastEl){toastEl=document.createElement('div');toastEl.id='toast';document.body.appendChild(toastEl);}
+    toastEl.textContent=msg; toastEl.classList.add('show');
+    clearTimeout(toastTimer); toastTimer=setTimeout(function(){toastEl.classList.remove('show');},2600);}
 
   function stripHtml(s){return s.replace(/<[^>]*>/g,'');}
   function cleanAns(a){
@@ -779,7 +862,7 @@
   ];
 
   // ---------- state ----------
-  var state={variant:null, days:{}, open:{1:true}, opend:{}};
+  var state={variant:null, days:{}, open:{1:true}, opend:{}, scores:{}};
   var memoryOnly=false, KEY='portuguese-study-plan-v3';
   /* window.storage exists only inside the claude.ai artifact host; elsewhere back it with localStorage */
   try{if(typeof window.storage==='undefined'&&window.localStorage){window.storage={
@@ -788,11 +871,11 @@
   function hasStorage(){return typeof window.storage!=='undefined' && window.storage && window.storage.get;}
   async function loadState(){
     if(!hasStorage()){memoryOnly=true; return;}
-    try{var r=await window.storage.get(KEY); if(r&&r.value){var s=JSON.parse(r.value); state.variant=s.variant||null; state.days=s.days||{}; state.open=s.open||{1:true};}}catch(e){}
+    try{var r=await window.storage.get(KEY); if(r&&r.value){var s=JSON.parse(r.value); state.variant=s.variant||null; state.days=s.days||{}; state.open=s.open||{1:true}; state.scores=s.scores||{};}}catch(e){}
   }
   async function saveState(){
     if(memoryOnly||!hasStorage())return;
-    try{await window.storage.set(KEY, JSON.stringify({variant:state.variant, days:state.days, open:state.open}));}catch(e){}
+    try{await window.storage.set(KEY, JSON.stringify({variant:state.variant, days:state.days, open:state.open, scores:state.scores||{}}));}catch(e){}
   }
 
   function esc(x){return x.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
@@ -805,7 +888,7 @@
       out+='<div class="week" data-week="'+wn+'">'
         +'<button class="week-head" type="button" data-toggle="'+wn+'" aria-expanded="false">'
         +'<h3><span class="n">Week '+wn+'</span> · '+wk.title+'</h3>'
-        +'<span class="meta"><span class="wcount" data-wcount="'+wn+'"></span><span class="chev">▼</span></span></button>'
+        +'<span class="meta"><span class="wbar"><i data-wbar="'+wn+'"></i></span><span class="wcount" data-wcount="'+wn+'"></span><span class="chev">▼</span></span></button>'
         +'<div class="week-body"><div class="week-goal"><b>Goal:</b> '+wk.goal+'</div>';
       wk.days.forEach(function(d,di){
         var id='w'+wn+'d'+(di+1), dnum=(wi*7)+di+1;
@@ -816,21 +899,27 @@
           +'<div class="day-body">';
         if(d.les){out+='<div class="blk"><div class="bh">📖 Mini-lesson</div><ul class="lesson">';
           d.les.forEach(function(l){out+='<li>'+T(l)+'</li>';}); out+='</ul></div>';}
-        if(d.voc){out+='<div class="blk"><div class="bh">🔤 Vocabulary — tap a row to reveal (your flashcards)</div><div class="vgrid">';
-          d.voc.forEach(function(v){out+='<div class="vrow" tabindex="0"><span class="pt">'+T(v[0])+'</span><span class="en">'+T(v[1])+'</span></div>';});
+        if(d.voc){out+='<div class="blk"><div class="bh">🔤 Vocabulary — tap a row to reveal · 🔊 to hear</div><div class="vgrid">';
+          d.voc.forEach(function(v){out+='<div class="vrow" tabindex="0"><span class="pt">'+T(v[0])
+            +' <button class="sayv" type="button" data-say="'+esc(T(stripHtml(v[0]))).replace(/"/g,'&quot;')+'" aria-label="Pronounce">🔊</button></span><span class="en">'+T(v[1])+'</span></div>';});
           out+='</div><div class="vhint">Drill: go through twice hiding the English, once hiding the Portuguese (cover the left side).</div></div>';}
-        if(d.ex){out+='<div class="blk ex" data-ex="'+id+'"><div class="bh">✍️ Exercises</div><ol>';
-          d.ex.forEach(function(e){out+='<li>'+T(e[0])+' <span class="a">→ '+T(e[1])+'</span></li>';});
-          out+='</ol><button class="tgl" type="button" data-tglex="'+id+'">Show answers</button></div>';}
-        if(d.test){out+='<div class="blk test ex" data-ex="'+id+'t"><div class="bh">📝 Test — answer ALL before revealing</div><ol>';
-          d.test.forEach(function(e){out+='<li>'+T(e[0])+' <span class="a">→ '+T(e[1])+'</span></li>';});
-          out+='</ol><button class="tgl" type="button" data-tglex="'+id+'t">Show answers</button></div>';}
+        if(d.ex){out+='<div class="blk ex" data-ex="'+id+'"><div class="bh">✍️ Exercises — type your answer, Enter to check</div><ol>';
+          d.ex.forEach(function(e){out+='<li>'+T(e[0])
+            +' <span class="qa"><input class="ans" type="text" data-ans="'+esc(T(e[1])).replace(/"/g,'&quot;')+'" placeholder="type it…" aria-label="Your answer"><span class="mark"></span></span>'
+            +' <span class="a">→ '+T(e[1])+'</span></li>';});
+          out+='</ol><div class="exscore"></div><button class="tgl" type="button" data-tglex="'+id+'">Show answers</button></div>';}
+        if(d.test){out+='<div class="blk test ex" data-ex="'+id+'t"><div class="bh">📝 Test — answer ALL before revealing'+(state.scores&&state.scores[id+'t']?' · last: '+state.scores[id+'t']:'')+'</div><ol>';
+          d.test.forEach(function(e){out+='<li>'+T(e[0])
+            +' <span class="qa"><input class="ans" type="text" data-ans="'+esc(T(e[1])).replace(/"/g,'&quot;')+'" placeholder="type it…" aria-label="Your answer"><span class="mark"></span></span>'
+            +' <span class="a">→ '+T(e[1])+'</span></li>';});
+          out+='</ol><div class="exscore"></div><button class="tgl" type="button" data-tglex="'+id+'t">Show answers</button></div>';}
         if(audioOf(d)){out+='<div class="blk listen"><div class="bh">🎧 Audio lesson — vocab flashcards + today\u2019s sentences</div>'
           +'<div class="how2" style="margin-top:0">Each word is read Portuguese → English → Portuguese, then every key sentence twice. Listen AFTER the exercises (it contains the answers) — perfect for a walk or commute.</div>'
           +'<button class="copy" type="button" data-copy="aud-'+id+'">Copy audio lesson for ElevenReader</button></div>';}
         if(d.lis){out+='<div class="blk listen"><div class="bh">🎧 ElevenReader text — day '+dnum+'</div><div class="txt">'+esc(T(d.lis))+'</div>'
+          +'<button class="playtx" type="button" data-playtx="'+id+'">▶ Read aloud (device voice)</button>'
           +'<button class="copy" type="button" data-copy="lis-'+id+'">Copy for ElevenReader</button>'
-          +'<div class="how2">Paste into ElevenReader → choose a Portuguese voice → listen 2–3× → shadow line by line.</div></div>';}
+          +'<div class="how2">Paste into ElevenReader → choose a Portuguese voice → listen 2–3× → shadow line by line. The ▶ button is the instant device-voice version (click again to stop).</div></div>';}
         if(d.spk){out+='<div class="blk speak"><div class="bh">🗣️ Speaking task</div>'+T(d.spk)+'</div>';}
         var prompt = buildPrompt(d);
         out+='<div class="blk claude"><div class="bh">🤖 Claude prompt — today\u2019s lesson + recap of everything so far, built in</div><div class="ptxt">'+esc(prompt)+'</div>'
@@ -844,6 +933,7 @@
         // Podcast
         out+='<div class="blk listen"><div class="bh">🎙️ Episódio '+wn+' — your weekly podcast (2–3 min)</div>'
           +'<div class="txt">'+esc(T(X.pod))+'</div>'
+          +'<button class="playtx" type="button" data-playpod="'+wn+'">▶ Play episode (device voice)</button>'
           +'<button class="copy" type="button" data-copy="pod-'+wn+'">Copy episode for ElevenReader</button> '
           +'<button class="copy" type="button" data-copy="podp-'+wn+'">Copy refill prompt (Claude writes a NEW episode)</button>'
           +'<div class="how2">Loop it all week. It deliberately previews one word from next week — your ear meets it before your eyes do.</div></div>';
@@ -869,6 +959,7 @@
       out+='</div></div>';
     });
     document.getElementById('weeks').innerHTML=out;
+    if(!window.speechSynthesis){document.querySelectorAll('.sayv,.playtx').forEach(function(b){b.style.display='none';});}
   }
 
   function getDay(id){
@@ -908,6 +999,7 @@
       wEl.classList.toggle('open',!!state.open[wn]);
       wEl.querySelector('.week-head').setAttribute('aria-expanded', state.open[wn]?'true':'false');
       document.querySelector('[data-wcount="'+wn+'"]').textContent = all ? '✓ tile painted' : c+'/'+total+' days';
+      var wb=document.querySelector('[data-wbar="'+wn+'"]'); if(wb)wb.style.width=Math.round(c/total*100)+'%';
       document.querySelector('[data-tile="'+wn+'"]').classList.toggle('done',all);
     });
     document.getElementById('countLine').textContent =
@@ -924,7 +1016,18 @@
   // ---------- events ----------
   document.addEventListener('change',function(e){
     var cb=e.target.closest('input[data-id]'); if(!cb)return;
-    state.days[cb.getAttribute('data-id')]=cb.checked; render(); saveState();
+    var id=cb.getAttribute('data-id');
+    state.days[id]=cb.checked; render(); saveState();
+    if(cb.checked){
+      var m=id.match(/^w(\d+)d(\d+)$/);
+      if(m){var wn2=parseInt(m[1],10);
+        var wkDone=WEEKS[wn2-1].days.every(function(d){return state.days[d._id];});
+        var total=0; for(var k in state.days){if(state.days[k])total++;}
+        if(total===56){if(window.__sparks)window.__sparks();toast('Panel complete — parabéns, graduate! 🎓');}
+        else if(wkDone){if(window.__sparks)window.__sparks();toast('Semana '+wn2+' completa — tile painted! 🎉');}
+        else if(total===28){if(window.__sparks)window.__sparks();toast('Halfway there — 28 of 56 days! 🎉');}
+      }
+    }
   });
   document.addEventListener('click',function(e){
     var wh=e.target.closest('[data-toggle]');
@@ -950,6 +1053,12 @@
         else if(ref.indexOf('aud-')===0){copyText(cpb, audioOf(d));}
         else{copyText(cpb, buildPrompt(d));} }
       return;}
+    var sb=e.target.closest('[data-say]');
+    if(sb){speak(sb.getAttribute('data-say')); return;}
+    var pb=e.target.closest('[data-playtx]');
+    if(pb){var dd=getDay(pb.getAttribute('data-playtx')); if(dd)speakLong(T(dd.lis)); return;}
+    var pp=e.target.closest('[data-playpod]');
+    if(pp){var Xp=EXTRAS[parseInt(pp.getAttribute('data-playpod'),10)-1]; if(Xp)speakLong(T(Xp.pod)); return;}
     var vr=e.target.closest('.vrow');
     if(vr){vr.classList.toggle('show'); return;}
     var dh=e.target.closest('[data-dopen]');
@@ -958,6 +1067,39 @@
   });
   document.addEventListener('keydown',function(e){
     if(e.key==='Enter' && e.target.classList && e.target.classList.contains('vrow')){e.target.classList.toggle('show');}
+    if(e.key==='Enter' && e.target.classList && e.target.classList.contains('ans')){e.preventDefault(); checkInput(e.target);}
+  });
+  document.addEventListener('focusout',function(e){
+    if(e.target.classList && e.target.classList.contains('ans') && e.target.value.trim())checkInput(e.target);
+  });
+
+  /* ---- v2.1: search + jump-to-today ---- */
+  var q=document.getElementById('q');
+  q.addEventListener('input',function(){
+    var t=norm(q.value);
+    if(!t){render(); document.querySelectorAll('.day.qhide').forEach(function(d){d.classList.remove('qhide');}); return;}
+    WEEKS.forEach(function(wk,wi){
+      var wn=wi+1, hit=false;
+      wk.days.forEach(function(d){
+        var hay=norm(T(d.t)+' '+T(d.f)+' '+(d.voc?d.voc.map(function(v){return T(stripHtml(v[0]))+' '+T(v[1]);}).join(' '):''));
+        var el=document.querySelector('.day[data-day="'+d._id+'"]');
+        var match=hay.indexOf(t)>-1;
+        if(el)el.classList.toggle('qhide',!match);
+        if(match)hit=true;});
+      var wEl=document.querySelector('.week[data-week="'+wn+'"]');
+      if(wEl&&hit)wEl.classList.add('open');
+    });
+  });
+  document.getElementById('todayBtn').addEventListener('click',function(){
+    var day=(window.TUTOR_PROGRESS&&window.TUTOR_PROGRESS.currentDay)||1;
+    if(day<1)day=1; if(day>56)day=56;
+    var wn=Math.ceil(day/7), id='w'+wn+'d'+(day-(wn-1)*7);
+    q.value=''; state.open[wn]=true; render(); saveState();
+    document.querySelectorAll('.day.qhide').forEach(function(d){d.classList.remove('qhide');});
+    var el=document.querySelector('.day[data-day="'+id+'"]');
+    if(el){el.classList.add('opend');
+      el.scrollIntoView({behavior:'smooth',block:'center'});
+      el.classList.remove('hl'); void el.offsetWidth; el.classList.add('hl');}
   });
   document.getElementById('btnEU').addEventListener('click',function(){state.variant='eu'; VAR='eu'; rebuild(); saveState();});
   document.getElementById('btnBR').addEventListener('click',function(){state.variant='br'; VAR='br'; rebuild(); saveState();});
