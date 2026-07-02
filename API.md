@@ -1,28 +1,50 @@
-# API.md — the Portuguese suite's full data contract
+# API.md — the study suite's full data contract (v3)
 
-Everything a Claude Code session (or a curious human) needs to read, write, and remote-control this project. The suite has three data planes:
+Everything a Claude Code session (or a curious human) needs to read, write, and remote-control this repo. Since v3.0 the suite is **multi-project**: one set of content-free app engines + one folder per language under `projects/`.
 
-1. **Repo files** — the tutor's brain. Claude Code reads/writes these directly.
+## 0. Architecture
+
+```
+index.html            dashboard engine
+apps/                 six content-free engines:
+  course.html  flashcards.html  journal.html
+  listening-lab.html  grammar.html  test-bank.html
+claude-inbox.js       command inbox (Claude Code → apps), root-level, global
+projects/
+  registry.js         window.STUDY_PROJECTS — the ONE list of projects
+  pt/                 the Portuguese project (the real course)
+    manifest.js       window.STUDY_MANIFESTS['pt']  (§7)
+    content/          course-a1.js course-a2.js flashcards.js journal.js
+                      listening.js tests.js grammar.js        (§7–8)
+    progress-data.js  dashboard outbox (§3)
+    syllabus.md progress.md mistakes.md stories/   ← the tutor's brain
+  es/                 DEMO project (same shape, tiny content)
+archive/              deprecated pre-v2.2 books — never use
+```
+
+**Boot sequence (every page):** static `<script>` includes load `projects/registry.js` + `claude-inbox.js`; an inline loader resolves the active project from localStorage `study-active-project` (absent → `pt`, unknown id → first registry entry + a visible note), renders the **language pills** from the registry, then dynamically injects `<script>` tags for the project's `manifest.js` and that page's content file(s), and finally calls the engine's `window.__BOOT(manifest, content)`. Dynamic script injection works on `file://` in Chromium (it's a script tag, not fetch — no CORS). Course + dashboard also inject every course level file and the project's `progress-data.js`.
+
+Three data planes:
+1. **Repo files** — the tutor's brain + app content. Claude Code reads/writes these directly.
 2. **Browser localStorage** — the apps' saved state. Apps read/write it; Claude Code reaches it only through the bridge (§4–5).
-3. **The bridge** — two JS data files (`progress-data.js` out, `claude-inbox.js` in) plus a copy-paste sync bundle.
+3. **The bridge** — `progress-data.js` (out, per project) + `claude-inbox.js` (in, global) + the dashboard's copy-paste sync bundle.
 
-All apps are self-contained HTML in `apps/`; they share one localStorage origin when opened via `file://` in a Chromium browser (Chrome/Edge). Firefox isolates local files — the dashboard will look empty there.
-
-Since v2.2 the course book is ONE engine (`apps/portuguese-course.html`) that loads a **study pack** per level (§7); the old standalone A1/A2 books live in `archive/` and must not be used.
+All apps are self-contained HTML; they share one localStorage origin when opened via `file://` in a Chromium browser (Chrome/Edge). Firefox isolates local files — the dashboard will look empty there.
 
 ---
 
-## 1. Repo file contracts (Claude Code ↔ tutor)
+## 1. Repo file contracts (Claude Code ↔ tutor), per project
 
 | File | Direction | Contract |
 |---|---|---|
-| `CLAUDE.md` | read | Tutor behavior, student commands, session protocols. |
-| `syllabus.md` | read | Complete course content; source of truth for what is "covered material" on any day. |
-| `progress.md` | read+write | Human-readable progress log. Update per its protocol in CLAUDE.md; never delete history. |
-| `mistakes.md` | read+write | Append-only mistake bank; `new → review → retired` lifecycle (protocol in CLAUDE.md). |
-| `stories/` | write | One file per generated story (`day-NN-<slug>.md`) + a row in `stories/INDEX.md` (protocol in CLAUDE.md). |
-| `progress-data.js` | write | Dashboard outbox — regenerate at the end of every session (§3). |
-| `claude-inbox.js` | write | App command inbox (§4). |
+| `CLAUDE.md` | read | Tutor behavior, student commands, session protocols (repo-level). |
+| `projects/<id>/syllabus.md` | read | Course content; source of truth for "covered material" on any day. |
+| `projects/<id>/progress.md` | read+write | Progress log. Update per its protocol in CLAUDE.md; never delete history. |
+| `projects/<id>/mistakes.md` | read+write | Append-only mistake bank; `new → review → retired` lifecycle. |
+| `projects/<id>/stories/` | write | One file per generated story (`day-NN-<slug>.md`) + a row in `stories/INDEX.md`. |
+| `projects/<id>/progress-data.js` | write | Dashboard outbox — regenerate at the end of every session (§3). |
+| `projects/<id>/manifest.js`, `content/*.js` | read (write only for content work) | App wiring + course content (§7–8). |
+| `claude-inbox.js` (root) | write | Global app command inbox (§4). |
 
 End-of-session order: update `progress.md` → `mistakes.md` → regenerate `progress-data.js` → `git commit`.
 
@@ -30,30 +52,39 @@ End-of-session order: update `progress.md` → `mistakes.md` → regenerate `pro
 
 ## 2. localStorage keys (browser side)
 
-| Key | Owner | Value schema |
+### Global (project-independent)
+| Key | Value |
+|---|---|
+| `study-active-project` | registry id (`"pt"`, `"es"`); absent = `pt`. Every page's loader reads it; pills / inbox `setProject` write it. |
+| `study-theme` | `"auto"` \| `"light"` \| `"dark"`. Migrated read-through from the old `portuguese-theme` (copied once; old key never written again). |
+| `study-inbox-applied` | `{"<inboxId>:<project>:<app>":"YYYY-MM-DD"}`. Migrated once from `portuguese-inbox-applied` (old `id:app` entries become `id:pt:app`). |
+| `study-jump` (sessionStorage) | pending absolute-day jump for the course engine's cross-level Today button. |
+
+### Per project — names come from the manifest's `keys` map (§7)
+pt keeps its original v2.x names (zero migration); es uses `es-*`.
+
+| Manifest key | pt name | Value schema |
 |---|---|---|
-| `portuguese-study-plan-v3` | Book (A1) | `{"variant":"br"\|"eu"\|null, "days":{"w{1-8}d{1-7}":true,…}, "open":{"1":true,…}, "scores":{"w1d6t":"8/10",…}}` — `days` keys are week/day-in-week, not absolute day numbers. `scores` holds typed-in test results. |
-| `portuguese-study-plan-a2` | A2 book | Same shape as A1 (no `scores` yet). |
-| `portuguese-flashcards-v1` | Flashcards | `{"variant","mode":"pt"\|"en","wk":1-8,"cards":{"<index>":{"b":1-5,"due":epoch-ms}},"doneToday":n,"doneDate":"YYYY-M-D","speak":bool}` — `cards` is keyed by CARDS array **index**: never reorder/insert/delete CARDS entries, only edit in place or append. |
-| `portuguese-writing-journal-v1` | Journal | `{"variant","done":{"1".."56":true},"texts":{"1".."56":"user text"}}` — absolute day numbers. |
-| `portuguese-test-bank-scores` | Test bank | `{"place"\|"t1".."t8"\|"final":{"<qIndex>":1\|0}}` — 1 right, 0 wrong, absent = unmarked. |
-| `portuguese-test-bank-variant`, `portuguese-listening-lab-variant` | those apps | `"br"` or `"eu"`. |
-| `portuguese-theme` | all pages | `"auto"` \| `"light"` \| `"dark"` (auto = follow OS). |
-| `portuguese-active-level` | Course engine | `"a1"` \| `"a2"` — which study pack the book loads (default a1). |
-| `portuguese-a2-unlocked` | Course engine | `"1"` once A2 is unlocked early (A2 also auto-unlocks when A1 shows 56/56 days). |
-| `portuguese-inbox-applied` | all pages | `{"<inboxId>:<app>":"YYYY-MM-DD"}` — which inbox ids each app has applied. |
-| `portuguese-dash-56` | Dashboard | `"1"` once the 56/56 celebration has fired. |
+| *(per level, in each course pack's `storageKey`)* | `portuguese-study-plan-v3` (A1), `portuguese-study-plan-a2` (A2) | `{"variant","days":{"w{n}d{n}":true,…},"open":{…},"scores":{"w1d6t":"8/10",…}}` — days keyed week/day-in-week. |
+| `activeLevel` | `portuguese-active-level` | course level id the book loads (`"a1"`/`"a2"`; es: `"demo"`). |
+| *(gate override, in the level's `gate.overrideKey`)* | `portuguese-a2-unlocked` | `"1"` once unlocked early (also auto-unlocks when the previous level is complete). |
+| `flashcards` | `portuguese-flashcards-v1` | `{"variant","mode":"pt"\|"en","wk":n,"cards":{"<index>":{"b":1-5,"due":ms}},"doneToday","doneDate","speak"}` — `cards` keyed by the deck array **index**: never reorder/insert/delete cards, only edit in place or append. |
+| `journal` | `portuguese-writing-journal-v1` | `{"variant","done":{"1"…:true},"texts":{"1"…:"user text"}}` — absolute day numbers. |
+| `testScores` | `portuguese-test-bank-scores` | `{"place"\|"t{w}"\|"final":{"<qIndex>":1\|0}}`. |
+| `testVariant`, `listeningVariant` | `portuguese-test-bank-variant`, `portuguese-listening-lab-variant` | variant id. |
+| `variantFallback` | `portuguese-study-plan-v3` | key whose saved `variant` seeds lab/test-bank on first visit. |
+| `dashCelebrated` | `portuguese-dash-56` | `"1"` once the completion celebration fired. |
 
 ---
 
-## 3. `progress-data.js` — outbox (Claude Code → dashboard/book)
+## 3. `projects/<id>/progress-data.js` — outbox (Claude Code → dashboard/book)
 
-Loaded via `<script src>` by `index.html` and the book (for the 📍 Today button). Regenerated by Claude Code after every session. Exact shape:
+Injected by the loader on the dashboard and the course book for the ACTIVE project. Regenerated by Claude Code after every session. Exact shape:
 
 ```js
 window.TUTOR_PROGRESS = {
   updated: "2026-07-02",        // ISO date of last regeneration
-  currentDay: 1,                 // 1–56 (or 57–112 in A2)
+  currentDay: 1,                 // absolute day within the project's course
   startedOn: null,               // ISO date or null
   streak: 0,                     // consecutive study days
   weakTopics: [],                // strings, derived from mistakes.md
@@ -71,77 +102,123 @@ Keep every field; the dashboard tolerates missing ones but don't rely on that.
 
 ## 4. `claude-inbox.js` — inbox (Claude Code → apps)
 
-Claude Code manages the apps from the terminal by editing this file. Every page includes it; on load, each app applies the commands addressed to it **exactly once per inbox `id`** (record kept in `portuguese-inbox-applied`). To issue commands: set a fresh unique `id` (e.g. `"2026-07-09-a"`) and write the command array.
+Root-level and global. Every page applies the commands addressed to it **exactly once per inbox `id` per project** (record: `study-inbox-applied`, key `id:project:app`). To issue commands: set a fresh unique `id` (e.g. `"2026-07-09-a"`) and write the command array. Commands MAY carry `project:"pt"` to target one project; without it they apply to whichever project is active when the app opens (recommended: always set `project`).
 
 ```js
 window.CLAUDE_INBOX = {
   id: "2026-07-09-a",
   commands: [
-    { app: "book",       cmd: "markDays",  days: ["w1d1","w1d2"] }, // tick days done
-    { app: "book",       cmd: "setVariant", v: "br" },              // br | eu
-    { app: "flashcards", cmd: "unlockWeek", wk: 2 },                // set "my week"
-    { app: "flashcards", cmd: "seedDay",    day: 8 },               // move a day's cards into box 1, due now
-    { app: "*",          cmd: "setTheme",   v: "dark" },            // auto | light | dark
-    { app: "book",       cmd: "resetApp",   confirm: true }         // wipe that app's state (needs confirm)
+    { app: "book",       cmd: "markDays",  days: ["w1d1","w1d2"], project: "pt" },
+    { app: "book",       cmd: "setVariant", v: "br",  project: "pt" },   // a variant id from the manifest
+    { app: "flashcards", cmd: "unlockWeek", wk: 2,    project: "pt" },
+    { app: "flashcards", cmd: "seedDay",    day: 8,   project: "pt" },   // move a day's cards into box 1, due now
+    { app: "*",          cmd: "setTheme",   v: "dark" },                 // auto | light | dark (global)
+    { app: "*",          cmd: "setLevel",   v: "a2",  project: "pt" },   // switch the book's course level (auto-unlocks gated levels)
+    { app: "*",          cmd: "setProject", v: "es" },                   // switch the WHOLE SUITE's active project
+    { app: "book",       cmd: "resetApp",   confirm: true, project: "pt" }
   ]
 };
 ```
 
-Command support matrix: `book` and `a2` accept `markDays`/`setVariant`/`resetApp` (the course engine answers to the tag of its ACTIVE pack — `book` when A1 is loaded, `a2` when A2 is; use `app:"*"` for level-independent commands); `flashcards` accepts `unlockWeek`/`seedDay`/`setVariant`/`resetApp`; `journal` accepts `setVariant`/`resetApp`; `setTheme` with `app:"*"` is honored by every page. **`setLevel {v:"a1"|"a2"}`** (use `app:"*"`) switches the course engine's study pack — it sets `portuguese-active-level`, auto-unlocks A2, and reloads. Unknown commands/apps are ignored silently. Commands take effect the next time the student opens the app in their browser.
+Support matrix (tags come from each manifest's `apps.*.tag`):
+- `book` (the course engine; tag is the ACTIVE pack's `inboxApp` — pt: `book` for A1, `a2` for A2): `markDays` (validated against the pack's real weeks/days), `setVariant`, `setLevel`, `resetApp`.
+- `flashcards`: `unlockWeek` (≤ deck's max week), `seedDay` (≤ deck's max day), `setVariant`, `resetApp`.
+- `journal`: `setVariant`, `resetApp`.
+- `listening`: `setVariant`, `resetApp` (clears the saved variant).
+- `tests`: `setVariant`, `resetApp` (clears self-scores).
+- `dash`: `setTheme`, `setProject`.
+- `setTheme` and `setProject` with `app:"*"` are honored by every page. Unknown commands/apps are ignored silently. Commands take effect the next time the student opens the app.
 
 ---
 
 ## 5. Sync bundle (apps → Claude Code)
 
-The dashboard's **"📋 Copy sync bundle for Claude"** button copies a JSON snapshot of every suite localStorage key:
+The dashboard's **"📋 Copy sync bundle for Claude"** button copies a JSON snapshot of the ACTIVE project's keys (manifest `keys` values + every course pack's `storageKey`) plus the three globals:
 
 ```
 sync apps
 ```json
-{ "exported": "<ISO timestamp>", "bundle": { "<key>": <parsed value>, … } }
-``` <- (pasted by the student into Claude Code)
+{ "exported": "<ISO timestamp>", "project": "pt", "bundle": { "<key>": <parsed value>, … } }
+```
 ```
 
-CLAUDE.md's **"sync apps"** command tells the tutor to reconcile that bundle: book `days` vs `progress.md`, journal/`texts` word counts, flashcard stats, test-bank scores into `testScores` — then regenerate `progress-data.js`.
+Only keys that exist in localStorage appear. CLAUDE.md's **"sync apps"** command reconciles the bundle: book `days` vs `progress.md`, journal texts/word counts, flashcard stats, test-bank scores into `testScores` — then regenerates that project's `progress-data.js`.
+
+**Headless verification hook:** opening `index.html#sync-debug` renders the exact bundle JSON into the dashboard's note box — greppable from `--dump-dom`.
 
 ---
 
 ## 6. Conventions
 
-- **Variant tokens:** all course strings may contain `{brazilian||european}`; resolved at render time by each app's `T()` using the app's variant. Keep tokens intact when writing content into app data.
-- **Flashcards CARDS rule:** `{w,d,pt,en,img?,ex:{t,d}}` per card; `ex.t` must only use material from days ≤ the card's `d`; array order is load-bearing (see §2).
-- **TTS:** apps use the Web Speech API with a `pt-BR`/`pt-PT` voice matched to the variant; all TTS features degrade to hidden/no-op when unavailable.
-- **Theme:** pages read `portuguese-theme` before first paint; `html.dark` carries the dark token set.
+- **Variant tokens:** content strings may contain `{a||b}`; resolved at render time by each engine's `T()` — branch `a` = `variants[0]`, branch `b` = `variants[1]` in the manifest. **Variant array order is load-bearing.** Single-variant projects use no tokens and their variant pill row is hidden.
+- **Flashcards deck rule:** `{w,d,pt,en,img?,ex:{t,d}}` per card (`pt` = target-language field name for historic reasons); `ex.t` must only use material from days ≤ the card's `d`; array order is load-bearing (state keyed by index, per project).
+- **TTS:** engines use the Web Speech API; the exact voice comes from the active variant's `ttsLocale`, with a prefix fallback on the manifest's `ttsLang`. All TTS degrades to hidden/no-op when unavailable.
+- **Theme:** pages read `study-theme` before first paint (`html.dark` carries the dark tokens); the pre-paint snippet migrates `portuguese-theme` once.
 - **Answer checking (book):** case/punctuation/accent-insensitive; alternatives split on ` / `; parentheticals ignored.
 - **Dictation checking (lab):** compares digit sequences per numbered item, so `4,50 €`, `4.50` and `450` all match.
+- **Counts are derived, never hardcoded:** engines derive weeks/days/prompts/tests from the content arrays — a course may ship 1 week × 3 days (the es demo) or 8 × 7 (pt).
 
 ---
 
-## 7. Study packs (v2.2)
+## 7. Registry, manifest, and course packs
 
-The course engine `apps/portuguese-course.html` contains NO course content. It loads every pack script in `apps/packs/` and activates the one named by `portuguese-active-level`. A pack registers itself as:
-
+### `projects/registry.js` — the ONE project list
 ```js
-window.COURSE_PACKS = window.COURSE_PACKS || {};
-window.COURSE_PACKS['a1'] = {
-  id:'a1', level:'A1',
-  htmlTitle, eyebrow, h1 /*HTML*/, lede, sectionHeading, searchPlaceholder,   // hero strings
-  dayOffset:0,      // absolute day = dayOffset + (weekIndex*7 + dayIndex + 1)
-  weekOffset:0,     // displayed week/Episódio number = weekNumber + weekOffset
-  totalDays:56,     // milestone thresholds: totalDays and round(totalDays/2)
-  storageKey:'portuguese-study-plan-v3',   // per-level progress store (schema §2)
-  inboxApp:'book',  // inbox tag this pack answers to
-  nextLevel:'a2',   // or null
-  day1Note,         // historyUpTo() text for the very first day
-  historyPreamble,  // string prepended to every covered-material history (null for the first level)
-  courseDesc,       // buildPrompt course description; '{V}' → 'Brazilian'/'European'
-  strictClose,      // buildPrompt closing discipline line
-  stage,            // scen/dict/pod prompt stage; '{W}' → absolute week number
-  speakLevel,       // 'A1-level' etc. for role-play prompts
-  milestoneHalf, milestoneFull,            // toast texts
-  weeks:[ {title, goal, days:[{t,f,les,voc,ex,test,lis,spk,cp}]} ×8 ],        // course data
-  extras:[ {pod, dict:[…], scen:{title,setup,role,dlg}} ×8 ]
+window.STUDY_PROJECTS = [
+  { id:'pt', name:'Português', flag:'🇵🇹', dir:'projects/pt' },
+  { id:'es', name:'Español', flag:'🇪🇸', dir:'projects/es', demo:true }  // demo → "· demo" badge on pills
+];
+```
+
+### `projects/<id>/manifest.js` — cross-app facts
+```js
+window.STUDY_MANIFESTS = window.STUDY_MANIFESTS || {};
+window.STUDY_MANIFESTS['pt'] = {
+  id, name, flag, langName,           // langName feeds engine-built Claude prompts
+  variants:[ { id, label, short, ttsLocale, promptName, vnote } /* ORDER = token branches */ ],
+  defaultVariant, variantLabel, variantHint, ttsLang,
+  levels:[ { id, file, label,
+             gate?:{ prev, overrideKey, lockedLabel, note /* may contain <a data-unlock> */ } } ],
+  keys:{ activeLevel, flashcards, journal, testScores, testVariant,
+         listeningVariant, variantFallback, dashCelebrated },
+  apps:{ course:{tag,tile}, flashcards:{file,tag,tile}, journal:{file,tag,tile},
+         listening:{file,tag,tile}, grammar:{file,tag,tile}, tests:{file,tag,tile} },
+         // tile = {icon,title,desc} → the dashboard's library links
+  dash:{ eyebrow, lede }
 };
 ```
 
-To add a level (e.g. B1): author `apps/packs/pt-b1.js` in this shape (content strings may use `{brazilian||european}` tokens), add a `<script src>` for it in the engine, extend the level switcher, and set `nextLevel:'b1'` on the A2 pack. Everything else — exercises, TTS, search, prompts, milestones, storage — works automatically. The A2 gate (locked until the previous level is 56/56, with a persisted "unlock early" override) lives in the engine's level-switcher block.
+### Course packs — `window.COURSE_PACKS[levelId]` (one file per level, listed in `levels[]`)
+All v2.2 fields keep their names: `id, level, htmlTitle, eyebrow, h1(HTML), lede, sectionHeading, searchPlaceholder, dayOffset, weekOffset, totalDays, storageKey, inboxApp, nextLevel, day1Note, historyPreamble, courseDesc('{V}'→variant promptName), strictClose, stage('{W}'→absolute week), speakLevel, milestoneHalf, milestoneFull, weeks, extras`.
+
+v3 additions (page furniture + target-language strings, all per pack): `milestoneWeek('{W}')`, `countComplete`, `audioVocab('{N}'→day number)`, `audioPhrases`, `podName`, `progressTitle`, `progressSub`, `sectionSub`, `footerHtml`, `howHtml`, `routineHtml`.
+
+`weeks:[ {title, goal, days:[{t,f,les,voc,ex,test?,lis,spk,cp?}]} ]` and `extras:[ {pod, dict:[…], scen:{title,setup,role,dlg}} ]` — **any number of weeks, any days per week**; the engine derives every count, day number, and progress tile from the data.
+
+---
+
+## 8. App content files + "author a new language project" checklist
+
+Each content file sets one member of `window.STUDY_CONTENT` (field names mirror the engines' variables):
+
+```js
+STUDY_CONTENT.flashcards = { eyebrow, h1em, sub, cards:[{w,d,pt,en,img?,ex:{t,d}}…] };  // order load-bearing
+STUDY_CONTENT.journal    = { eyebrow, h1em, sub, weekLen:7, prompts:[[prompt,model]…],  // length = day count
+                             check /* keeps the [PASTE YOUR WEEK'S ENTRIES HERE] slot */, weekTitles:[…] };
+STUDY_CONTENT.listening  = { eyebrow, h1em, sub, dictPerfect, travelIntro,
+                             sections:{pron:{h,sub},stories:{…},dict:{…},travel:{…}},
+                             pron:[{h,why,t}…], stories:[{w,h,t}…], dict:[{h,t,k}…],    // k = digit-checkable key
+                             travel:[{h,rows:[[l2,en]…]}…] };                            // empty array → section hidden
+STUDY_CONTENT.tests      = { eyebrow, h1em, sub, placement:{h,why,q:[[q,a]…],score}|null,
+                             tests:[{w,q:[[q,a]…]}…], final:{h,why,q}|null };            // null → block omitted
+STUDY_CONTENT.grammar    = { eyebrow, h1em, sub, html:`…verbatim <section> blocks…` };
+```
+
+### Adding a language — one folder + one registry row, NO engine edits
+1. `mkdir projects/<id>/content`
+2. Author `manifest.js` (§7) — pick storage key names prefixed `<id>-`; single-variant is fine (pill rows auto-hide).
+3. Author one course pack per level (`content/course-*.js`, §7) — any week/day counts.
+4. Author the five content files above (`flashcards.js`, `journal.js`, `listening.js`, `tests.js`, `grammar.js`). Include some `d:1` flashcards (the trainer auto-seeds day 1 on first visit).
+5. Add the brain stubs: `syllabus.md`, `progress.md`, `mistakes.md`, `stories/INDEX.md`, `progress-data.js` (§3, `currentDay:1`).
+6. Append one row to `projects/registry.js`.
+7. Verify: open every page with `study-active-project=<id>` (or click the new pill) — `projects/es/` is the minimum-viable reference.
