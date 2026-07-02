@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Português — Mission Control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cobalt:#17497E;--ink:#0E2A47;--sky:#DCE9F5;--paper:#FAFBFD;--line:#B9CFE4;
+  --tram:#F5B62E;--tram-deep:#C98D0B;--ok:#2E7D53;
+  --display:'Fraunces',Georgia,serif;--body:'Public Sans',-apple-system,'Segoe UI',Roboto,sans-serif;}
+*{box-sizing:border-box}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.55}
+:focus-visible{outline:3px solid var(--tram);outline-offset:2px}
+.tile-strip{height:40px;display:flex;border-bottom:3px solid var(--cobalt);overflow:hidden}
+.tile-strip svg{flex:0 0 40px}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px 80px}
+header.hero{padding:38px 0 8px}
+.eyebrow{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobalt);font-weight:700}
+h1{font-family:var(--display);font-weight:900;font-size:clamp(27px,5.5vw,44px);margin:.2em 0 .25em}
+h1 em{color:var(--cobalt)}
+p.lede{color:#33506E;max-width:62ch;margin:0 0 14px}
+.note{border:1.5px solid var(--line);border-left:5px solid var(--tram);background:#fff;border-radius:10px;padding:10px 14px;font-size:14px;color:#33506E;margin:10px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:18px}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h2{font-family:var(--display);font-weight:900;font-size:18px;margin:0 0 10px}
+.statrow{display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 8px}
+.stat .v{font-family:var(--display);font-weight:900;font-size:30px;line-height:1.1}
+.stat .l{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#7C93AC;font-weight:700}
+.plan{margin:8px 0 2px;font-weight:600}
+.meta{font-size:13px;color:#7C93AC;margin:4px 0 0}
+.weak{font-size:13.5px;color:#33506E;margin:6px 0 0}
+.weak b{color:var(--cobalt)}
+.tiles{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:6px 0 10px}
+.tile{aspect-ratio:1;border:1.5px solid var(--line);border-radius:8px;background:#fff;position:relative;display:flex;align-items:center;justify-content:center}
+.tile svg{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);opacity:.14}
+.tile.done{background:var(--sky);border-color:var(--cobalt)}
+.tile.done svg{opacity:1}
+.tile span{position:relative;font-size:11px;font-weight:700;color:#7C93AC}
+.tile.done span{color:var(--cobalt)}
+.bar{height:10px;background:var(--sky);border-radius:999px;overflow:hidden;margin:8px 0 4px}
+.bar .fill{height:100%;width:0;background:var(--cobalt);border-radius:999px}
+.count{font-size:13.5px;color:var(--cobalt);font-weight:600}
+h2.sec{font-family:var(--display);font-weight:900;font-size:25px;margin:34px 0 12px}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+a.app{display:block;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:13px 16px;text-decoration:none;color:var(--ink)}
+a.app:hover{border-color:var(--cobalt);box-shadow:0 3px 0 var(--sky)}
+a.app b{display:block;font-family:var(--display);font-size:16.5px}
+a.app span{font-size:13px;color:#7C93AC}
+footer{border-top:3px solid var(--cobalt);margin-top:44px;padding-top:14px;font-size:13.5px;color:#33506E}
+footer b{color:var(--cobalt)}
+</style>
+</head>
+<body>
+<div class="tile-strip" id="tileStrip" aria-hidden="true"></div>
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Português em 56 dias · study hub</div>
+    <h1>Mission <em>Control</em></h1>
+    <p class="lede">Your whole Portuguese project at a glance: the tutor's log from Claude Code, the book panel, flashcards, and the writing journal. It refreshes itself every time you use an app or finish a session.</p>
+    <div class="note" id="note" hidden></div>
+  </header>
+
+  <section class="cards">
+    <article class="card">
+      <h2>🎓 Tutor log</h2>
+      <div class="statrow">
+        <div class="stat"><div class="v" id="tDay">–</div><div class="l">current day</div></div>
+        <div class="stat"><div class="v" id="tStreak">–</div><div class="l">day streak</div></div>
+        <div class="stat"><div class="v" id="tMist">–</div><div class="l">open mistakes</div></div>
+      </div>
+      <p class="plan" id="tPlan"></p>
+      <p class="weak" id="tWeak"></p>
+      <p class="meta" id="tMeta"></p>
+    </article>
+
+    <article class="card">
+      <h2>📘 The book — paint the panel</h2>
+      <div class="tiles" id="tiles"></div>
+      <div class="bar"><div class="fill" id="bookBar"></div></div>
+      <div class="count" id="bookCount">No book data yet</div>
+      <p class="meta" id="a2line" hidden></p>
+    </article>
+
+    <article class="card">
+      <h2>🃏 Flashcards</h2>
+      <div class="statrow">
+        <div class="stat"><div class="v" id="fDue">–</div><div class="l">due now</div></div>
+        <div class="stat"><div class="v" id="fLearn">–</div><div class="l">in training</div></div>
+        <div class="stat"><div class="v" id="fKnown">–</div><div class="l">mastered</div></div>
+        <div class="stat"><div class="v" id="fToday">–</div><div class="l">today</div></div>
+      </div>
+      <p class="meta" id="fMeta"></p>
+    </article>
+
+    <article class="card">
+      <h2>✏️ Writing journal</h2>
+      <div class="statrow">
+        <div class="stat"><div class="v" id="jDone">–</div><div class="l">of 56 prompts</div></div>
+      </div>
+      <div class="bar"><div class="fill" id="jBar"></div></div>
+      <p class="meta">Two lines a day. Bring a week's entries to Claude with “check my writing”.</p>
+    </article>
+  </section>
+
+  <h2 class="sec">Your library</h2>
+  <section class="links">
+    <a class="app" href="apps/portuguese-56-day-course.html"><b>📘 The Book — days 1–56</b><span>lessons, tests, podcasts, surprise scenes</span></a>
+    <a class="app" href="apps/portuguese-flashcards.html"><b>🃏 Flashcards</b><span>spaced-repetition vocabulary trainer</span></a>
+    <a class="app" href="apps/portuguese-writing-journal.html"><b>✏️ Writing journal</b><span>56 two-line prompts with model answers</span></a>
+    <a class="app" href="apps/portuguese-listening-lab.html"><b>🎧 Listening lab</b><span>pronunciation drills, stories, dictations</span></a>
+    <a class="app" href="apps/portuguese-grammar-compendium.html"><b>📖 Grammar compendium</b><span>every rule on one printable page</span></a>
+    <a class="app" href="apps/portuguese-test-bank.html"><b>🧪 Test bank</b><span>placement test + B-versions of every test</span></a>
+    <a class="app" href="apps/portuguese-a2-course.html"><b>📗 A2 sequel — days 57–112</b><span>for after graduation day</span></a>
+  </section>
+
+  <footer id="foot"></footer>
+</div>
+
+<script src="progress-data.js"></script>
+<script>
+(function(){
+  function ls(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}}
+  function el(id){return document.getElementById(id)}
+
+  /* decorative azulejo strip + week tiles (same motif family as the book) */
+  function tileSVG(stroke){return '<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" fill="none">'
+    +'<path d="M20 4 L26 14 L36 20 L26 26 L20 36 L14 26 L4 20 L14 14 Z" stroke="'+stroke+'" stroke-width="1.6"/>'
+    +'<circle cx="20" cy="20" r="5" stroke="'+stroke+'" stroke-width="1.6"/></svg>';}
+  var strip='';for(var i=0;i<40;i++)strip+=tileSVG(i%2?'#B9CFE4':'#17497E');
+  el('tileStrip').innerHTML=strip;
+
+  /* --- tutor side (progress-data.js) --- */
+  var TP=window.TUTOR_PROGRESS||null;
+  if(TP){
+    el('tDay').textContent=TP.currentDay!=null?TP.currentDay:'–';
+    el('tStreak').textContent=TP.streak!=null?TP.streak:'–';
+    el('tMist').textContent=TP.openMistakes!=null?TP.openMistakes:'–';
+    if(TP.todayPlan)el('tPlan').textContent='Next: '+TP.todayPlan;
+    el('tWeak').innerHTML=(TP.weakTopics&&TP.weakTopics.length)
+      ?'<b>Weak topics:</b> '+TP.weakTopics.join(', ')
+      :'<b>Weak topics:</b> none on record 🎉';
+    el('tMeta').textContent='Updated '+(TP.updated||'—')+(TP.lastSession?' · last session '+TP.lastSession:' · no sessions logged yet');
+  }else{
+    el('tPlan').textContent='Run a session in Claude Code to fill this card (progress-data.js not found).';
+  }
+
+  /* --- book (A1) --- */
+  var s=ls('portuguese-study-plan-v3'), days=(s&&s.days)||{};
+  var doneDays=0, weeksDone=0, tiles='';
+  for(var w=1;w<=8;w++){
+    var all=true;
+    for(var d=1;d<=7;d++){ if(days['w'+w+'d'+d]) doneDays++; else all=false; }
+    if(all)weeksDone++;
+    tiles+='<div class="tile'+(all?' done':'')+'">'+tileSVG(all?'#17497E':'#B9CFE4')+'<span>'+w+'</span></div>';
+  }
+  el('tiles').innerHTML=tiles;
+  el('bookBar').style.width=Math.round(doneDays/56*100)+'%';
+  el('bookCount').textContent=s?(weeksDone+' of 8 weeks · '+doneDays+' of 56 days'+(doneDays===56?' — parabéns! 🎉':'')):'No book data in this browser yet — open the book and tick your first day.';
+  var a2=ls('portuguese-study-plan-a2');
+  if(a2&&a2.days){var n=0;for(var k in a2.days){if(a2.days[k])n++;}
+    if(n>0){el('a2line').hidden=false;el('a2line').textContent='A2 sequel: '+n+' of 56 days done.';}}
+
+  /* --- flashcards --- */
+  var f=ls('portuguese-flashcards-v1');
+  if(f&&f.cards){
+    var now=Date.now(),due=0,learn=0,known=0;
+    for(var i in f.cards){var c=f.cards[i];if(!c)continue;
+      if(c.b===5)known++;else learn++;
+      if((c.due||0)<=now)due++;}
+    el('fDue').textContent=due;el('fLearn').textContent=learn;el('fKnown').textContent=known;
+    var t=new Date(),ts=t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate();
+    el('fToday').textContent=(f.doneDate===ts)?(f.doneToday||0):0;
+    el('fMeta').textContent='Deck unlocked to week '+(f.wk||1)+'.';
+  }else{
+    el('fMeta').textContent='No flashcard data in this browser yet — open the trainer and grade your first card.';
+  }
+
+  /* --- journal --- */
+  var j=ls('portuguese-writing-journal-v1'),jn=0;
+  if(j&&j.done){for(var q in j.done){if(j.done[q])jn++;}}
+  el('jDone').textContent=jn;
+  el('jBar').style.width=Math.round(jn/56*100)+'%';
+
+  /* --- footer + empty-state note --- */
+  var variant=(s&&s.variant)||(f&&f.variant)||null;
+  el('foot').innerHTML='Variant: <b>'+(variant==='eu'?'🇵🇹 European':variant==='br'?'🇧🇷 Brazilian':'not chosen yet — pick it in the book')+'</b>'
+    +' · App cards read this browser’s saved data; the tutor card reads progress-data.js, which Claude Code refreshes after every session.';
+  if(!s&&!f&&!j){
+    var note=el('note');note.hidden=false;
+    note.textContent='No saved app data found in this browser. Open the apps from this page (same browser every time) and their progress will appear here. Tip: Chrome or Edge share saved data across all local pages; Firefox keeps each file separate.';
+  }
+})();
+</script>
+</body>
+</html>

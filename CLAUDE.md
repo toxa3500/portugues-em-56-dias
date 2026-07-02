@@ -42,6 +42,8 @@ After every session, update:
 - the day's row in the log table (date, score if tested, 1-3 mistakes worth reviewing),
 - the `Weak topics` list — derived from the mistake bank: a topic with ≥3 open rows in `mistakes.md` belongs on the list; a topic with 0 open rows comes off.
 Keep edits minimal and append-like; never delete history.
+Then regenerate `progress-data.js` (the dashboard's data file) from the same facts: updated, currentDay, startedOn, streak, weakTopics, openMistakes (count of non-retired rows in mistakes.md), testScores, lastSession, todayPlan (next day's title + focus from the syllabus). Keep its exact field names.
+Finally, if the folder is a git repository, commit the session's changes with a one-line message like `day 12 session: shopping basics, test 8/10`.
 
 ## Story protocol (stories/ folder)
 Every "real world" or "story about X" result is saved as `stories/day-NN-<slug>.md` (NN = current course day, zero-padded) with this structure:
