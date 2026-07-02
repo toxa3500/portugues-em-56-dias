@@ -18,6 +18,7 @@ window.STUDY_MANIFESTS['es'] = {
     { id:'demo', file:'content/course-demo.js', label:'Demo · 3 days' }
   ],
 
+  /* variantFallback = first level's storageKey (same invariant as pt, API.md §7) */
   keys:{
     activeLevel:      'es-active-level',
     flashcards:       'es-flashcards-v1',

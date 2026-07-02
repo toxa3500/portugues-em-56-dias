@@ -25,7 +25,10 @@ window.STUDY_MANIFESTS['pt'] = {
              note:'A2 unlocks when all 56 A1 days are checked — keep painting the panel! Or <a href="#" data-unlock>unlock early</a> if you know what you\'re doing.' } }
   ],
 
-  /* per-project localStorage names (per-level course progress keys live inside each course pack) */
+  /* per-project localStorage names (per-level course progress keys live inside each course pack).
+     variantFallback MUST equal the first level's storageKey: it's the course
+     state where the student's BR/EU choice lives, and the other apps + newly
+     unlocked levels inherit their initial variant from it (API.md §7). */
   keys:{
     activeLevel:      'portuguese-active-level',
     flashcards:       'portuguese-flashcards-v1',
