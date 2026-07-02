@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Writing Journal — Português A1 (56 prompts)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--cobalt:#17497E;--ink:#0E2A47;--sky:#DCE9F5;--paper:#FAFBFD;--line:#B9CFE4;--tram:#F5B62E;--tram-deep:#C98D0B;--ok:#2E7D53;
+    --display:'Fraunces',Georgia,serif;--body:'Public Sans',sans-serif;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:var(--body);background:var(--paper);color:var(--ink);line-height:1.5;}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px 70px;}
+  .bar{height:8px;background:var(--cobalt);}
+  header{padding:28px 0 8px;}
+  .eyebrow{font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--cobalt);}
+  h1{font-family:var(--display);font-weight:900;font-size:clamp(25px,5vw,38px);margin-top:5px;}
+  h1 em{font-style:italic;color:var(--cobalt);}
+  .sub{font-size:13.5px;color:#33506E;margin-top:8px;max-width:64ch;}
+  .topbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;}
+  .pill{font-size:13px;font-weight:600;padding:7px 14px;border-radius:999px;cursor:pointer;border:1.5px solid var(--line);background:#fff;font-family:var(--body);}
+  .pill.on{background:var(--cobalt);border-color:var(--cobalt);color:#fff;}
+  .copy{font-size:12px;font-weight:700;padding:7px 14px;border-radius:999px;border:1.5px solid #6B4FA1;background:#fff;color:#6B4FA1;cursor:pointer;font-family:var(--body);}
+  .count{font-size:12.5px;font-weight:700;color:var(--cobalt);margin-left:auto;}
+  .wk{font-family:var(--display);font-weight:900;font-size:17px;color:var(--cobalt);margin:26px 0 8px;}
+  .day{background:#fff;border:1.5px solid var(--line);border-radius:11px;padding:11px 14px;margin-bottom:8px;}
+  .day.done{background:#F3F8FD;border-color:var(--cobalt);}
+  .drow{display:flex;gap:10px;align-items:flex-start;}
+  .drow input{appearance:none;width:18px;height:18px;flex:0 0 18px;margin-top:2px;border:2px solid var(--cobalt);border-radius:5px;cursor:pointer;display:grid;place-content:center;background:#fff;}
+  .drow input:checked{background:var(--cobalt);}
+  .drow input:checked::after{content:'';width:9px;height:5px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg) translate(0,-1px);}
+  .drow .p{flex:1;font-size:13.5px;}
+  .drow .p b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#7C93AC;margin-bottom:2px;}
+  .day.done .drow .p{color:#7C93AC;}
+  .tgl{margin-top:8px;margin-left:28px;font-size:11.5px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--tram-deep);background:#fff;color:var(--tram-deep);cursor:pointer;font-family:var(--body);}
+  .model{display:none;margin:8px 0 2px 28px;font-size:13px;font-style:italic;background:#FFF9EC;border:1.5px dashed var(--tram-deep);border-radius:8px;padding:8px 11px;}
+  .day.show .model{display:block;}
+  input:focus-visible,.tgl:focus-visible,.pill:focus-visible,.copy:focus-visible{outline:3px solid var(--tram);outline-offset:2px;}
+  footer{margin-top:40px;padding-top:16px;border-top:3px solid var(--cobalt);font-size:13px;color:#33506E;}
+</style>
+</head>
+<body>
+<div class="bar"></div>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Companion to «Português em 56 Dias» · the missing fourth skill</div>
+  <h1>Writing Journal — <em>two lines a day</em></h1>
+  <p class="sub">One tiny writing task per course day, matched to that day's topic. Write your 2–3 lines (paper or notes app), peek at the model only afterwards, and once a week paste your collected lines to Claude with the checking prompt. Writing forces precision that speaking lets you fudge.</p>
+  <div class="topbar">
+    <button class="pill on" id="vbr" type="button">🇧🇷 BR</button>
+    <button class="pill" id="veu" type="button">🇵🇹 EU</button>
+    <button class="copy" id="cpPrompt" type="button">Copy Claude checking prompt</button>
+    <span class="count" id="count">0 / 56</span>
+  </div>
+</header>
+<div id="days"></div>
+<footer><b>The weekly ritual:</b> every day 7, gather the week's 6 entries and send them to Claude with the checking prompt. Keep the corrected versions — by day 56 you'll have a 100-line diary written by you, in Portuguese. That document IS your progress.</footer>
+</div>
+
+<script>
+(function(){
+  var VAR='br';
+  function T(s){return s.replace(/\{([^|{}]*)\|\|([^}]*)\}/g,function(m,a,b){return VAR==='eu'?b:a;});}
+  function esc(x){return x.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+
+  // [prompt, model answer]
+  var P=[
+   // WEEK 1
+   ["Write the 4 greetings for the 4 times of day, in order.","Bom dia! Boa tarde! Boa noite! Olá — a qualquer hora!"],
+   ["Introduce yourself in writing: name + city.","{Eu me chamo||Chamo-me} Marek. Sou de Varsóvia."],
+   ["Write a 3-line mini-dialogue: greeting → tudo bem? → answer.","— Olá! Tudo bem?\n— Tudo bem, obrigada. E você?\n— Mais ou menos…"],
+   ["Write out, in words, three numbers you saw today (a price, a time, anything).","Sete. Quinze. Vinte e três."],
+   ["Write your age and the age of someone you know.","Tenho trinta anos. A minha mãe tem sessenta e um anos."],
+   ["Test day: write your full self-introduction — name, origin, age.","{Eu me chamo||Chamo-me} Ana, sou da {Polônia||Polónia} e tenho vinte e nove anos."],
+   ["Copy your favourite sentence from this week's story — then change ONE word in it.","Sou da {Polônia||Polónia}, de Varsóvia. → Sou da {Polônia||Polónia}, de Cracóvia."],
+   // WEEK 2
+   ["Write today's day and tomorrow's day.","Hoje é terça-feira. Amanhã é quarta-feira."],
+   ["Write your birthday as a full date.","O meu aniversário é no dia dez de maio."],
+   ["Write the two rescue phrases you'd need most in a fast conversation.","Pode falar mais devagar? Não {entendo||percebo}."],
+   ["Write your dream café order (two items + please).","Queria um café grande e um bolo de chocolate, por favor."],
+   ["Write a 2-line shop exchange: do you have X? / how much?","— Tem água? — Sim! — Quanto custa? — Um euro."],
+   ["Test day: write the café scene — order, price question, thanks.","Queria um chá e um pastel, por favor. Quanto custa? São três euros. Obrigado!"],
+   ["Write 3 sentences about your perfect Saturday using only week 1–2 words.","No sábado, não trabalho. Um café, um bolo, e… mais um café. O sábado é bom!"],
+   // WEEK 3
+   ["Write 3 true sentences with SER: who you are, where from, one trait.","Sou engenheira. Sou da {Polônia||Polónia}. Sou simpática — acho eu!"],
+   ["Write 3 true sentences with ESTAR: feeling + location + one more.","Estou cansado. Estou em casa. Estou feliz com o meu português."],
+   ["List 6 objects around you WITH their articles.","o telefone, a mesa, o livro, a chave, a janela, o café"],
+   ["Describe your family in 2 lines: who exists + one age.","A minha família é pequena: os meus pais e uma irmã. A minha irmã tem vinte e seis anos."],
+   ["Describe two people with two adjectives each (mind the gender!).","O meu pai é alto e engraçado. A minha amiga é inteligente e simpática."],
+   ["Test day: describe yourself in 3 lines mixing ser and estar.","Sou polaco e sou estudante. Sou baixo, mas simpático. Hoje estou muito feliz."],
+   ["Write 3 lines about your home: size + one room detail + your feeling.","A minha casa é pequena, mas bonita. Tenho uma mesa grande e muitos livros. Estou bem em casa."],
+   // WEEK 4
+   ["Write 3 true -AR sentences: live, work/study, speak.","Moro em Varsóvia. Trabalho num escritório. Falo inglês e um pouco de português."],
+   ["Write what you eat and drink in the morning.","De manhã, como pão com queijo e bebo dois cafés."],
+   ["Write how you get to work/school and one thing you have.","Vou ao trabalho de {ônibus||autocarro}. Tenho uma bicicleta, mas está frio!"],
+   ["Write one wish and one permission question.","Quero aprender português bem. Posso fazer uma pausa?"],
+   ["Write your morning routine with two clock times.","Acordo às sete. Tomo o {café da manhã||pequeno-almoço} às sete e meia e vou ao trabalho."],
+   ["Test day: your full day in 5 lines with times.","Acordo às sete. Trabalho das nove às cinco. Almoço ao meio-dia. À noite, leio. Durmo às onze."],
+   ["Halfway! Write a 3-line note to your day-1 self.","Olá! Você não fala português. Eu falo um pouco. Estuda todos os dias — funciona!"],
+   // WEEK 5
+   ["Write 3 questions you'd ask a new Portuguese-speaking friend.","Onde você mora? O que você faz? Quantos anos você tem?"],
+   ["Write 2 plans for tomorrow (one negative).","Amanhã vou estudar português. Não vou acordar cedo!"],
+   ["Write your fridge inventory — 5 foods with articles.","o leite, os ovos, o queijo, a fruta, os legumes"],
+   ["Write your restaurant order: main + drink + dessert.","Para mim, o peixe com arroz. Para beber, uma água. E de sobremesa, bolo!"],
+   ["Write 4 food opinions with 4 different verbs.","Adoro café. Gosto de pão. Não gosto de sopa. Prefiro chá de manhã… não, é mentira. Prefiro café."],
+   ["Test day: a 4-line restaurant dialogue, both roles.","— Boa noite! Uma mesa para um?\n— Sim! Queria a carne com legumes.\n— E para beber?\n— Um {suco||sumo}, por favor."],
+   ["Write tonight's dinner plan with vou/vamos (3 lines).","Hoje vou jantar em casa. Vou cozinhar arroz com legumes. Depois, vou comer chocolate. Equilíbrio!"],
+   // WEEK 6
+   ["Write 3 things you did yesterday (-AR verbs).","Ontem trabalhei muito. Estudei português à tarde. À noite, cozinhei uma sopa."],
+   ["Write what you ate and drank yesterday (past!).","Ontem comi pão com ovo e bebi três cafés. Três! Foi demais."],
+   ["Write where you went and what you did last weekend (fui/fiz/tive).","No sábado, fui ao mercado e fiz compras. No domingo, tive um dia calmo em casa."],
+   ["Write your last week in 3 sequenced lines (primeiro/depois/finalmente).","Primeiro, trabalhei muito. Depois, na quinta, fui ao cinema. Finalmente, no domingo, dormi doze horas."],
+   ["Transform your day-26 routine entry into the past.","Acordei às sete. Trabalhei das nove às cinco. Almocei ao meio-dia. À noite, li. Dormi às onze."],
+   ["Test day: yesterday as a 5-line diary entry.","Ontem acordei tarde. Tomei um café e fui ao supermercado. Comprei fruta. À noite, falei com uma amiga. Foi um dia bom."],
+   ["Write the best moment of your week — 3 lines, past tense.","Na sexta-feira, o meu amigo fez um jantar. Comemos e {falamos||falámos} durante horas. Foi excelente!"],
+   // WEEK 7
+   ["Write directions from your home to the nearest shop.","Da minha casa: em frente, depois à esquerda. A loja fica perto, ao lado da farmácia."],
+   ["Write 3 activity preferences (gostar/adorar/detestar + verb).","Gosto de ler à noite. Adoro viajar. Detesto acordar cedo!"],
+   ["Write your week in frequencies: sempre / às vezes / nunca.","Ouço música sempre. Às vezes cozinho para amigos. Nunca vejo televisão de manhã."],
+   ["Write today's weather + tomorrow's guess.","Hoje está sol, mas está frio. Amanhã vai chover — que pena!"],
+   ["Draft one extra line for your 1-minute talk — something not in the skeleton.","Adoro a música portuguesa, mas não {entendo||percebo} as palavras… ainda!"],
+   ["Test day: write your complete 1-minute talk, clean.","Olá! {Eu me chamo||Chamo-me} … Tenho … anos e moro em … Gosto de … e adoro … Todos os dias, estudo português."],
+   ["Write a 3-line postcard from an imaginary trip.","Olá de Lisboa! Está sol e está calor. Ontem comi um pastel excelente. Adoro esta cidade!"],
+   // WEEK 8
+   ["Write your 3 weakest topics — in Portuguese, as sentences you got wrong, now corrected.","Ontem FUI ao mercado (não: fui no). Ela ESTÁ cansada (não: é). Gosto DE ler (não: gosto ler)."],
+   ["Write your answers to conversation questions 1–5 (name, origin, home, age, work).","{Eu me chamo||Chamo-me} … Sou da {Polônia||Polónia}. Moro em Varsóvia. Tenho … anos. Trabalho como …"],
+   ["Write your 5 questions for THEM.","De onde você é? O que você faz? Você gosta de música? O que você fez ontem? Vamos tomar um café?"],
+   ["Write the 5 rescue phrases from memory — no peeking.","Mais devagar, por favor. Pode repetir? Como se diz…? Não {entendo||percebo}. Um momento…"],
+   ["Write 3 sentences you WANT to say in the conversation.","Estudo português há oito semanas. Adoro a língua. Quero visitar o seu país!"],
+   ["Game day: after the conversation, write 3 lines about how it went — in Portuguese.","Hoje falei português com uma pessoa! Foi difícil, mas foi real. Estou muito feliz."],
+   ["Graduation: write a 5-line letter to your future B1 self.","Olá! Hoje é o dia cinquenta e seis. Falo um pouco de português. Você fala muito mais. Continua — funciona! Um abraço do passado."]
+  ];
+
+  var CHECK='You are my Portuguese writing coach ({Brazilian||European} Portuguese, A1, following the 56-day course). Below are my journal entries for this week (day numbers included). For each: 1) correct it minimally, keeping MY sentence, not rewriting it; 2) explain each fix in a few words; 3) mark anything that was already perfect with a ✓. End with the ONE grammar pattern I should review, and one slightly upgraded (still A1) version of my best sentence.\n\nMY ENTRIES:\n[PASTE YOUR WEEK\u2019S ENTRIES HERE]';
+
+  var state={variant:'br',done:{}};
+  var memoryOnly=false, KEY='portuguese-writing-journal-v1';
+  function hasStorage(){return typeof window.storage!=='undefined'&&window.storage&&window.storage.get;}
+  async function load(){if(!hasStorage()){memoryOnly=true;return;}
+    try{var r=await window.storage.get(KEY); if(r&&r.value){var s=JSON.parse(r.value); state.variant=s.variant||'br'; state.done=s.done||{};}}catch(e){}}
+  async function save(){if(memoryOnly||!hasStorage())return; try{await window.storage.set(KEY,JSON.stringify(state));}catch(e){}}
+
+  var WT=["Sounds & first words","Polite survival kit","Ser & estar","Verbs in the present","Questions, no\u2019s & food","The past","Getting around & opinions","The conversation"];
+  function render(){
+    VAR=state.variant;
+    document.getElementById('vbr').classList.toggle('on',VAR==='br');
+    document.getElementById('veu').classList.toggle('on',VAR==='eu');
+    var h='',done=0;
+    P.forEach(function(p,i){
+      var dn=i+1, wi=Math.floor(i/7);
+      if(i%7===0)h+='<div class="wk">Week '+(wi+1)+' — '+WT[wi]+'</div>';
+      var isDone=!!state.done[dn]; if(isDone)done++;
+      h+='<div class="day'+(isDone?' done':'')+'" data-day="'+dn+'"><div class="drow">'
+        +'<input type="checkbox" data-id="'+dn+'"'+(isDone?' checked':'')+' aria-label="Day '+dn+' done">'
+        +'<div class="p"><b>Day '+dn+'</b>'+esc(T(p[0]))+'</div></div>'
+        +'<button class="tgl" data-t="'+dn+'">Peek at model</button>'
+        +'<div class="model">'+esc(T(p[1])).replace(/\n/g,'<br>')+'</div></div>';
+    });
+    document.getElementById('days').innerHTML=h;
+    document.getElementById('count').textContent=done+' / 56';
+  }
+  document.addEventListener('change',function(e){
+    var cb=e.target.closest('input[data-id]'); if(!cb)return;
+    state.done[cb.getAttribute('data-id')]=cb.checked; render(); save();
+  });
+  document.addEventListener('click',function(e){
+    var t=e.target.closest('[data-t]');
+    if(t){var d=document.querySelector('.day[data-day="'+t.getAttribute('data-t')+'"]');
+      d.classList.toggle('show'); t.textContent=d.classList.contains('show')?'Hide model':'Peek at model'; return;}
+  });
+  document.getElementById('cpPrompt').addEventListener('click',function(){
+    var btn=this, txt=T(CHECK);
+    function ok(){btn.textContent='✓ Copied';setTimeout(function(){btn.textContent='Copy Claude checking prompt';},1600);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,fb);}else{fb();}
+    function fb(){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok();}catch(e){}document.body.removeChild(ta);}
+  });
+  document.getElementById('vbr').addEventListener('click',function(){state.variant='br';render();save();});
+  document.getElementById('veu').addEventListener('click',function(){state.variant='eu';render();save();});
+  load().then(render);
+})();
+</script>
+</body>
+</html>

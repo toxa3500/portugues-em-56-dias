@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test Bank — Português A1 (placement + alternate tests)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--cobalt:#17497E;--ink:#0E2A47;--sky:#DCE9F5;--paper:#FAFBFD;--line:#B9CFE4;--tram:#F5B62E;--tram-deep:#C98D0B;--ok:#2E7D53;
+    --display:'Fraunces',Georgia,serif;--body:'Public Sans',sans-serif;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:var(--body);background:var(--paper);color:var(--ink);line-height:1.55;}
+  .wrap{max-width:780px;margin:0 auto;padding:0 20px 70px;}
+  .bar{height:8px;background:var(--cobalt);}
+  header{padding:28px 0 10px;}
+  .eyebrow{font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--cobalt);}
+  h1{font-family:var(--display);font-weight:900;font-size:clamp(25px,5vw,38px);margin-top:5px;}
+  h1 em{font-style:italic;color:var(--cobalt);}
+  .sub{font-size:13.5px;color:#33506E;margin-top:8px;max-width:64ch;}
+  .variant{margin-top:12px;display:flex;gap:8px;align-items:center;}
+  .pill{font-size:13px;font-weight:600;padding:7px 14px;border-radius:999px;cursor:pointer;border:1.5px solid var(--line);background:#fff;font-family:var(--body);}
+  .pill.on{background:var(--cobalt);border-color:var(--cobalt);color:#fff;}
+  .box{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:16px;}
+  .box.place{border-color:var(--tram-deep);background:#FFFCF4;}
+  .box h2{font-family:var(--display);font-size:18px;color:var(--cobalt);margin-bottom:4px;}
+  .box .why{font-size:13px;color:#33506E;margin-bottom:10px;}
+  ol{margin-left:20px;display:grid;gap:5px;font-size:13.5px;}
+  .a{display:none;color:var(--ok);font-weight:600;}
+  .box.show .a{display:inline;}
+  .wtag{font-size:10px;font-weight:800;letter-spacing:.06em;color:#7C93AC;text-transform:uppercase;}
+  .tgl{margin-top:11px;font-size:12px;font-weight:700;padding:7px 14px;border-radius:999px;border:1.5px solid var(--cobalt);background:#fff;color:var(--cobalt);cursor:pointer;font-family:var(--body);}
+  .tgl:focus-visible,.pill:focus-visible{outline:3px solid var(--tram);outline-offset:2px;}
+  .score{margin-top:10px;background:var(--sky);border-radius:9px;padding:10px 13px;font-size:13px;}
+  .score b{color:var(--cobalt);}
+  footer{margin-top:44px;padding-top:16px;border-top:3px solid var(--cobalt);font-size:13px;color:#33506E;}
+</style>
+</head>
+<body>
+<div class="bar"></div>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Companion to «Português em 56 Dias» · all questions are NEW (not from the book)</div>
+  <h1>Test Bank — <em>placement + a second set of everything</em></h1>
+  <p class="sub">Life interrupted you for two weeks? Take the placement test and land on the right re-entry day. Want to re-test a week without seeing questions you've memorized? Every weekly test here is a fresh B-version. Answer everything on paper first, then reveal.</p>
+  <div class="variant"><span style="font-size:12px;font-weight:700;color:#33506E">Variant</span>
+    <button class="pill on" id="vbr" type="button">🇧🇷 BR</button>
+    <button class="pill" id="veu" type="button">🇵🇹 EU</button>
+  </div>
+</header>
+<div id="content"></div>
+<footer><b>Grading rule of thumb:</b> a weekly B-test at 8+/10 means the week is solid — move on. 5–7 means redo the two weakest days. Under 5 means repeat the week — which is progress, not failure.</footer>
+</div>
+
+<script>
+(function(){
+  var VAR='br';
+  function T(s){return s.replace(/\{([^|{}]*)\|\|([^}]*)\}/g,function(m,a,b){return VAR==='eu'?b:a;});}
+  function esc(x){return x.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+
+  var PLACEMENT={h:"Placement test — where should I re-enter?", why:"24 questions, 3 per week, in course order. Do them ALL on paper, then reveal. Find the FIRST week-block where you got fewer than 2 of 3 right — restart at that week, day 1. Everything before it is yours.",
+   q:[
+    ["W1 · Good evening →","boa noite"],
+    ["W1 · I am 42 years old →","Tenho quarenta e dois anos"],
+    ["W1 · Thank you (you are a man) →","obrigado"],
+    ["W2 · Friday →","sexta-feira"],
+    ["W2 · How do you say bridge in Portuguese? (the question!) →","Como se diz bridge em português?"],
+    ["W2 · I would like a coffee and the bill →","Queria um café e a conta, por favor"],
+    ["W3 · ser or estar: Nós ___ engenheiros. Nós ___ no trabalho.","somos / estamos"],
+    ["W3 · My sister is tall and funny →","A minha irmã é alta e engraçada"],
+    ["W3 · The chairs are small →","As cadeiras são pequenas"],
+    ["W4 · She lives in Lisbon and works a lot →","Ela mora em Lisboa e trabalha muito"],
+    ["W4 · I want to drink water →","Quero beber água"],
+    ["W4 · We wake up at six →","Acordamos às seis"],
+    ["W5 · Where do they eat? →","Onde eles comem?"],
+    ["W5 · I'm not going to study tomorrow →","Não vou estudar amanhã"],
+    ["W5 · I love cheese but I prefer fruit →","Adoro queijo, mas prefiro fruta"],
+    ["W6 · Yesterday I spoke with my mother →","Ontem falei com a minha mãe"],
+    ["W6 · He went home and made dinner →","Ele foi para casa e fez o jantar"],
+    ["W6 · We had a problem last week →","Tivemos um problema a semana passada"],
+    ["W7 · The supermarket is on the left, near the pharmacy →","O supermercado fica à esquerda, perto da farmácia"],
+    ["W7 · I hate to cook but I love to eat →","Detesto cozinhar, mas adoro comer"],
+    ["W7 · It's windy and cold today →","Hoje está vento e está frio"],
+    ["W8 · Ask: what did you do yesterday? →","O que você fez ontem?"],
+    ["W8 · Say a rescue phrase for when someone talks too fast.","Mais devagar, por favor / Pode falar mais devagar?"],
+    ["W8 · Tomorrow I'm going to speak Portuguese with a person! →","Amanhã vou falar português com uma pessoa!"]
+   ],
+   score:"<b>Reading your result:</b> first block with &lt;2 correct = your re-entry week. All blocks ≥2 but wobbly weeks 6–8? Re-enter at day 50 (the great review). Everything smooth? You're A1 — go straight to the week-8 conversation days, then the A2 book."};
+
+  var TESTS=[
+   {w:1,q:[["Hello + good morning →","Olá! Bom dia!"],["What is your name? →","Qual é o seu nome?"],["I am from Warsaw →","Sou de Varsóvia"],["Nice to meet you →","Prazer"],["So-so →","mais ou menos"],["17 →","{dezessete||dezassete}"],["73 →","setenta e três"],["Ask someone's age →","Quantos anos você tem?"],["Excuse me (apology) →","desculpe"],["Bye! →","{tchau||adeus}"]]},
+   {w:2,q:[["Sunday →","domingo"],["Tomorrow is Thursday →","Amanhã é quinta-feira"],["My birthday is on the 5th of April →","O meu aniversário é no dia cinco de abril"],["I don't understand →","Não {entendo||percebo}"],["What does obrigado mean? (ask it in PT) →","O que significa obrigado?"],["I'd like a water and a cake →","Queria uma água e um bolo"],["How much is the tea? →","Quanto custa o chá?"],["Do you have juice? →","Tem {suco||sumo}?"],["It's cheap! →","É barato!"],["I'll pay by card →","Com cartão, por favor"]]},
+   {w:3,q:[["I am a teacher (f) →","Sou professora"],["They are students →","Eles são estudantes / Elas são estudantes"],["ser or estar: Eu ___ feliz hoje.","estou"],["ser or estar: Ela ___ da Polônia. (🇵🇹 Polónia)","é"],["We are at home →","Estamos em casa"],["the tables →","as mesas"],["a car and a key →","um carro e uma chave"],["My grandmother is 90 →","A minha avó tem noventa anos"],["The big house →","a casa grande"],["He is short but strong… use: short + nice →","Ele é baixo, mas simpático"]]},
+   {w:4,q:[["I study Portuguese every day →","Estudo português todos os dias"],["They live in Poland →","Eles vivem na {Polônia||Polónia} / Eles moram na {Polônia||Polónia}"],["She reads at night →","Ela lê à noite"],["We have two cars →","Temos dois carros"],["I'm going to work by bus →","Vou ao trabalho de {ônibus||autocarro}"],["What do you do? →","O que você faz?"],["Can I…? →","Posso…?"],["She wants to travel →","Ela quer viajar"],["I have lunch at one →","Almoço à uma (hora)"],["Conjugate comer: eu, ele, nós, eles →","como, come, comemos, comem"]]},
+   {w:5,q:[["Who is he? →","Quem é ele?"],["When do you work? →","Quando você trabalha?"],["I never drink milk →","Nunca bebo leite"],["We're going to eat later →","Vamos comer mais tarde"],["She's not going to travel next week →","Ela não vai viajar na próxima semana"],["eggs and rice →","ovos e arroz"],["The menu, please →","{O cardápio||A ementa}, por favor"],["For me, the meat with vegetables →","Para mim, a carne com legumes"],["I don't like soup, I prefer fish →","Não gosto de sopa, prefiro peixe"],["Do you like chocolate? →","Você gosta de chocolate?"]]},
+   {w:6,q:[["Yesterday I studied for one hour →","Ontem estudei durante uma hora"],["She cooked dinner →","Ela cozinhou o jantar"],["I drank two coffees →","Bebi dois cafés"],["They ate together →","Eles comeram juntos"],["I went to the pharmacy →","Fui à farmácia"],["He made a cake →","Ele fez um bolo"],["We had a good day →","Tivemos um dia bom"],["It was a surprise! →","Foi uma surpresa!"],["First I woke up, then I worked, finally I slept →","Primeiro acordei, depois trabalhei, finalmente dormi"],["Put in the past: Tenho tempo. →","Tive tempo"]]},
+   {w:7,q:[["Where is the supermarket? →","Onde fica o supermercado?"],["On the right, next to the bank →","à direita, ao lado do banco"],["far from the station →","longe da estação"],["I like to listen to music →","Gosto de ouvir música"],["She hates to cook →","Ela detesta cozinhar"],["I always read at night →","Leio sempre à noite / Sempre leio à noite"],["We rarely watch films →","Raramente vemos filmes"],["It's sunny but windy →","Está sol, mas está vento"],["In summer it's hot →","No verão, está calor"],["In my free time, I travel →","Nos tempos livres, viajo"]]},
+   {w:8,q:[["Introduce yourself: name + city + profession (3 short sentences)","{Eu me chamo||Chamo-me} … Moro em … Sou … / Trabalho como …"],["Ask: where are you from and what do you do? →","De onde você é e o que você faz?"],["What is your family like? →","Como é a sua família?"],["Answer it: small — parents and one brother →","É pequena: os meus pais e um irmão"],["What did you do last weekend? (ask) →","O que você fez no fim de semana passado?"],["Answer: I went to the park and read a book →","Fui ao parque e li um livro"],["Say you didn't catch that + ask for repetition →","Não {entendi||percebi}. Pode repetir?"],["How do you say wallet in Portuguese? (the question) →","Como se diz wallet em português?"],["Suggest: shall we have a coffee? →","Vamos tomar um café?"],["Tomorrow I'm going to practice more →","Amanhã vou praticar mais"]]}
+  ];
+
+  var FINAL={h:"Final exam — version B (12 questions)", why:"An alternate day-56 exam. Same coverage, all-new questions. 10+/12 = graduated twice.",
+   q:[
+    ["Greet + introduce yourself: name, age, city (3 sentences)","Olá! {Eu me chamo||Chamo-me} … Tenho … anos. Moro em …"],
+    ["Order breakfast: a coffee, bread with cheese; ask the price","Queria um café e pão com queijo, por favor. Quanto custa?"],
+    ["ser or estar: O meu pai ___ médico e hoje ___ cansado.","é / está"],
+    ["Describe your best friend in 2 sentences (looks + personality)","O meu amigo é … e … / A minha amiga é … e …"],
+    ["Your routine: when you wake, work hours, dinner time","Acordo às … Trabalho das … às … Janto às …"],
+    ["Food opinions: one love, one hate, one preference","Adoro … Detesto … Prefiro …"],
+    ["Yesterday in 3 sentences: where you went, what you did, what you ate","Ontem fui a … Fiz … Comi …"],
+    ["It was a great day! →","Foi um dia excelente!"],
+    ["Ask for directions to the pharmacy + understand: straight, then left","Onde fica a farmácia? — Em frente, depois à esquerda."],
+    ["I love to travel but I hate airports… use: hate waking up early","Adoro viajar, mas detesto acordar cedo"],
+    ["Plans: two things you're going to do next week (one negative)","Na próxima semana, vou … e não vou …"],
+    ["The whole rescue kit — all five phrases from memory","Não {entendo||percebo} · Pode repetir? · Pode falar mais devagar? · Como se diz…? · O que significa…?"]
+   ]};
+
+  function block(id, tag, h, why, qs, extra){
+    var out='<div class="box'+(id==='place'?' place':'')+'" data-box="'+id+'">'
+      +(tag?'<div class="wtag">'+tag+'</div>':'')
+      +'<h2>'+h+'</h2><div class="why">'+why+'</div><ol>';
+    qs.forEach(function(p){out+='<li>'+esc(T(p[0]))+' <span class="a">→ '+esc(T(p[1]))+'</span></li>';});
+    out+='</ol><button class="tgl" data-t="'+id+'">Show answers</button>';
+    if(extra)out+='<div class="score">'+extra+'</div>';
+    return out+'</div>';
+  }
+  function render(){
+    document.getElementById('vbr').classList.toggle('on',VAR==='br');
+    document.getElementById('veu').classList.toggle('on',VAR==='eu');
+    var h=block('place','Start here after a break',PLACEMENT.h,PLACEMENT.why,PLACEMENT.q,PLACEMENT.score);
+    TESTS.forEach(function(t){h+=block('t'+t.w,'Alternate weekly test','Week '+t.w+' — test B','10 new questions. Paper first, reveal after.',t.q);});
+    h+=block('final','Alternate final',FINAL.h,FINAL.why,FINAL.q);
+    document.getElementById('content').innerHTML=h;
+  }
+  document.addEventListener('click',function(e){
+    var t=e.target.closest('[data-t]');
+    if(t){var b=document.querySelector('[data-box="'+t.getAttribute('data-t')+'"]');
+      b.classList.toggle('show'); t.textContent=b.classList.contains('show')?'Hide answers':'Show answers';}
+  });
+  document.getElementById('vbr').addEventListener('click',function(){VAR='br';render();});
+  document.getElementById('veu').addEventListener('click',function(){VAR='eu';render();});
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Português Flashcards — Spaced-Repetition Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--cobalt:#17497E;--ink:#0E2A47;--sky:#DCE9F5;--paper:#FAFBFD;--line:#B9CFE4;--tram:#F5B62E;--tram-deep:#C98D0B;--ok:#2E7D53;--bad:#C0392B;
+    --display:'Fraunces',Georgia,serif;--body:'Public Sans',sans-serif;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:var(--body);background:var(--paper);color:var(--ink);line-height:1.5;}
+  .wrap{max-width:640px;margin:0 auto;padding:0 18px 70px;}
+  .bar{height:8px;background:var(--cobalt);}
+  header{padding:26px 0 14px;}
+  .eyebrow{font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--cobalt);}
+  h1{font-family:var(--display);font-weight:900;font-size:clamp(24px,5vw,34px);margin-top:5px;}
+  h1 em{font-style:italic;color:var(--cobalt);}
+  .sub{font-size:13.5px;color:#33506E;margin-top:8px;}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center;}
+  .controls .lbl{font-size:12px;font-weight:700;color:#33506E;}
+  .pill{font-family:var(--body);font-size:13px;font-weight:600;padding:7px 13px;border-radius:999px;cursor:pointer;border:1.5px solid var(--line);background:#fff;color:var(--ink);}
+  .pill.on{background:var(--cobalt);border-color:var(--cobalt);color:#fff;}
+  .pill:focus-visible{outline:3px solid var(--tram);outline-offset:2px;}
+  select{font-family:var(--body);font-size:13px;font-weight:600;padding:7px 10px;border-radius:9px;border:1.5px solid var(--line);background:#fff;color:var(--ink);}
+  .stats{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap;}
+  .stat{flex:1;min-width:72px;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:8px 6px;text-align:center;}
+  .stat b{display:block;font-family:var(--display);font-size:19px;color:var(--cobalt);}
+  .stat span{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#7C93AC;}
+  .stat.due b{color:var(--tram-deep);}
+  .cardzone{margin-top:22px;}
+  .fc{background:#fff;border:2px solid var(--cobalt);border-radius:18px;min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:28px 22px;cursor:pointer;text-align:center;position:relative;box-shadow:0 4px 0 var(--sky);}
+  .fc:focus-visible{outline:4px solid var(--tram);outline-offset:3px;}
+  .fc .tag{position:absolute;top:12px;left:14px;font-size:10.5px;font-weight:800;letter-spacing:.07em;color:#7C93AC;text-transform:uppercase;}
+  .fc .boxtag{position:absolute;top:12px;right:14px;font-size:10.5px;font-weight:800;color:var(--tram-deep);}
+  .fc .front{font-family:var(--display);font-weight:900;font-size:clamp(22px,5.4vw,32px);}
+  .fc .back{font-size:16px;color:#33506E;visibility:hidden;}
+  .fc.flip .back{visibility:visible;}
+  .fc .hint{font-size:11px;color:#A8BBD0;position:absolute;bottom:11px;}
+  .grade{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:13px;visibility:hidden;}
+  .grade.show{visibility:visible;}
+  .grade button{font-family:var(--body);font-weight:700;font-size:14px;padding:13px 6px;border-radius:12px;border:none;cursor:pointer;color:#fff;}
+  .grade .again{background:var(--bad);} .grade .hard{background:var(--tram-deep);} .grade .good{background:var(--ok);}
+  .grade button:focus-visible{outline:3px solid var(--ink);outline-offset:2px;}
+  .grade small{display:block;font-weight:400;font-size:10.5px;opacity:.85;margin-top:2px;}
+  .empty{background:var(--sky);border-radius:14px;padding:26px 22px;text-align:center;margin-top:20px;}
+  .empty h3{font-family:var(--display);font-size:19px;margin-bottom:6px;}
+  .empty p{font-size:13.5px;color:#33506E;margin-bottom:12px;}
+  .big{font-family:var(--body);font-size:14px;font-weight:700;padding:11px 20px;border-radius:999px;border:none;background:var(--cobalt);color:#fff;cursor:pointer;}
+  .big:focus-visible{outline:3px solid var(--tram);outline-offset:2px;}
+  .foot{margin-top:26px;font-size:12px;color:#7C93AC;}
+  .foot b{color:#33506E;}
+</style>
+</head>
+<body>
+<div class="bar"></div>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Companion to «Português em 56 Dias» · all 245 course words</div>
+  <h1>Flashcards — <em>spaced repetition</em></h1>
+  <p class="sub">Tap the card to flip, then grade yourself. Cards you know climb boxes (reviewed less often); cards you miss fall back to box 1. Set "my week" so you only drill words you've actually met.</p>
+  <div class="controls">
+    <span class="lbl">Variant</span>
+    <button class="pill" id="vbr" type="button">🇧🇷 BR</button>
+    <button class="pill" id="veu" type="button">🇵🇹 EU</button>
+    <span class="lbl">Direction</span>
+    <button class="pill" id="mpt" type="button">PT → EN</button>
+    <button class="pill" id="men" type="button">EN → PT</button>
+    <span class="lbl">My week</span>
+    <select id="wk"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select>
+  </div>
+  <div class="stats">
+    <div class="stat due"><b id="sDue">0</b><span>due now</span></div>
+    <div class="stat"><b id="sNew">0</b><span>unseen</span></div>
+    <div class="stat"><b id="sB1">0</b><span>box 1–2</span></div>
+    <div class="stat"><b id="sB3">0</b><span>box 3–4</span></div>
+    <div class="stat"><b id="sB5">0</b><span>box 5 ✓</span></div>
+    <div class="stat"><b id="sToday">0</b><span>done today</span></div>
+  </div>
+</header>
+
+<div class="cardzone">
+  <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard — tap or press space to flip">
+    <span class="tag" id="fcTag"></span><span class="boxtag" id="fcBox"></span>
+    <div class="front" id="fcFront">…</div>
+    <div class="back" id="fcBack">…</div>
+    <span class="hint">tap / space to flip · then grade: 1 again · 2 hard · 3 good</span>
+  </div>
+  <div class="grade" id="grade">
+    <button class="again" type="button" data-g="0">Again<small>back to box 1 · retry soon</small></button>
+    <button class="hard" type="button" data-g="1">Hard<small>same box · tomorrow</small></button>
+    <button class="good" type="button" data-g="2">Good<small>box up · longer wait</small></button>
+  </div>
+  <div class="empty" id="empty" style="display:none">
+    <h3>Queue clear! 🎉</h3>
+    <p id="emptyMsg"></p>
+    <button class="big" id="addNew" type="button">Add 10 new cards</button>
+  </div>
+</div>
+
+<p class="foot"><b>Intervals:</b> box 1 = retry this session · box 2 = 1 day · box 3 = 3 days · box 4 = 7 days · box 5 = 16 days. Progress saves automatically. Come back daily — the queue does the planning for you.</p>
+</div>
+
+<script>
+(function(){
+  var CARDS=[{"w":1,"d":1,"pt":"olá","en":"hello"},{"w":1,"d":1,"pt":"bom dia","en":"good morning"},{"w":1,"d":1,"pt":"boa tarde","en":"good afternoon"},{"w":1,"d":1,"pt":"boa noite","en":"good evening / night"},{"w":1,"d":1,"pt":"sim","en":"yes"},{"w":1,"d":1,"pt":"não","en":"no"},{"w":1,"d":1,"pt":"por favor","en":"please"},{"w":1,"d":1,"pt":"obrigado / obrigada","en":"thank you (said by a man / a woman)"},{"w":1,"d":2,"pt":"{Eu me chamo…||Chamo-me…}","en":"my name is…"},{"w":1,"d":2,"pt":"Qual é o seu nome?","en":"what is your name?"},{"w":1,"d":2,"pt":"sou de…","en":"I am from… (city)"},{"w":1,"d":2,"pt":"a {Polônia||Polónia}","en":"Poland"},{"w":1,"d":2,"pt":"prazer","en":"nice to meet you"},{"w":1,"d":2,"pt":"e você?","en":"and you?"},{"w":1,"d":3,"pt":"tudo bem?","en":"how is it going?"},{"w":1,"d":3,"pt":"mais ou menos","en":"so-so"},{"w":1,"d":3,"pt":"estou bem","en":"I am well"},{"w":1,"d":3,"pt":"desculpe","en":"sorry / excuse me (apology)"},{"w":1,"d":3,"pt":"com licença","en":"excuse me (passing by)"},{"w":1,"d":3,"pt":"até logo","en":"see you later"},{"w":1,"d":3,"pt":"{tchau||adeus}","en":"bye"},{"w":1,"d":4,"pt":"um / uma","en":"one"},{"w":1,"d":4,"pt":"dois / duas","en":"two"},{"w":1,"d":4,"pt":"três","en":"three"},{"w":1,"d":4,"pt":"cinco","en":"five"},{"w":1,"d":4,"pt":"oito","en":"eight"},{"w":1,"d":4,"pt":"dez","en":"ten"},{"w":1,"d":4,"pt":"quinze","en":"fifteen"},{"w":1,"d":4,"pt":"vinte","en":"twenty"},{"w":1,"d":5,"pt":"trinta","en":"thirty"},{"w":1,"d":5,"pt":"quarenta","en":"forty"},{"w":1,"d":5,"pt":"cinquenta","en":"fifty"},{"w":1,"d":5,"pt":"sessenta","en":"sixty"},{"w":1,"d":5,"pt":"oitenta","en":"eighty"},{"w":1,"d":5,"pt":"cem","en":"one hundred"},{"w":1,"d":5,"pt":"Tenho … anos","en":"I am … years old"},{"w":1,"d":5,"pt":"Quantos anos você tem?","en":"how old are you?"},{"w":2,"d":8,"pt":"segunda-feira","en":"Monday"},{"w":2,"d":8,"pt":"terça-feira","en":"Tuesday"},{"w":2,"d":8,"pt":"quarta-feira","en":"Wednesday"},{"w":2,"d":8,"pt":"quinta-feira","en":"Thursday"},{"w":2,"d":8,"pt":"sexta-feira","en":"Friday"},{"w":2,"d":8,"pt":"sábado","en":"Saturday"},{"w":2,"d":8,"pt":"domingo","en":"Sunday"},{"w":2,"d":8,"pt":"hoje / amanhã / ontem","en":"today / tomorrow / yesterday"},{"w":2,"d":9,"pt":"janeiro","en":"January"},{"w":2,"d":9,"pt":"março","en":"March"},{"w":2,"d":9,"pt":"maio","en":"May"},{"w":2,"d":9,"pt":"julho","en":"July"},{"w":2,"d":9,"pt":"setembro","en":"September"},{"w":2,"d":9,"pt":"dezembro","en":"December"},{"w":2,"d":9,"pt":"o aniversário","en":"birthday"},{"w":2,"d":9,"pt":"o mês / o ano","en":"month / year"},{"w":2,"d":10,"pt":"Não {entendo||percebo}","en":"I don't understand"},{"w":2,"d":10,"pt":"Pode repetir?","en":"can you repeat?"},{"w":2,"d":10,"pt":"Pode falar mais devagar?","en":"can you speak more slowly?"},{"w":2,"d":10,"pt":"Como se diz … em português?","en":"how do you say … in Portuguese?"},{"w":2,"d":10,"pt":"O que significa …?","en":"what does … mean?"},{"w":2,"d":10,"pt":"Fala inglês?","en":"do you speak English?"},{"w":2,"d":11,"pt":"o café / o chá","en":"coffee / tea"},{"w":2,"d":11,"pt":"a água","en":"water"},{"w":2,"d":11,"pt":"o {suco||sumo}","en":"juice"},{"w":2,"d":11,"pt":"o bolo","en":"cake"},{"w":2,"d":11,"pt":"queria…","en":"I would like…"},{"w":2,"d":11,"pt":"quanto custa?","en":"how much is it?"},{"w":2,"d":11,"pt":"a conta","en":"the bill"},{"w":2,"d":11,"pt":"mais alguma coisa?","en":"anything else?"},{"w":2,"d":12,"pt":"tem…?","en":"do you have…?"},{"w":2,"d":12,"pt":"quero este","en":"I want this one"},{"w":2,"d":12,"pt":"caro / barato","en":"expensive / cheap"},{"w":2,"d":12,"pt":"o dinheiro","en":"money / cash"},{"w":2,"d":12,"pt":"o cartão","en":"card"},{"w":2,"d":12,"pt":"a loja","en":"the shop"},{"w":3,"d":15,"pt":"eu sou","en":"I am"},{"w":3,"d":15,"pt":"você é / ele é / ela é","en":"you are / he is / she is"},{"w":3,"d":15,"pt":"nós somos","en":"we are"},{"w":3,"d":15,"pt":"eles são","en":"they are"},{"w":3,"d":15,"pt":"o professor / a professora","en":"teacher"},{"w":3,"d":15,"pt":"o médico / a médica","en":"doctor"},{"w":3,"d":15,"pt":"o engenheiro / a engenheira","en":"engineer"},{"w":3,"d":15,"pt":"o/a estudante","en":"student"},{"w":3,"d":16,"pt":"estou / está / estamos","en":"I am / you-he-she is / we are (state)"},{"w":3,"d":16,"pt":"cansado / cansada","en":"tired"},{"w":3,"d":16,"pt":"feliz","en":"happy"},{"w":3,"d":16,"pt":"triste","en":"sad"},{"w":3,"d":16,"pt":"doente","en":"sick"},{"w":3,"d":16,"pt":"em casa","en":"at home"},{"w":3,"d":16,"pt":"no trabalho","en":"at work"},{"w":3,"d":17,"pt":"o livro","en":"the book"},{"w":3,"d":17,"pt":"a casa","en":"the house"},{"w":3,"d":17,"pt":"a mesa","en":"the table"},{"w":3,"d":17,"pt":"a cadeira","en":"the chair"},{"w":3,"d":17,"pt":"o carro","en":"the car"},{"w":3,"d":17,"pt":"o telefone","en":"the phone"},{"w":3,"d":17,"pt":"a chave","en":"the key"},{"w":3,"d":17,"pt":"a janela","en":"the window"},{"w":3,"d":18,"pt":"o pai / a mãe","en":"father / mother"},{"w":3,"d":18,"pt":"o irmão / a irmã","en":"brother / sister"},{"w":3,"d":18,"pt":"o filho / a filha","en":"son / daughter"},{"w":3,"d":18,"pt":"o avô / a avó","en":"grandfather / grandmother"},{"w":3,"d":18,"pt":"o marido / a mulher","en":"husband / wife"},{"w":3,"d":18,"pt":"o meu / a minha","en":"my"},{"w":3,"d":19,"pt":"alto / alta","en":"tall"},{"w":3,"d":19,"pt":"baixo / baixa","en":"short"},{"w":3,"d":19,"pt":"grande","en":"big"},{"w":3,"d":19,"pt":"pequeno / pequena","en":"small"},{"w":3,"d":19,"pt":"bonito / bonita","en":"pretty / handsome"},{"w":3,"d":19,"pt":"simpático / simpática","en":"nice, friendly"},{"w":3,"d":19,"pt":"inteligente","en":"intelligent"},{"w":3,"d":19,"pt":"engraçado / engraçada","en":"funny"},{"w":4,"d":22,"pt":"falar → falo, fala","en":"to speak → I speak, he/she speaks"},{"w":4,"d":22,"pt":"morar → moro","en":"to live → I live"},{"w":4,"d":22,"pt":"trabalhar → trabalho","en":"to work → I work"},{"w":4,"d":22,"pt":"estudar → estudo","en":"to study → I study"},{"w":4,"d":22,"pt":"cozinhar → cozinho","en":"to cook → I cook"},{"w":4,"d":22,"pt":"todos os dias","en":"every day"},{"w":4,"d":23,"pt":"comer → como","en":"to eat → I eat"},{"w":4,"d":23,"pt":"beber → bebo","en":"to drink → I drink"},{"w":4,"d":23,"pt":"viver → vivo","en":"to live → I live"},{"w":4,"d":23,"pt":"abrir → abro","en":"to open → I open"},{"w":4,"d":23,"pt":"escrever → escrevo","en":"to write → I write"},{"w":4,"d":23,"pt":"ler → leio","en":"to read → I read"},{"w":4,"d":24,"pt":"ter → tenho, tem","en":"to have → I have, he/she has"},{"w":4,"d":24,"pt":"ir → vou, vai","en":"to go → I go, he/she goes"},{"w":4,"d":24,"pt":"vamos","en":"we go / let's go"},{"w":4,"d":24,"pt":"vou ao trabalho","en":"I go to work"},{"w":4,"d":24,"pt":"vou para casa","en":"I'm going home"},{"w":4,"d":24,"pt":"o {ônibus||autocarro}","en":"bus"},{"w":4,"d":24,"pt":"de bicicleta / a pé","en":"by bike / on foot"},{"w":4,"d":25,"pt":"fazer → faço, faz","en":"to do/make → I do, he/she does"},{"w":4,"d":25,"pt":"querer → quero, quer","en":"to want → I want, he/she wants"},{"w":4,"d":25,"pt":"poder → posso, pode","en":"can → I can, he/she can"},{"w":4,"d":25,"pt":"O que você faz?","en":"what do you do?"},{"w":4,"d":25,"pt":"quero + verb","en":"I want to …"},{"w":4,"d":25,"pt":"posso + verb?","en":"may I …?"},{"w":4,"d":26,"pt":"acordo","en":"I wake up"},{"w":4,"d":26,"pt":"tomo o {café da manhã||pequeno-almoço}","en":"I have breakfast"},{"w":4,"d":26,"pt":"almoço","en":"I have lunch"},{"w":4,"d":26,"pt":"janto","en":"I have dinner"},{"w":4,"d":26,"pt":"durmo","en":"I sleep"},{"w":4,"d":26,"pt":"às sete horas","en":"at seven o'clock"},{"w":4,"d":26,"pt":"de manhã / à tarde / à noite","en":"in the morning / afternoon / at night"},{"w":4,"d":26,"pt":"cedo / tarde","en":"early / late"},{"w":5,"d":29,"pt":"o que","en":"what"},{"w":5,"d":29,"pt":"quem","en":"who"},{"w":5,"d":29,"pt":"onde","en":"where"},{"w":5,"d":29,"pt":"quando","en":"when"},{"w":5,"d":29,"pt":"como","en":"how"},{"w":5,"d":29,"pt":"quanto / quantos","en":"how much / how many"},{"w":5,"d":29,"pt":"{por que||porquê}","en":"why"},{"w":5,"d":29,"pt":"porque","en":"because"},{"w":5,"d":30,"pt":"não + verb","en":"not (Não falo…)"},{"w":5,"d":30,"pt":"vou + verb","en":"I am going to …"},{"w":5,"d":30,"pt":"vamos + verb","en":"we are going to …"},{"w":5,"d":30,"pt":"amanhã","en":"tomorrow"},{"w":5,"d":30,"pt":"na próxima semana","en":"next week"},{"w":5,"d":30,"pt":"mais tarde","en":"later"},{"w":5,"d":30,"pt":"nada","en":"nothing"},{"w":5,"d":31,"pt":"o pão","en":"bread"},{"w":5,"d":31,"pt":"o queijo","en":"cheese"},{"w":5,"d":31,"pt":"a carne","en":"meat"},{"w":5,"d":31,"pt":"o peixe","en":"fish"},{"w":5,"d":31,"pt":"o arroz","en":"rice"},{"w":5,"d":31,"pt":"a fruta / a maçã","en":"fruit / apple"},{"w":5,"d":31,"pt":"o ovo","en":"egg"},{"w":5,"d":31,"pt":"o leite","en":"milk"},{"w":5,"d":31,"pt":"os legumes","en":"vegetables"},{"w":5,"d":32,"pt":"uma mesa para dois","en":"a table for two"},{"w":5,"d":32,"pt":"{o cardápio||a ementa}","en":"the menu"},{"w":5,"d":32,"pt":"para mim…","en":"for me…"},{"w":5,"d":32,"pt":"a sobremesa","en":"dessert"},{"w":5,"d":32,"pt":"para beber","en":"to drink"},{"w":5,"d":32,"pt":"está incluído?","en":"is it included?"},{"w":5,"d":33,"pt":"gosto de…","en":"I like…"},{"w":5,"d":33,"pt":"não gosto de…","en":"I don't like…"},{"w":5,"d":33,"pt":"adoro…","en":"I love…"},{"w":5,"d":33,"pt":"prefiro…","en":"I prefer…"},{"w":5,"d":33,"pt":"detesto…","en":"I hate…"},{"w":5,"d":33,"pt":"Você gosta de…?","en":"do you like…?"},{"w":6,"d":36,"pt":"falei / falou","en":"I spoke / he-she spoke"},{"w":6,"d":36,"pt":"trabalhei","en":"I worked"},{"w":6,"d":36,"pt":"estudei","en":"I studied"},{"w":6,"d":36,"pt":"cozinhei","en":"I cooked"},{"w":6,"d":36,"pt":"acordei","en":"I woke up"},{"w":6,"d":36,"pt":"ontem","en":"yesterday"},{"w":6,"d":37,"pt":"comi / comeu","en":"I ate / he-she ate"},{"w":6,"d":37,"pt":"bebi / bebeu","en":"I drank / he-she drank"},{"w":6,"d":37,"pt":"escrevi","en":"I wrote"},{"w":6,"d":37,"pt":"abri","en":"I opened"},{"w":6,"d":37,"pt":"demais","en":"too much"},{"w":6,"d":37,"pt":"juntos","en":"together"},{"w":6,"d":38,"pt":"fui / foi","en":"I went, I was / he-she went, was"},{"w":6,"d":38,"pt":"fiz / fez","en":"I did-made / he-she did-made"},{"w":6,"d":38,"pt":"tive / teve","en":"I had / he-she had"},{"w":6,"d":38,"pt":"estive","en":"I was (somewhere)"},{"w":6,"d":38,"pt":"a surpresa","en":"surprise"},{"w":6,"d":38,"pt":"as compras","en":"shopping"},{"w":6,"d":39,"pt":"primeiro","en":"first"},{"w":6,"d":39,"pt":"depois","en":"then / afterwards"},{"w":6,"d":39,"pt":"finalmente","en":"finally"},{"w":6,"d":39,"pt":"a semana passada","en":"last week"},{"w":6,"d":39,"pt":"o ano passado","en":"last year"},{"w":6,"d":39,"pt":"anteontem","en":"the day before yesterday"},{"w":6,"d":40,"pt":"acordo → acordei","en":"I wake → I woke"},{"w":6,"d":40,"pt":"como → comi","en":"I eat → I ate"},{"w":6,"d":40,"pt":"vou → fui","en":"I go → I went"},{"w":6,"d":40,"pt":"faço → fiz","en":"I do → I did"},{"w":6,"d":40,"pt":"tenho → tive","en":"I have → I had"},{"w":7,"d":43,"pt":"Onde fica…?","en":"where is…?"},{"w":7,"d":43,"pt":"à esquerda / à direita","en":"on the left / right"},{"w":7,"d":43,"pt":"em frente","en":"straight ahead"},{"w":7,"d":43,"pt":"perto de / longe de","en":"near / far from"},{"w":7,"d":43,"pt":"ao lado de","en":"next to"},{"w":7,"d":43,"pt":"o banco / a farmácia","en":"bank / pharmacy"},{"w":7,"d":43,"pt":"o supermercado","en":"supermarket"},{"w":7,"d":43,"pt":"a estação / a rua","en":"station / street"},{"w":7,"d":44,"pt":"gosto de ler","en":"I like to read"},{"w":7,"d":44,"pt":"adoro viajar","en":"I love to travel"},{"w":7,"d":44,"pt":"detesto acordar cedo","en":"I hate waking up early"},{"w":7,"d":44,"pt":"prefiro ficar em casa","en":"I prefer to stay home"},{"w":7,"d":44,"pt":"ficar","en":"to stay"},{"w":7,"d":45,"pt":"sempre","en":"always"},{"w":7,"d":45,"pt":"muitas vezes","en":"often"},{"w":7,"d":45,"pt":"às vezes","en":"sometimes"},{"w":7,"d":45,"pt":"raramente","en":"rarely"},{"w":7,"d":45,"pt":"nunca","en":"never"},{"w":7,"d":45,"pt":"ver filmes","en":"to watch films"},{"w":7,"d":45,"pt":"ouvir música","en":"to listen to music"},{"w":7,"d":45,"pt":"nos tempos livres","en":"in my free time"},{"w":7,"d":46,"pt":"está calor / está frio","en":"it's hot / cold"},{"w":7,"d":46,"pt":"está sol / está vento","en":"it's sunny / windy"},{"w":7,"d":46,"pt":"está {chovendo||a chover}","en":"it's raining"},{"w":7,"d":46,"pt":"o tempo está bom","en":"the weather is good"},{"w":7,"d":46,"pt":"o verão / o inverno","en":"summer / winter"},{"w":7,"d":46,"pt":"que pena!","en":"what a pity!"},{"w":7,"d":47,"pt":"durante","en":"during / for (time)"},{"w":7,"d":47,"pt":"obrigado por ouvir","en":"thanks for listening"},{"w":7,"d":47,"pt":"a minha cidade","en":"my city"},{"w":8,"d":51,"pt":"Como é a sua família?","en":"what is your family like?"},{"w":8,"d":51,"pt":"O que você fez ontem?","en":"what did you do yesterday?"},{"w":8,"d":51,"pt":"O que você vai fazer amanhã?","en":"what are you going to do tomorrow?"},{"w":8,"d":52,"pt":"um momento","en":"one moment"},{"w":8,"d":52,"pt":"não sei","en":"I don't know"},{"w":8,"d":52,"pt":"acho que…","en":"I think that…"},{"w":8,"d":52,"pt":"claro!","en":"of course!"}];
+  var VAR='br';
+  function T(s){return s.replace(/\{([^|{}]*)\|\|([^}]*)\}/g,function(m,a,b){return VAR==='eu'?b:a;});}
+  var INT=[0, 5*60*1000, 24*3600*1000, 3*24*3600*1000, 7*24*3600*1000, 16*24*3600*1000]; // box index 1..5 → wait after "good" lands you in that box
+
+  var state={variant:'br', mode:'pt', wk:1, cards:{}, doneToday:0, doneDate:''};
+  var memoryOnly=false, KEY='portuguese-flashcards-v1';
+  function hasStorage(){return typeof window.storage!=='undefined'&&window.storage&&window.storage.get;}
+  async function load(){ if(!hasStorage()){memoryOnly=true;return;}
+    try{var r=await window.storage.get(KEY); if(r&&r.value){var s=JSON.parse(r.value); Object.keys(state).forEach(function(k){ if(s[k]!==undefined) state[k]=s[k]; });}}catch(e){} }
+  async function save(){ if(memoryOnly||!hasStorage())return; try{await window.storage.set(KEY, JSON.stringify(state));}catch(e){} }
+
+  function todayStr(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+  function pool(){ return CARDS.map(function(c,i){c._i=i;return c;}).filter(function(c){return c.w<=state.wk;}); }
+  function stOf(i){ return state.cards[i]; }
+  function dueList(){ var now=Date.now();
+    return pool().filter(function(c){var s=stOf(c._i); return s && s.due<=now;})
+      .sort(function(a,b){return (stOf(a._i).b-stOf(b._i).b)||(stOf(a._i).due-stOf(b._i).due);}); }
+  function newList(){ return pool().filter(function(c){return !stOf(c._i);}); }
+
+  var current=null, flipped=false;
+  function pick(){ var d=dueList(); current=d.length?d[0]:null; flipped=false; }
+  function counts(){ var p=pool(), now=Date.now(); var due=0,nw=0,b12=0,b34=0,b5=0;
+    p.forEach(function(c){var s=stOf(c._i); if(!s){nw++;return;} if(s.due<=now)due++; if(s.b<=2)b12++; else if(s.b<=4)b34++; else b5++;});
+    return {due:due,nw:nw,b12:b12,b34:b34,b5:b5}; }
+
+  function render(){
+    if(state.doneDate!==todayStr()){state.doneDate=todayStr();state.doneToday=0;}
+    var c=counts();
+    sDue.textContent=c.due; sNew.textContent=c.nw; sB1.textContent=c.b12; sB3.textContent=c.b34; sB5.textContent=c.b5; sToday.textContent=state.doneToday;
+    vbr.classList.toggle('on',state.variant==='br'); veu.classList.toggle('on',state.variant==='eu');
+    mpt.classList.toggle('on',state.mode==='pt'); men.classList.toggle('on',state.mode==='en');
+    wk.value=String(state.wk); VAR=state.variant;
+    if(!current) pick();
+    if(current){
+      fc.style.display='flex'; grade.style.display='grid'; empty.style.display='none';
+      var pt=T(current.pt), en=T(current.en);
+      fcFront.textContent = state.mode==='pt'? pt : en;
+      fcBack.textContent  = state.mode==='pt'? en : pt;
+      fcTag.textContent='week '+current.w+' · day '+current.d;
+      var s=stOf(current._i); fcBox.textContent='box '+(s?s.b:1);
+      fc.classList.toggle('flip',flipped);
+      grade.classList.toggle('show',flipped);
+    } else {
+      fc.style.display='none'; grade.style.display='none'; empty.style.display='block';
+      var nw=newList().length;
+      emptyMsg.textContent = nw
+        ? 'Nothing due right now in weeks 1–'+state.wk+'. Add new cards, bump "my week", or come back later — the schedule is doing its job.'
+        : 'No cards due and none unseen in weeks 1–'+state.wk+'. Bump "my week" up, or come back when the schedule calls.';
+      addNew.style.display = nw? 'inline-block':'none';
+    }
+  }
+
+  function gradeCard(g){
+    if(!current||!flipped) return;
+    var i=current._i, s=stOf(i)||{b:1,due:0};
+    if(g===0){ s.b=1; s.due=Date.now()+INT[1]; }
+    else if(g===1){ s.due=Date.now()+INT[2]; }
+    else { s.b=Math.min(5,s.b+1); s.due=Date.now()+INT[s.b]; }
+    state.cards[i]=s; state.doneToday++;
+    current=null; render(); save();
+  }
+
+  var fc=document.getElementById('fc'),grade=document.getElementById('grade'),empty=document.getElementById('empty'),
+      fcFront=document.getElementById('fcFront'),fcBack=document.getElementById('fcBack'),fcTag=document.getElementById('fcTag'),
+      fcBox=document.getElementById('fcBox'),emptyMsg=document.getElementById('emptyMsg'),addNew=document.getElementById('addNew'),
+      sDue=document.getElementById('sDue'),sNew=document.getElementById('sNew'),sB1=document.getElementById('sB1'),
+      sB3=document.getElementById('sB3'),sB5=document.getElementById('sB5'),sToday=document.getElementById('sToday'),
+      vbr=document.getElementById('vbr'),veu=document.getElementById('veu'),mpt=document.getElementById('mpt'),
+      men=document.getElementById('men'),wk=document.getElementById('wk');
+
+  fc.addEventListener('click',function(){flipped=!flipped;render();});
+  fc.addEventListener('keydown',function(e){ if(e.key===' '||e.key==='Enter'){e.preventDefault();flipped=!flipped;render();} });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='1')gradeCard(0); else if(e.key==='2')gradeCard(1); else if(e.key==='3')gradeCard(2);
+  });
+  grade.addEventListener('click',function(e){var b=e.target.closest('[data-g]'); if(b)gradeCard(parseInt(b.getAttribute('data-g'),10));});
+  addNew.addEventListener('click',function(){
+    var nw=newList().slice(0,10), now=Date.now();
+    nw.forEach(function(c){state.cards[c._i]={b:1,due:now};});
+    current=null; render(); save();
+  });
+  vbr.addEventListener('click',function(){state.variant='br';render();save();});
+  veu.addEventListener('click',function(){state.variant='eu';render();save();});
+  mpt.addEventListener('click',function(){state.mode='pt';current=null;render();save();});
+  men.addEventListener('click',function(){state.mode='en';current=null;render();save();});
+  wk.addEventListener('change',function(){state.wk=parseInt(wk.value,10);current=null;render();save();});
+
+
+  load().then(function(){ if(Object.keys(state.cards).length===0){ // seed week-1 day-1 so the first visit isn't empty
+      pool().filter(function(c){return c.d===1;}).forEach(function(c){state.cards[c._i]={b:1,due:Date.now()};});
+    } render(); });
+})();
+</script>
+</body>
+</html>
