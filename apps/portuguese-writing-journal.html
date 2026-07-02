@@ -136,6 +136,10 @@
 
   var state={variant:'br',done:{}};
   var memoryOnly=false, KEY='portuguese-writing-journal-v1';
+  /* window.storage exists only inside the claude.ai artifact host; elsewhere back it with localStorage */
+  try{if(typeof window.storage==='undefined'&&window.localStorage){window.storage={
+    get:function(k){var v=null;try{v=localStorage.getItem(k)}catch(e){}return Promise.resolve(v==null?null:{value:v})},
+    set:function(k,v){try{localStorage.setItem(k,String(v))}catch(e){}return Promise.resolve()}};}}catch(e){}
   function hasStorage(){return typeof window.storage!=='undefined'&&window.storage&&window.storage.get;}
   async function load(){if(!hasStorage()){memoryOnly=true;return;}
     try{var r=await window.storage.get(KEY); if(r&&r.value){var s=JSON.parse(r.value); state.variant=s.variant||'br'; state.done=s.done||{};}}catch(e){}}

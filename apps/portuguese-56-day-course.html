@@ -770,6 +770,10 @@
   // ---------- state ----------
   var state={variant:null, days:{}, open:{1:true}, opend:{}};
   var memoryOnly=false, KEY='portuguese-study-plan-v3';
+  /* window.storage exists only inside the claude.ai artifact host; elsewhere back it with localStorage */
+  try{if(typeof window.storage==='undefined'&&window.localStorage){window.storage={
+    get:function(k){var v=null;try{v=localStorage.getItem(k)}catch(e){}return Promise.resolve(v==null?null:{value:v})},
+    set:function(k,v){try{localStorage.setItem(k,String(v))}catch(e){}return Promise.resolve()}};}}catch(e){}
   function hasStorage(){return typeof window.storage!=='undefined' && window.storage && window.storage.get;}
   async function loadState(){
     if(!hasStorage()){memoryOnly=true; return;}
