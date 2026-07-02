@@ -1,39 +1,120 @@
-# Language Tutor Pack 3.0 — how to use
+# Português em 56 Dias
 
-## Daily loop
-1. Open **`index.html`** (Mission Control) in your browser — it shows your day, streak, weak topics, and links to everything. Use the same browser every time (Chrome recommended).
-2. Open a terminal in this folder and start Claude Code (`claude`). It reads `CLAUDE.md` automatically and becomes your grounded tutor.
-3. Study ≤25 minutes. Claude updates your progress files and commits at the end.
+> A self-hosted, zero-dependency language-study suite with a built-in
+> **Claude Code tutor protocol** — a complete 56-day Portuguese A1 course
+> (plus its A2 sequel), spaced-repetition flashcards, a listening lab, a
+> writing journal, a test bank, and a printable grammar compendium. All of
+> it plain HTML + vanilla JS: clone it, double-click `index.html`, start
+> studying.
 
-## Say things like
-- `run day 12` — the full daily session
-- `test week 3` — the weekly test
-- `dictation` / `drill ser-estar` — quick exercises
-- `surprise scene` — an unprepared role-play
-- `new episode` — a fresh podcast text (paste into ElevenReader)
-- `check my writing` — paste your journal lines
-- `real world` — today's real news/weather/football, retold at your level
-- `story about X` — a story on any topic at your level
-- `my mistakes` — your personal weak-spot report
-- `where am I?` — progress summary
-- `switch to Spanish` — swap the whole suite to another language project
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Live demo](https://img.shields.io/badge/Live%20demo-GitHub%20Pages-2ea44f)](https://toxa3500.github.io/portugues-em-56-dias/)
+![No build](https://img.shields.io/badge/dependencies-none-success)
 
-## Language projects (new in 3.0)
-Every page has a **Language** pill row. The suite is one set of app engines; each language is a self-contained **project** under `projects/` carrying ALL content — course book, flashcards, listening lab, tests, journal, grammar — plus the tutor's brain files. Today:
-- **🇵🇹 Português** — the real course (A1 days 1–56 + A2 days 57–112; A2 unlocks when A1 is complete).
-- **🇪🇸 Español · demo** — a tiny 3-day sample proving the concept. Click it and watch every app turn Spanish; each project keeps its own saved progress.
+**[▶ Try it live](https://toxa3500.github.io/portugues-em-56-dias/)** — everything runs in your browser; progress saves to your browser's localStorage.
 
-Adding a language = one new folder + one registry line (recipe: `API.md` §8) — just ask Claude to build one.
+| Mission Control (the dashboard) | Dark mode |
+|---|---|
+| ![Dashboard](docs/screenshots/dashboard-light.png) | ![Dashboard, dark](docs/screenshots/dashboard-dark.png) |
 
-## What lives where
-- `index.html` — the dashboard (start here)
-- `apps/` — the six engines (course book, flashcards, journal, listening lab, grammar, test bank) — all work offline in any Chromium browser
-- `projects/pt/` — everything Portuguese: app content, `syllabus.md`, `progress.md`, `mistakes.md`, your `stories/` library for ElevenReader
-- `projects/es/` — the Spanish demo
-- The folder is a **git repository**: every session is a commit, so your entire journey has history. Nothing is ever lost.
+| The course book | Flashcards (Leitner SRS) |
+|---|---|
+| ![Course book](docs/screenshots/course-book.png) | ![Flashcards](docs/screenshots/flashcards.png) |
 
-Heads-up after upgrading from 2.x: the apps were renamed (e.g. `apps/portuguese-course.html` → `apps/course.html`) — old bookmarks die, just start from `index.html`. Your saved progress is untouched.
+## What is this?
 
-First time only: open the book from the dashboard, pick your variant (Brazilian/European), and set the start date in `projects/pt/progress.md` — or just tell Claude and it will do it.
+Two things that work together:
 
-Works with ANY Claude model — all the knowledge lives in this folder, not in the model's memory of your chats.
+1. **A study suite** — seven static HTML pages (a dashboard + six apps) that
+   run from `file://` or any static host. No accounts, no server, no build
+   step, no npm. The full A1 course «Português em 56 Dias» ships in the box:
+   56 days × ≤25 minutes, 8 weekly tests, 245 flashcards, graded listening
+   stories, dictations, journal prompts — Brazilian 🇧🇷 and European 🇵🇹
+   variants switchable everywhere.
+
+2. **A tutor protocol for [Claude Code](https://claude.com/claude-code)** —
+   open this folder in a terminal, run `claude`, and it reads
+   [CLAUDE.md](CLAUDE.md) and becomes your grounded personal tutor: it runs
+   daily sessions, grades tests, tracks your mistake bank, writes stories at
+   exactly your level, and commits your progress to git after every session.
+   The apps and the tutor stay in sync through two tiny bridge files
+   ([claude-inbox.js](claude-inbox.js) in, `progress-data.js` out).
+
+Each half is useful alone: the apps are a complete self-study course without
+any AI, and the protocol shows how to ground an LLM tutor in files.
+
+## Quickstart
+
+```
+git clone https://github.com/toxa3500/portugues-em-56-dias.git
+cd portugues-em-56-dias
+```
+
+- **Just study:** open `index.html` in a Chromium browser (use the same
+  browser every time — progress lives in its localStorage). Open the book,
+  pick Brazilian or European, do day 1.
+- **Study with the tutor:** additionally run `claude` in the folder and say
+  **`run day 1`**.
+
+## Talking to the tutor
+
+| Say | Get |
+|---|---|
+| `run day 12` | the full ~25-minute daily session: recap warm-up → lesson drills → mini-conversation → wrap-up |
+| `test week 3` | the weekly test, one question at a time, graded /10 |
+| `drill ser-estar` | 10 rapid-fire items on any covered topic |
+| `dictation` / `new episode` | fresh listening material for a TTS reader |
+| `check my writing` | minimal corrections of your journal lines |
+| `real world` | a real news/weather/football item retold at your exact level |
+| `story about X` | a micro-story on any topic, saved to your story library |
+| `my mistakes` / `where am I?` | your weak-spot report / progress summary |
+| `sync apps` | reconcile the apps' saved state with the tutor's log |
+| `switch to Spanish` | swap the whole suite to another language project |
+
+The tutor's iron rule: **never use grammar or vocabulary beyond your current
+day.** Everything it says is grounded in the course files in this repo — it
+works with any Claude model because the state lives here, not in a chat.
+
+## How it works
+
+```
+index.html + apps/*.html      seven content-free ENGINES (no course text inside)
+projects/registry.js          the list of language projects
+projects/suite.js             shared runtime: loader, language pills, inbox, theme
+projects/pt/                  the Portuguese project:
+  manifest.js                   variants, levels + gate, storage keys, tiles
+  content/*.js                  course packs, flashcards, journal, listening,
+                                tests, grammar — pure data
+  syllabus.md  progress.md      the tutor's brain: full day-by-day course,
+  mistakes.md  stories/         progress log, mistake bank, story library
+  progress-data.js              tutor → dashboard snapshot
+projects/es/                  a 3-day Spanish DEMO proving the architecture
+claude-inbox.js               tutor → apps command channel
+CLAUDE.md                     the tutoring protocol
+API.md                        the full data contract (schemas, keys, inbox)
+```
+
+Every page boots the same way: it resolves the active project, injects that
+project's manifest and content as `<script>` tags (which is why `file://`
+works — no fetch, no CORS), and renders. Switching language on any page's
+pill row swaps the entire suite; each project keeps its own saved progress.
+
+**Adding a language is one folder + one registry line — no engine edits.**
+The recipe is in [API.md §8](API.md), and `projects/es/` is the minimum
+viable reference. Or just ask Claude to build one: `switch to Italian` and
+it will offer to scaffold the project.
+
+## Notes
+
+- `projects/pt/progress.md`, `mistakes.md`, and `stories/` are the study
+  log of this repo's owner — fresh at day 1 as published. Fork and make
+  them yours.
+- `archive/` holds the deprecated pre-v2.2 standalone course books
+  (historical reference only — don't study from them).
+- Contributions welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) for the
+  ground rules (two load-bearing orders, derived counts, headless
+  verification recipes).
+
+## License
+
+[MIT](LICENSE) — code and course content alike. Bom estudo! 🇵🇹🇧🇷
