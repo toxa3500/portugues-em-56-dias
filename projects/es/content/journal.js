@@ -4,6 +4,7 @@ window.STUDY_CONTENT.journal = {
   eyebrow: 'Demo journal · one line per demo day',
   h1em: 'two lines a day',
   sub: 'Same journal as the Portuguese course: one micro-prompt per course day, written right here, bundled weekly for Claude to check.',
+  footer: '<b>The ritual:</b> when the demo days are written, send them to Claude with the checking prompt. A real Spanish course would grow this into a diary written by you, in Spanish.',
   weekLen: 7,
   prompts: [
     ["Write the four Spanish greetings, in time order.","¡Buenos días! ¡Buenas tardes! ¡Buenas noches! ¡Hola — a cualquier hora!"],

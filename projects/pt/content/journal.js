@@ -5,6 +5,7 @@ window.STUDY_CONTENT.journal = {
   eyebrow: 'Companion to «Português em 56 Dias» · the missing fourth skill',
   h1em: 'two lines a day',
   sub: 'One tiny writing task per course day, matched to that day\'s topic. Write your 2–3 lines (paper or notes app), peek at the model only afterwards, and once a week paste your collected lines to Claude with the checking prompt. Writing forces precision that speaking lets you fudge.',
+  footer: '<b>The weekly ritual:</b> every day 7, gather the week\'s 6 entries and send them to Claude with the checking prompt. Keep the corrected versions — by day 56 you\'ll have a 100-line diary written by you, in Portuguese. That document IS your progress.',
   weekLen: 7,
   prompts: [
    // WEEK 1

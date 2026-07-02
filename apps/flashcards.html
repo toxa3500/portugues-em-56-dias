@@ -122,7 +122,7 @@
     <div class="ex" id="fcEx" hidden title="Tap to hear the sentence"></div>
     <span class="hint">tap / space flip · 1 2 3 grade · h hint · s speak · swipe: → good ← again ↑ hard</span>
     <button class="hb" id="hintBtn" type="button" aria-label="Show a hint">💡 hint</button>
-    <button class="say" id="sayBtn" type="button" aria-label="Pronounce the Portuguese">🔊</button>
+    <button class="say" id="sayBtn" type="button" aria-label="Pronounce">🔊</button>
   </div>
   <div class="grade" id="grade">
     <button class="again" type="button" data-g="0">Again<small>back to box 1 · retry soon</small></button>
@@ -156,7 +156,7 @@ window.__BOOT=function(M,C){
   function setVar(id){VARIDX=varIdx(id); VAR=M.variants[VARIDX].id;}
   function activeVariant(){return M.variants[VARIDX]||M.variants[0]||{};}
   setVar(M.defaultVariant);
-  function T(s){return s.replace(/\{([^|{}]*)\|\|([^}]*)\}/g,function(m,a,b){return VARIDX===1?b:a;});}
+  function T(s){return s.replace(/\{([^{}]*\|\|[^{}]*)\}/g,function(m,body){var p=body.split('||');return p[Math.min(VARIDX,p.length-1)];});}
 
   /* --- speech (Web Speech API; silently absent if the browser has no PT voice) --- */
   var voices=[];
@@ -335,6 +335,9 @@ window.__BOOT=function(M,C){
     current=null; render(); save();
   });
   (function(){
+    /* the deck's language on the direction pills comes from the manifest, not a pt literal */
+    var L2=(M.ttsLang||'??').toUpperCase();
+    mpt.textContent=L2+' → EN'; men.textContent='EN → '+L2;
     for(var w2=1;w2<=maxW;w2++){var o=document.createElement('option');o.value=String(w2);o.textContent=String(w2);wk.appendChild(o);}
     var row=document.getElementById('varPills'), lbl=document.getElementById('varLabel');
     if(M.variants.length<2)return;

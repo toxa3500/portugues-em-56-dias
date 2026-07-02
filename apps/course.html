@@ -306,7 +306,7 @@ window.__BOOT=function(M){
   function setVar(id){VARIDX=varIdx(id); VAR=M.variants[VARIDX].id;}
   function activeVariant(){return M.variants[VARIDX]||M.variants[0]||{};}
   setVar(M.defaultVariant);
-  function T(s){return s.replace(/\{([^|{}]*)\|\|([^}]*)\}/g, function(m,a,b){return VARIDX===1?b:a;});}
+  function T(s){return s.replace(/\{([^{}]*\|\|[^{}]*)\}/g,function(m,body){var p=body.split('||');return p[Math.min(VARIDX,p.length-1)];});}
 
   /* ---- v2.1: device TTS (backup to ElevenReader) ---- */
   var voices=[];
@@ -330,7 +330,7 @@ window.__BOOT=function(M){
   /* ---- v2.1: answer checking ---- */
   function norm(s){s=String(s).toLowerCase();
     try{s=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');}catch(e){}
-    return s.replace(/[.,!?…·;:"“”'’()\-—–]/g,' ').replace(/\s+/g,' ').trim();}
+    return s.replace(/[.,!?¡¿…·;:"“”'’()\-—–]/g,' ').replace(/\s+/g,' ').trim();}
   function answerSet(a){
     var outAll=[], base=a.replace(/\([^)]*\)/g,' ');
     base.split(' / ').forEach(function(p){p=p.trim();if(p)outAll.push(p);});
@@ -448,7 +448,7 @@ window.__BOOT=function(M){
     return 'Dictation coach ('+langFull()+', '+PACK.stage.replace('{W}',String(wi+1+PACK.weekOffset))+'). Step 1: write me 5 NEW numbered dictation sentences using ONLY the material below — short and natural. Step 2: I will paste them into ElevenReader, listen WITHOUT reading, and type back what I hear. Step 3: compare my transcription with your originals, mark every difference, and explain the sound rule behind each mistake.\n\n=== MATERIAL I HAVE COVERED SO FAR ===\n'+weekHistory(wi)+'\n\nStay strictly within this material.';
   }
   function podPrompt(wi){
-    return 'Write me a brand-new 2-minute podcast episode ("'+(PACK.podName||'Episódio')+'") in '+langFull()+' at exactly my level ('+PACK.stage.replace('{W}',String(wi+1+PACK.weekOffset))+'). Style: warm spoken monologue, a little funny, short sentences, deliberate repetition of key structures, one or two rhetorical questions to me, and end with ONE preview word for the following week. Output ONLY the Portuguese text so I can paste it straight into ElevenReader. Use ONLY the material below.\n\n=== MATERIAL I HAVE COVERED SO FAR ===\n'+weekHistory(wi)+'\n\nStay strictly within this material.';
+    return 'Write me a brand-new 2-minute podcast episode ("'+(PACK.podName||'Episódio')+'") in '+langFull()+' at exactly my level ('+PACK.stage.replace('{W}',String(wi+1+PACK.weekOffset))+'). Style: warm spoken monologue, a little funny, short sentences, deliberate repetition of key structures, one or two rhetorical questions to me, and end with ONE preview word for the following week. Output ONLY the '+M.langName+' text so I can paste it straight into ElevenReader. Use ONLY the material below.\n\n=== MATERIAL I HAVE COVERED SO FAR ===\n'+weekHistory(wi)+'\n\nStay strictly within this material.';
   }
 
   // ---------- DATA: weeks 1–8 ----------
@@ -497,7 +497,7 @@ window.__BOOT=function(M){
         if(d.voc){out+='<div class="blk"><div class="bh">🔤 Vocabulary — tap a row to reveal · 🔊 to hear</div><div class="vgrid">';
           d.voc.forEach(function(v){out+='<div class="vrow" tabindex="0"><span class="pt">'+T(v[0])
             +' <button class="sayv" type="button" data-say="'+esc(T(stripHtml(v[0]))).replace(/"/g,'&quot;')+'" aria-label="Pronounce">🔊</button></span><span class="en">'+T(v[1])+'</span></div>';});
-          out+='</div><div class="vhint">Drill: go through twice hiding the English, once hiding the Portuguese (cover the left side).</div></div>';}
+          out+='</div><div class="vhint">Drill: go through twice hiding the English, once hiding the '+M.langName+' (cover the left side).</div></div>';}
         if(d.ex){out+='<div class="blk ex" data-ex="'+id+'"><div class="bh">✍️ Exercises — type your answer, Enter to check</div><ol>';
           d.ex.forEach(function(e){out+='<li>'+T(e[0])
             +' <span class="qa"><input class="ans" type="text" data-ans="'+esc(T(e[1])).replace(/"/g,'&quot;')+'" placeholder="type it…" aria-label="Your answer"><span class="mark"></span></span>'
@@ -509,12 +509,12 @@ window.__BOOT=function(M){
             +' <span class="a">→ '+T(e[1])+'</span></li>';});
           out+='</ol><div class="exscore"></div><button class="tgl" type="button" data-tglex="'+id+'t">Show answers</button></div>';}
         if(audioOf(d)){out+='<div class="blk listen"><div class="bh">🎧 Audio lesson — vocab flashcards + today\u2019s sentences</div>'
-          +'<div class="how2" style="margin-top:0">Each word is read Portuguese → English → Portuguese, then every key sentence twice. Listen AFTER the exercises (it contains the answers) — perfect for a walk or commute.</div>'
+          +'<div class="how2" style="margin-top:0">Each word is read '+M.langName+' → English → '+M.langName+', then every key sentence twice. Listen AFTER the exercises (it contains the answers) — perfect for a walk or commute.</div>'
           +'<button class="copy" type="button" data-copy="aud-'+id+'">Copy audio lesson for ElevenReader</button></div>';}
         if(d.lis){out+='<div class="blk listen"><div class="bh">🎧 ElevenReader text — day '+dnum+'</div><div class="txt">'+esc(T(d.lis))+'</div>'
           +'<button class="playtx" type="button" data-playtx="'+id+'">▶ Read aloud (device voice)</button>'
           +'<button class="copy" type="button" data-copy="lis-'+id+'">Copy for ElevenReader</button>'
-          +'<div class="how2">Paste into ElevenReader → choose a Portuguese voice → listen 2–3× → shadow line by line. The ▶ button is the instant device-voice version (click again to stop).</div></div>';}
+          +'<div class="how2">Paste into ElevenReader → choose a '+M.langName+' voice → listen 2–3× → shadow line by line. The ▶ button is the instant device-voice version (click again to stop).</div></div>';}
         if(d.spk){out+='<div class="blk speak"><div class="bh">🗣️ Speaking task</div>'+T(d.spk)+'</div>';}
         var prompt = buildPrompt(d);
         out+='<div class="blk claude"><div class="bh">🤖 Claude prompt — today\u2019s lesson + recap of everything so far, built in</div><div class="ptxt">'+esc(prompt)+'</div>'
@@ -746,8 +746,9 @@ window.__BOOT=function(M){
         if(c.project&&c.project!==PID)return;
         if(c.app!==PACK.inboxApp&&c.app!=='*')return;
         if(c.cmd==='markDays'&&c.days&&c.days.forEach){c.days.forEach(function(d){
-          var m=/^w(\d+)d(\d+)$/.exec(d);
-          if(m&&WEEKS[m[1]-1]&&WEEKS[m[1]-1].days[m[2]-1]){state.days[d]=true;touched=true;}});}
+          var m=/^w(\d+)d(\d+)$/.exec(d), w2=m?+m[1]:0, d2=m?+m[2]:0;
+          /* store the CANONICAL id — 'w01d1' must not create a phantom key beside 'w1d1' */
+          if(m&&WEEKS[w2-1]&&WEEKS[w2-1].days[d2-1]){state.days['w'+w2+'d'+d2]=true;touched=true;}});}
         else if(c.cmd==='setVariant'&&M.variants.some(function(v){return v.id===c.v;})){state.variant=c.v;touched=true;}
         else if(c.cmd==='setTheme'&&/^(auto|light|dark)$/.test(c.v||'')){try{localStorage.setItem('study-theme',c.v);}catch(e){}}
         else if(c.cmd==='setLevel'&&window.COURSE_PACKS&&window.COURSE_PACKS[c.v]){
@@ -768,6 +769,9 @@ window.__BOOT=function(M){
   loadState().then(function(){
     var t=applyInbox();
     if(inboxReload){if(t)saveState().then(function(){location.reload();});else location.reload();return;}
+    /* first visit to this level: inherit the variant already chosen elsewhere in the project */
+    if(!state.variant){try{var fv=JSON.parse(localStorage.getItem(M.keys.variantFallback)||'{}').variant;
+      if(fv&&M.variants.some(function(v){return v.id===fv;})){state.variant=fv;t=true;}}catch(e){}}
     setVar(state.variant || M.defaultVariant); rebuild(); if(t)saveState();
     /* consume a pending cross-level jump (set by the Today button before a level switch) */
     try{var jd=sessionStorage.getItem('study-jump');

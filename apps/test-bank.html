@@ -92,7 +92,7 @@ window.__BOOT=function(M,C){
   /* remember the variant choice; first visit inherits it from the main book's saved state */
   try{var _v=localStorage.getItem(M.keys.testVariant)||(JSON.parse(localStorage.getItem(M.keys.variantFallback)||'{}').variant);
     if(_v&&M.variants.some(function(v){return v.id===_v;}))setVar(_v);}catch(e){}
-  function T(s){return s.replace(/\{([^|{}]*)\|\|([^}]*)\}/g,function(m,a,b){return VARIDX===1?b:a;});}
+  function T(s){return s.replace(/\{([^{}]*\|\|[^{}]*)\}/g,function(m,body){var p=body.split('||');return p[Math.min(VARIDX,p.length-1)];});}
   function esc(x){return x.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 
   var PLACEMENT=C.placement;
@@ -136,9 +136,13 @@ window.__BOOT=function(M,C){
     else{
       var msg='Result: '+t.good+' / '+t.total;
       if(id==='place'){
-        var week=0, weeks=TESTS.length, perWeek=Math.max(1,Math.round(PLACEMENT.q.length/Math.max(1,weeks)));
-        for(var w=0;w<weeks;w++){var c=0;for(var qi=w*perWeek;qi<(w+1)*perWeek;qi++){if((SCORES.place||{})[qi]===1)c++;}
-          if(c<Math.ceil(perWeek*2/3)){week=w+1;break;}}
+        /* split the placement questions proportionally across the weekly blocks —
+           exact for 24/8 (3 per week, threshold 2) and sane for any other ratio */
+        var week=0, weeks=Math.max(1,TESTS.length), qn=PLACEMENT.q.length;
+        for(var w=0;w<weeks;w++){
+          var from=Math.round(w*qn/weeks), to=Math.round((w+1)*qn/weeks), c=0;
+          for(var qi=from;qi<to;qi++){if((SCORES.place||{})[qi]===1)c++;}
+          if(c<Math.ceil((to-from)*2/3)){week=w+1;break;}}
         msg+= week? ' → re-enter at WEEK '+week+', day 1.' : ' → all weeks solid! Continue where you left off (or take the final).';
       } else {
         msg+= t.good>=Math.ceil(t.total*0.8) ? ' — solid, move on! 🎉' : (t.good>=t.total/2?' — redo the two weakest days.':' — repeat the week (that IS progress).');

@@ -293,13 +293,15 @@ window.__BOOT=function(M){
     el('jBar').style.width=Math.round(jn/jTotal*100)+'%';
 
     /* --- test-score sparkline: tutor testScores + test-bank self-scores --- */
-    var pts=[], maxWk=Math.max(AP.weeks.length,8);
+    /* tutor scores are keyed by ABSOLUTE week, so scan up to the active pack's last week */
+    var pts=[], maxWk=Math.max(AP.weekOffset+AP.weeks.length,8);
     if(TP&&TP.testScores){for(var wk2=1;wk2<=maxWk;wk2++){var sc=TP.testScores[wk2]||TP.testScores[String(wk2)];
       if(sc){var mm=String(sc).match(/(\d+)\s*\/\s*(\d+)/); if(mm)pts.push({x:wk2,pct:100*mm[1]/mm[2],lbl:'W'+wk2});}}}
     if(!pts.length){
-      var tb=ls(M.keys.testScores);
+      var tb=ls(M.keys.testScores), TB=(window.STUDY_CONTENT||{}).tests||null;
       if(tb){for(var wk3=1;wk3<=maxWk;wk3++){var o=tb['t'+wk3]; if(o){var g=0,dn=0;for(var qq in o){dn++;if(o[qq]===1)g++;}
-        if(dn>=10)pts.push({x:wk3,pct:100*g/dn,lbl:'W'+wk3});}}}
+        var need=10; if(TB&&TB.tests){TB.tests.forEach(function(t2){if(t2.w===wk3)need=t2.q.length;});}
+        if(dn>=need)pts.push({x:wk3,pct:100*g/dn,lbl:'W'+wk3});}}}
     }
     var sl=el('sparkline');
     if(pts.length>=2){
@@ -314,9 +316,9 @@ window.__BOOT=function(M){
     } else { sl.hidden=true; }
 
     /* --- footer + empty-state note --- */
-    var variant=(s&&s.variant)||(f&&f.variant)||null, vdef=null;
-    (M.variants||[]).forEach(function(v){if(v.id===variant)vdef=v;});
-    el('foot').innerHTML='Variant: <b>'+(vdef?vdef.label:(M.variants&&M.variants.length>1?'not chosen yet — pick it in the book':(M.variants[0]||{}).label||'—'))+'</b>'
+    var variant=(s&&s.variant)||(f&&f.variant)||null, vdef=null, VARS=M.variants||[];
+    VARS.forEach(function(v){if(v.id===variant)vdef=v;});
+    el('foot').innerHTML='Variant: <b>'+(vdef?vdef.label:(VARS.length>1?'not chosen yet — pick it in the book':(VARS[0]||{}).label||'—'))+'</b>'
       +' · App cards read this browser’s saved data live; the tutor card reads the project’s progress-data.js, which Claude Code refreshes after every session.';
     if(!s&&!f&&!j){
       var note=el('note');note.hidden=false;
@@ -360,6 +362,7 @@ window.__BOOT=function(M){
     var keys=[];
     for(var k in (M.keys||{}))keys.push(M.keys[k]);
     for(var lv in (window.COURSE_PACKS||{}))keys.push(window.COURSE_PACKS[lv].storageKey);
+    (M.levels||[]).forEach(function(l){if(l.gate&&l.gate.overrideKey)keys.push(l.gate.overrideKey);});
     keys.push('study-active-project','study-theme','study-inbox-applied');
     return keys.filter(function(x,i){return x&&keys.indexOf(x)===i;});
   }
@@ -439,14 +442,19 @@ window.__sparks=function(x,y){
   inject(BASE+proj.dir+'/manifest.js',function(ok){
     var M=(window.STUDY_MANIFESTS||{})[proj.id];
     if(!ok||!M){document.getElementById('note').hidden=false;document.getElementById('note').textContent='Project "'+proj.id+'" is missing '+proj.dir+'/manifest.js';return;}
-    var list=[];
+    var apps=M.apps||{}, list=[];
     (M.levels||[]).forEach(function(lv){list.push(proj.dir+'/'+lv.file);});
-    if((M.apps.journal||{}).file)list.push(proj.dir+'/'+M.apps.journal.file);
+    if((apps.journal||{}).file)list.push(proj.dir+'/'+apps.journal.file);
+    if((apps.tests||{}).file)list.push(proj.dir+'/'+apps.tests.file);
     list.push(proj.dir+'/progress-data.js');
-    var n=0;
+    var n=0, failed=[];
     (function next(){
-      if(n>=list.length){window.__BOOT(M);return;}
-      inject(BASE+list[n++],function(){next();});
+      if(n>=list.length){
+        if(failed.length){var nt=document.getElementById('note');nt.hidden=false;
+          nt.textContent='Some project files failed to load ('+failed.join(', ')+') — the cards and the sync bundle may be incomplete.';}
+        window.__BOOT(M);return;}
+      var f2=list[n++];
+      inject(BASE+f2,function(ok2){if(!ok2)failed.push(f2);next();});
     })();
   });
 })();

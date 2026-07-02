@@ -121,6 +121,7 @@ window.__BOOT=function(M,C){
     if(meta.h)hEl.textContent=meta.h; if(meta.sub)sEl.textContent=meta.sub;
     if(!(C[key]||[]).length){hEl.style.display='none';sEl.style.display='none';gEl.style.display='none';}
   });
+  document.getElementById('varLabel').textContent=M.variantLabel||'Variant';
   // Variant token {a||b}: a = variants[0], b = variants[1] (manifest order is load-bearing)
   var VARIDX=0, VAR=(M.variants[0]||{}).id;
   function varIdx(id){for(var i=0;i<M.variants.length;i++){if(M.variants[i].id===id)return i;}return 0;}
@@ -130,7 +131,7 @@ window.__BOOT=function(M,C){
   /* remember the variant choice; first visit inherits it from the main book's saved state */
   try{var _v=localStorage.getItem(M.keys.listeningVariant)||(JSON.parse(localStorage.getItem(M.keys.variantFallback)||'{}').variant);
     if(_v&&M.variants.some(function(v){return v.id===_v;}))setVar(_v);}catch(e){}
-  function T(s){return s.replace(/\{([^|{}]*)\|\|([^}]*)\}/g,function(m,a,b){return VARIDX===1?b:a;});}
+  function T(s){return s.replace(/\{([^{}]*\|\|[^{}]*)\}/g,function(m,body){var p=body.split('||');return p[Math.min(VARIDX,p.length-1)];});}
   function esc(x){return x.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 
   /* ---- v2.1: device TTS ---- */
@@ -172,16 +173,16 @@ window.__BOOT=function(M,C){
     if(good===ki.length&&window.__sparks)window.__sparks();}
 
   // ---------- 1. PRONUNCIATION ----------
-  var PRON=C.pron;
+  var PRON=C.pron||[];
 
   // ---------- 2. STORIES ----------
-  var STORIES=C.stories;
+  var STORIES=C.stories||[];
 
   // ---------- 3. DICTATION TRACKS ----------
-  var DICT=C.dict;
+  var DICT=C.dict||[];
 
   // ---------- 4. TRAVEL PHRASEBOOK ----------
-  var TRAVEL=C.travel;
+  var TRAVEL=C.travel||[];
 
   // ---------- render ----------
   function copyText(btn, txt){
@@ -215,7 +216,7 @@ window.__BOOT=function(M,C){
     document.getElementById('dict').innerHTML=h;
     h='';
     TRAVEL.forEach(function(s,i){
-      h+='<div class="box"><h3>'+s.h+'</h3><table><tr><th>Portuguese</th><th>English</th></tr>';
+      h+='<div class="box"><h3>'+s.h+'</h3><table><tr><th>'+M.langName+'</th><th>English</th></tr>';
       s.rows.forEach(function(r){h+='<tr><td class="pt">'+esc(T(r[0]))+'</td><td>'+esc(r[1])+'</td></tr>';});
       h+='</table><button class="copy" data-c="trav-'+i+'">Copy listening version (each phrase ×2)</button></div>';});
     document.getElementById('travel').innerHTML=h;

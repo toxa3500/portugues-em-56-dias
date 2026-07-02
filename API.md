@@ -110,8 +110,8 @@ window.CLAUDE_INBOX = {
   commands: [
     { app: "book",       cmd: "markDays",  days: ["w1d1","w1d2"], project: "pt" },
     { app: "book",       cmd: "setVariant", v: "br",  project: "pt" },   // a variant id from the manifest
-    { app: "flashcards", cmd: "unlockWeek", wk: 2,    project: "pt" },
-    { app: "flashcards", cmd: "seedDay",    day: 8,   project: "pt" },   // move a day's cards into box 1, due now
+    { app: "flashcards", cmd: "unlockWeek", wk: 2,    project: "pt" },   // SETS "my week" (absolute, can lower it)
+    { app: "flashcards", cmd: "seedDay",    day: 8,   project: "pt" },   // seed a day's UNSEEN cards into box 1, due now (graded cards keep their box)
     { app: "*",          cmd: "setTheme",   v: "dark" },                 // auto | light | dark (global)
     { app: "*",          cmd: "setLevel",   v: "a2",  project: "pt" },   // switch the book's course level (auto-unlocks gated levels)
     { app: "*",          cmd: "setProject", v: "es" },                   // switch the WHOLE SUITE's active project
@@ -121,11 +121,12 @@ window.CLAUDE_INBOX = {
 ```
 
 Support matrix (tags come from each manifest's `apps.*.tag`):
-- `book` (the course engine; tag is the ACTIVE pack's `inboxApp` — pt: `book` for A1, `a2` for A2): `markDays` (validated against the pack's real weeks/days), `setVariant`, `setLevel`, `resetApp`.
-- `flashcards`: `unlockWeek` (≤ deck's max week), `seedDay` (≤ deck's max day), `setVariant`, `resetApp`.
-- `journal`: `setVariant`, `resetApp`.
+- `book` (the course engine; tag is the ACTIVE pack's `inboxApp` — pt: `book` for A1, `a2` for A2): `markDays` (ids are validated against the pack's real weeks/days and stored canonically — `w01d1` counts as `w1d1`), `setVariant`, `setLevel`, `resetApp` (clears variant, days, open weeks, and typed-test scores).
+- `flashcards`: `unlockWeek` (≤ deck's max week), `seedDay` (≤ deck's max day), `setVariant`, `resetApp` (clears SRS state and "my week"; keeps variant/direction/sound).
+- `journal`: `setVariant`, `resetApp` (clears done flags and texts; keeps variant).
 - `listening`: `setVariant`, `resetApp` (clears the saved variant).
-- `tests`: `setVariant`, `resetApp` (clears self-scores).
+- `tests`: `setVariant`, `resetApp` (clears self-scores; keeps variant).
+- `grammar`: `setTheme`, `setProject` only (the page has no other state).
 - `dash`: `setTheme`, `setProject`.
 - `setTheme` and `setProject` with `app:"*"` are honored by every page. Unknown commands/apps are ignored silently. Commands take effect the next time the student opens the app.
 
@@ -133,7 +134,7 @@ Support matrix (tags come from each manifest's `apps.*.tag`):
 
 ## 5. Sync bundle (apps → Claude Code)
 
-The dashboard's **"📋 Copy sync bundle for Claude"** button copies a JSON snapshot of the ACTIVE project's keys (manifest `keys` values + every course pack's `storageKey`) plus the three globals:
+The dashboard's **"📋 Copy sync bundle for Claude"** button copies a JSON snapshot of the ACTIVE project's keys (manifest `keys` values + every course pack's `storageKey` + every level's `gate.overrideKey`) plus the three globals:
 
 ```
 sync apps
@@ -150,7 +151,7 @@ Only keys that exist in localStorage appear. CLAUDE.md's **"sync apps"** command
 
 ## 6. Conventions
 
-- **Variant tokens:** content strings may contain `{a||b}`; resolved at render time by each engine's `T()` — branch `a` = `variants[0]`, branch `b` = `variants[1]` in the manifest. **Variant array order is load-bearing.** Single-variant projects use no tokens and their variant pill row is hidden.
+- **Variant tokens:** content strings may contain `{a||b}` (or `{a||b||c…}` for more variants); resolved at render time by each engine's `T()` — branch N = `variants[N]` in the manifest, and a variant index past the last branch clamps to the last branch. **Variant array order is load-bearing.** Single-variant projects use no tokens and their variant pill row is hidden.
 - **Flashcards deck rule:** `{w,d,pt,en,img?,ex:{t,d}}` per card (`pt` = target-language field name for historic reasons); `ex.t` must only use material from days ≤ the card's `d`; array order is load-bearing (state keyed by index, per project).
 - **TTS:** engines use the Web Speech API; the exact voice comes from the active variant's `ttsLocale`, with a prefix fallback on the manifest's `ttsLang`. All TTS degrades to hidden/no-op when unavailable.
 - **Theme:** pages read `study-theme` before first paint (`html.dark` carries the dark tokens); the pre-paint snippet migrates `portuguese-theme` once.
@@ -208,7 +209,7 @@ STUDY_CONTENT.journal    = { eyebrow, h1em, sub, weekLen:7, prompts:[[prompt,mod
 STUDY_CONTENT.listening  = { eyebrow, h1em, sub, dictPerfect, travelIntro,
                              sections:{pron:{h,sub},stories:{…},dict:{…},travel:{…}},
                              pron:[{h,why,t}…], stories:[{w,h,t}…], dict:[{h,t,k}…],    // k = digit-checkable key
-                             travel:[{h,rows:[[l2,en]…]}…] };                            // empty array → section hidden
+                             travel:[{h,rows:[[l2,en]…]}…] };                            // empty or OMITTED array → section hidden
 STUDY_CONTENT.tests      = { eyebrow, h1em, sub, placement:{h,why,q:[[q,a]…],score}|null,
                              tests:[{w,q:[[q,a]…]}…], final:{h,why,q}|null };            // null → block omitted
 STUDY_CONTENT.grammar    = { eyebrow, h1em, sub, html:`…verbatim <section> blocks…` };
