@@ -23,6 +23,11 @@ header.hero{padding:38px 0 8px}
 h1{font-family:var(--display);font-weight:900;font-size:clamp(27px,5.5vw,44px);margin:.2em 0 .25em}
 h1 em{color:var(--cobalt-ink)}
 p.lede{color:var(--ink2);max-width:62ch;margin:0 0 14px}
+.pillrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.plbl{font-size:12px;font-weight:700;color:var(--ink2)}
+.pill{font-family:var(--body);font-size:13px;font-weight:600;padding:7px 13px;border-radius:999px;cursor:pointer;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.pill.on{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.pill:focus-visible{outline:3px solid var(--tram);outline-offset:2px}
 .note{border:1.5px solid var(--line);border-left:5px solid var(--tram);background:var(--card);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--ink2);margin:10px 0}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:18px}
 .card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px 18px}
@@ -80,15 +85,16 @@ html.dark{--paper:#0B1B2E;--card:#102540;--ink:#E8F0F8;--ink2:#B8CCE0;--muted:#7
 .spark{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:999;animation:sparkfall .9s ease-out forwards;}
 @keyframes sparkfall{to{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0;}}
 </style>
-<script>try{var _t=localStorage.getItem('portuguese-theme');if(_t==='dark'||(_t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.className+=' dark';}catch(e){}</script>
+<script>try{var _t=localStorage.getItem('study-theme');if(_t==null){_t=localStorage.getItem('portuguese-theme');if(_t!=null)localStorage.setItem('study-theme',_t);}if(_t==='dark'||(_t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.className+=' dark';}catch(e){}</script>
 </head>
 <body>
 <div class="tile-strip" id="tileStrip" aria-hidden="true"></div>
 <div class="wrap">
   <header class="hero">
-    <div class="eyebrow">Português em 56 dias · study hub</div>
+    <div class="eyebrow" id="hdEyebrow">Português em 56 dias · study hub</div>
     <h1>Mission <em>Control</em></h1>
-    <p class="lede">Your whole Portuguese project at a glance: the tutor's log from Claude Code, the book panel, flashcards, and the writing journal. It refreshes live — tick a day in the book in another tab and watch this page follow.</p>
+    <p class="lede" id="hdLede">Your whole Portuguese project at a glance: the tutor's log from Claude Code, the book panel, flashcards, and the writing journal. It refreshes live — tick a day in the book in another tab and watch this page follow.</p>
+    <div class="pillrow"><span class="plbl">Language</span><span id="projPills" style="display:contents"></span><span class="plbl" id="projNote" hidden></span></div>
     <div class="note" id="note" hidden></div>
     <button id="syncBtn" type="button" title="Copies every app's saved data as JSON — paste it into Claude Code after 'sync apps'">📋 Copy sync bundle for Claude</button>
   </header>
@@ -117,7 +123,7 @@ html.dark{--paper:#0B1B2E;--card:#102540;--ink:#E8F0F8;--ink2:#B8CCE0;--muted:#7
             <circle class="prog" id="ringProg" cx="46" cy="46" r="38" fill="none" stroke-width="9"
               stroke-linecap="round" transform="rotate(-90 46 46)"/>
             <text id="ringNum" x="46" y="46" text-anchor="middle" dominant-baseline="central">0</text>
-            <text class="sm" x="46" y="62" text-anchor="middle">of 56</text>
+            <text class="sm" id="ringOf" x="46" y="62" text-anchor="middle">of 56</text>
           </svg>
         </div>
         <div style="flex:1">
@@ -142,7 +148,7 @@ html.dark{--paper:#0B1B2E;--card:#102540;--ink:#E8F0F8;--ink2:#B8CCE0;--muted:#7
     <article class="card">
       <h2>✏️ Writing journal</h2>
       <div class="statrow">
-        <div class="stat"><div class="v" id="jDone">–</div><div class="l">of 56 prompts</div></div>
+        <div class="stat"><div class="v" id="jDone">–</div><div class="l" id="jTotalLbl">of 56 prompts</div></div>
         <div class="stat"><div class="v" id="jWords">–</div><div class="l">words written</div></div>
       </div>
       <div class="bar"><div class="fill" id="jBar"></div></div>
@@ -157,24 +163,32 @@ html.dark{--paper:#0B1B2E;--card:#102540;--ink:#E8F0F8;--ink2:#B8CCE0;--muted:#7
   </section>
 
   <h2 class="sec">Your library</h2>
-  <section class="links">
-    <a class="app" href="apps/portuguese-course.html"><b>📘 The Course Book — A1 + A2</b><span>one engine, swappable study packs; A2 unlocks after A1</span></a>
-    <a class="app" href="apps/portuguese-flashcards.html"><b>🃏 Flashcards</b><span>swipe, listen, hint — spaced repetition</span></a>
-    <a class="app" href="apps/portuguese-writing-journal.html"><b>✏️ Writing journal</b><span>write in-app, send weeks to Claude</span></a>
-    <a class="app" href="apps/portuguese-listening-lab.html"><b>🎧 Listening lab</b><span>play drills aloud + auto-checked dictations</span></a>
-    <a class="app" href="apps/portuguese-grammar-compendium.html"><b>📖 Grammar compendium</b><span>every rule on one printable page</span></a>
-    <a class="app" href="apps/portuguese-test-bank.html"><b>🧪 Test bank</b><span>tap-to-score tests + placement advisor</span></a>
-  </section>
+  <section class="links" id="appLinks"></section>
 
   <footer id="foot"></footer>
 </div>
 
-<script src="projects/pt/progress-data.js"></script>
+<script src="projects/registry.js"></script>
 <script src="claude-inbox.js"></script>
 <script>
-(function(){
+window.__BOOT=function(M){
+  var PID=M.id;
   function ls(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}}
   function el(id){return document.getElementById(id)}
+
+  /* hero + app library from the manifest */
+  el('hdEyebrow').textContent=(M.dash&&M.dash.eyebrow)||'';
+  if(M.dash&&M.dash.lede)el('hdLede').textContent=M.dash.lede;
+  var HREFS={course:'apps/course.html',flashcards:'apps/flashcards.html',journal:'apps/journal.html',
+             listening:'apps/listening-lab.html',grammar:'apps/grammar.html',tests:'apps/test-bank.html'};
+  (function(){
+    var h='';
+    ['course','flashcards','journal','listening','grammar','tests'].forEach(function(k){
+      var a=(M.apps||{})[k]; if(!a||!a.tile)return;
+      h+='<a class="app" href="'+HREFS[k]+'"><b>'+a.tile.icon+' '+a.tile.title+'</b><span>'+a.tile.desc+'</span></a>';
+    });
+    el('appLinks').innerHTML=h;
+  })();
 
   /* decorative azulejo strip + week tiles (same motif family as the book) */
   function tileSVG(stroke){return '<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" fill="none">'
@@ -216,34 +230,45 @@ html.dark{--paper:#0B1B2E;--card:#102540;--ink:#E8F0F8;--ink2:#B8CCE0;--muted:#7
     }
 
     /* --- course book (level-aware: shows the ACTIVE study pack's progress) --- */
-    var lvl='a1'; try{if(localStorage.getItem('portuguese-active-level')==='a2')lvl='a2';}catch(e){}
-    var wOff=(lvl==='a2')?8:0;
-    var s=ls(lvl==='a2'?'portuguese-study-plan-a2':'portuguese-study-plan-v3'), days=(s&&s.days)||{};
+    var PACKS=window.COURSE_PACKS||{};
+    var lvl=(M.levels[0]||{}).id;
+    try{var _lv=localStorage.getItem(M.keys.activeLevel);if(_lv&&PACKS[_lv])lvl=_lv;}catch(e){}
+    var AP=PACKS[lvl]||{weeks:[],totalDays:56,weekOffset:0,storageKey:''};
+    function daysDone(pack){var st=ls(pack.storageKey),n=0;if(st&&st.days){for(var k in st.days){if(st.days[k])n++;}}return n;}
+    var s=ls(AP.storageKey), days=(s&&s.days)||{};
     var doneDays=0, weeksDone=0, tiles='';
-    for(var w=1;w<=8;w++){
-      var all=true;
-      for(var d=1;d<=7;d++){ if(days['w'+w+'d'+d]) doneDays++; else all=false; }
+    AP.weeks.forEach(function(wk,wi){
+      var w=wi+1, all=true;
+      for(var d=1;d<=wk.days.length;d++){ if(days['w'+w+'d'+d]) doneDays++; else all=false; }
       if(all)weeksDone++;
-      tiles+='<div class="tile'+(all?' done':'')+'">'+tileSVG(all?'#17497E':'#B9CFE4')+'<span>'+(w+wOff)+'</span></div>';
-    }
+      tiles+='<div class="tile'+(all?' done':'')+'">'+tileSVG(all?'#17497E':'#B9CFE4')+'<span>'+(w+AP.weekOffset)+'</span></div>';
+    });
     el('tiles').innerHTML=tiles;
     el('ringNum').textContent=doneDays;
-    el('ringProg').setAttribute('stroke-dashoffset',RING_C*(1-doneDays/56));
-    el('bookCount').textContent='Level '+lvl.toUpperCase()+': '+(s?(weeksDone+' of 8 weeks'+(doneDays===56?' — parabéns! 🎉':'')):'no data yet — open the book and tick your first day.');
-    /* the other level's status line */
-    var a1s=ls('portuguese-study-plan-v3'), a1n=0; if(a1s&&a1s.days){for(var k1 in a1s.days){if(a1s.days[k1])a1n++;}}
-    var a2s=ls('portuguese-study-plan-a2'), a2n=0; if(a2s&&a2s.days){for(var k2 in a2s.days){if(a2s.days[k2])a2n++;}}
-    var a2open=false; try{a2open=(a1n>=56)||localStorage.getItem('portuguese-a2-unlocked')==='1';}catch(e){}
-    el('a2line').hidden=false;
-    el('a2line').textContent=(lvl==='a1')
-      ? ('A2 study pack: '+(a2open?(a2n>0?a2n+' of 56 days done.':'unlocked — waiting for you.'):'🔒 unlocks when the A1 panel is complete.'))
-      : ('A1 study pack: '+a1n+' of 56 days done.');
-    if(doneDays===56&&lvl==='a1'){
-      try{if(!localStorage.getItem('portuguese-dash-56')){localStorage.setItem('portuguese-dash-56','1');if(window.__sparks)window.__sparks();}}catch(e){}
+    el('ringOf').textContent='of '+AP.totalDays;
+    el('ringProg').setAttribute('stroke-dashoffset',RING_C*(1-doneDays/(AP.totalDays||1)));
+    el('bookCount').textContent='Level '+(AP.level||lvl.toUpperCase())+': '+(s?(weeksDone+' of '+AP.weeks.length+' weeks'+(doneDays===AP.totalDays?' — complete! 🎉':'')):'no data yet — open the book and tick your first day.');
+    /* the other levels' status line */
+    var others=[];
+    M.levels.forEach(function(lv){
+      if(lv.id===lvl||!PACKS[lv.id])return;
+      var P2=PACKS[lv.id], n=daysDone(P2);
+      if(lv.gate){
+        var open=false;
+        try{open=(PACKS[lv.gate.prev]&&daysDone(PACKS[lv.gate.prev])>=PACKS[lv.gate.prev].totalDays)||localStorage.getItem(lv.gate.overrideKey)==='1';}catch(e){}
+        others.push(P2.level+' study pack: '+(open?(n>0?n+' of '+P2.totalDays+' days done.':'unlocked — waiting for you.'):'🔒 unlocks when the previous panel is complete.'));
+      }else{
+        others.push(P2.level+' study pack: '+n+' of '+P2.totalDays+' days done.');
+      }
+    });
+    el('a2line').hidden=!others.length;
+    el('a2line').textContent=others.join(' · ');
+    if(doneDays===AP.totalDays&&lvl===(M.levels[0]||{}).id){
+      try{if(!localStorage.getItem(M.keys.dashCelebrated)){localStorage.setItem(M.keys.dashCelebrated,'1');if(window.__sparks)window.__sparks();}}catch(e){}
     }
 
     /* --- flashcards --- */
-    var f=ls('portuguese-flashcards-v1');
+    var f=ls(M.keys.flashcards);
     if(f&&f.cards){
       var now=Date.now(),due=0,learn=0,known=0;
       for(var i2 in f.cards){var c=f.cards[i2];if(!c)continue;
@@ -258,20 +283,22 @@ html.dark{--paper:#0B1B2E;--card:#102540;--ink:#E8F0F8;--ink2:#B8CCE0;--muted:#7
     }
 
     /* --- journal --- */
-    var j=ls('portuguese-writing-journal-v1'),jn=0,jw=0;
+    var JC=(window.STUDY_CONTENT||{}).journal||null, jTotal=(JC&&JC.prompts&&JC.prompts.length)||56;
+    var j=ls(M.keys.journal),jn=0,jw=0;
     if(j&&j.done){for(var q in j.done){if(j.done[q])jn++;}}
     if(j&&j.texts){for(var q2 in j.texts){var tx=(j.texts[q2]||'').trim();if(tx)jw+=tx.split(/\s+/).length;}}
     el('jDone').textContent=jn;
+    el('jTotalLbl').textContent='of '+jTotal+' prompts';
     el('jWords').textContent=jw;
-    el('jBar').style.width=Math.round(jn/56*100)+'%';
+    el('jBar').style.width=Math.round(jn/jTotal*100)+'%';
 
     /* --- test-score sparkline: tutor testScores + test-bank self-scores --- */
-    var pts=[];
-    if(TP&&TP.testScores){for(var wk2=1;wk2<=8;wk2++){var sc=TP.testScores[wk2]||TP.testScores[String(wk2)];
+    var pts=[], maxWk=Math.max(AP.weeks.length,8);
+    if(TP&&TP.testScores){for(var wk2=1;wk2<=maxWk;wk2++){var sc=TP.testScores[wk2]||TP.testScores[String(wk2)];
       if(sc){var mm=String(sc).match(/(\d+)\s*\/\s*(\d+)/); if(mm)pts.push({x:wk2,pct:100*mm[1]/mm[2],lbl:'W'+wk2});}}}
     if(!pts.length){
-      var tb=ls('portuguese-test-bank-scores');
-      if(tb){for(var wk3=1;wk3<=8;wk3++){var o=tb['t'+wk3]; if(o){var g=0,dn=0;for(var qq in o){dn++;if(o[qq]===1)g++;}
+      var tb=ls(M.keys.testScores);
+      if(tb){for(var wk3=1;wk3<=maxWk;wk3++){var o=tb['t'+wk3]; if(o){var g=0,dn=0;for(var qq in o){dn++;if(o[qq]===1)g++;}
         if(dn>=10)pts.push({x:wk3,pct:100*g/dn,lbl:'W'+wk3});}}}
     }
     var sl=el('sparkline');
@@ -287,9 +314,10 @@ html.dark{--paper:#0B1B2E;--card:#102540;--ink:#E8F0F8;--ink2:#B8CCE0;--muted:#7
     } else { sl.hidden=true; }
 
     /* --- footer + empty-state note --- */
-    var variant=(s&&s.variant)||(f&&f.variant)||null;
-    el('foot').innerHTML='Variant: <b>'+(variant==='eu'?'🇵🇹 European':variant==='br'?'🇧🇷 Brazilian':'not chosen yet — pick it in the book')+'</b>'
-      +' · App cards read this browser’s saved data live; the tutor card reads progress-data.js, which Claude Code refreshes after every session.';
+    var variant=(s&&s.variant)||(f&&f.variant)||null, vdef=null;
+    (M.variants||[]).forEach(function(v){if(v.id===variant)vdef=v;});
+    el('foot').innerHTML='Variant: <b>'+(vdef?vdef.label:(M.variants&&M.variants.length>1?'not chosen yet — pick it in the book':(M.variants[0]||{}).label||'—'))+'</b>'
+      +' · App cards read this browser’s saved data live; the tutor card reads the project’s progress-data.js, which Claude Code refreshes after every session.';
     if(!s&&!f&&!j){
       var note=el('note');note.hidden=false;
       note.textContent='No saved app data found in this browser. Open the apps from this page (same browser every time) and their progress will appear here. Tip: Chrome or Edge share saved data across all local pages; Firefox keeps each file separate.';
@@ -302,42 +330,70 @@ html.dark{--paper:#0B1B2E;--card:#102540;--ink:#E8F0F8;--ink2:#B8CCE0;--muted:#7
   window.addEventListener('focus',refresh);
 
   /* ---- Claude Code bridge (API.md §4–5) ---- */
+  function loadSeen(){
+    var seen=null;
+    try{seen=JSON.parse(localStorage.getItem('study-inbox-applied')||'null');}catch(e){}
+    if(seen)return seen;
+    seen={};
+    try{var old=JSON.parse(localStorage.getItem('portuguese-inbox-applied')||'{}')||{};
+      for(var k in old){var p=k.split(':'); seen[p.length===2?(p[0]+':pt:'+p[1]):k]=old[k];}}catch(e){}
+    return seen;
+  }
   try{var box=window.CLAUDE_INBOX;
-    if(box&&box.id){var seen=JSON.parse(localStorage.getItem('portuguese-inbox-applied')||'{}')||{};
-      if(!seen[box.id+':dash']){
+    if(box&&box.id&&(box.commands||[]).length){var seen=loadSeen();
+      if(!seen[box.id+':'+PID+':dash']){
+        var reload=false;
         (box.commands||[]).forEach(function(c){
-          if((c.app==='*'||c.app==='dash')&&c.cmd==='setTheme'&&/^(auto|light|dark)$/.test(c.v||''))
-            try{localStorage.setItem('portuguese-theme',c.v)}catch(e){}
+          if(c.project&&c.project!==PID)return;
+          if(c.app!=='*'&&c.app!=='dash')return;
+          if(c.cmd==='setTheme'&&/^(auto|light|dark)$/.test(c.v||'')){try{localStorage.setItem('study-theme',c.v)}catch(e){}}
+          else if(c.cmd==='setProject'&&c.v&&(window.STUDY_PROJECTS||[]).some(function(p){return p.id===c.v;})){
+            try{localStorage.setItem('study-active-project',c.v);}catch(e){}
+            if(c.v!==PID)reload=true;}
         });
-        seen[box.id+':dash']=new Date().toISOString().slice(0,10);
-        localStorage.setItem('portuguese-inbox-applied',JSON.stringify(seen));}}}catch(e){}
+        seen[box.id+':'+PID+':dash']=new Date().toISOString().slice(0,10);
+        localStorage.setItem('study-inbox-applied',JSON.stringify(seen));
+        if(reload){location.reload();}}}}catch(e){}
 
-  var SYNC_KEYS=['portuguese-study-plan-v3','portuguese-study-plan-a2','portuguese-flashcards-v1',
-    'portuguese-writing-journal-v1','portuguese-test-bank-scores','portuguese-test-bank-variant',
-    'portuguese-listening-lab-variant','portuguese-theme','portuguese-inbox-applied',
-    'portuguese-active-level','portuguese-a2-unlocked'];
-  document.getElementById('syncBtn').addEventListener('click',function(){
-    var out={exported:new Date().toISOString(),bundle:{}};
-    SYNC_KEYS.forEach(function(k){try{var v=localStorage.getItem(k);
+  /* sync bundle: the active project's keys + course pack stores + globals (API.md §5) */
+  function syncKeys(){
+    var keys=[];
+    for(var k in (M.keys||{}))keys.push(M.keys[k]);
+    for(var lv in (window.COURSE_PACKS||{}))keys.push(window.COURSE_PACKS[lv].storageKey);
+    keys.push('study-active-project','study-theme','study-inbox-applied');
+    return keys.filter(function(x,i){return x&&keys.indexOf(x)===i;});
+  }
+  function makeBundle(){
+    var out={exported:new Date().toISOString(),project:PID,bundle:{}};
+    syncKeys().forEach(function(k){try{var v=localStorage.getItem(k);
       if(v!=null){try{out.bundle[k]=JSON.parse(v);}catch(e){out.bundle[k]=v;}}}catch(e){}});
-    var txt='sync apps\n```json\n'+JSON.stringify(out,null,2)+'\n```';
+    return out;
+  }
+  document.getElementById('syncBtn').addEventListener('click',function(){
+    var txt='sync apps\n```json\n'+JSON.stringify(makeBundle(),null,2)+'\n```';
     var btn=this;
     function ok(){btn.textContent='✓ Copied — paste it into Claude Code';setTimeout(function(){btn.textContent='📋 Copy sync bundle for Claude';},2200);}
     function fb(){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok();}catch(e){}document.body.removeChild(ta);}
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,fb);}else{fb();}
   });
-})();
+  /* headless-verification hook: index.html#sync-debug renders the bundle (API.md §5) */
+  if(location.hash==='#sync-debug'){
+    var dbg=el('note'); dbg.hidden=false;
+    dbg.innerHTML='<pre style="white-space:pre-wrap;font-size:11px" id="syncDebug"></pre>';
+    document.getElementById('syncDebug').textContent=JSON.stringify(makeBundle(),null,1);
+  }
+};
 </script>
 <script>
 (function(){
-  function pref(){try{return localStorage.getItem('portuguese-theme')||'auto'}catch(e){return 'auto'}}
+  function pref(){try{return localStorage.getItem('study-theme')||'auto'}catch(e){return 'auto'}}
   function icon(t){return t==='dark'?'🌙':(t==='light'?'☀️':'🌗');}
   var btn=document.createElement('button');btn.id='themeBtn';btn.type='button';btn.setAttribute('aria-label','Switch color theme');
   document.body.appendChild(btn);
   function apply(){var t=pref(),dark=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.classList.toggle('dark',dark);btn.textContent=icon(t);btn.title='Theme: '+t+' (click to change)';}
   btn.addEventListener('click',function(){var t=pref(),next=t==='auto'?'dark':(t==='dark'?'light':'auto');
-    try{localStorage.setItem('portuguese-theme',next)}catch(e){}apply();});
+    try{localStorage.setItem('study-theme',next)}catch(e){}apply();});
   if(window.matchMedia){try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',apply)}catch(e){}}
   apply();
 })();
@@ -355,6 +411,45 @@ window.__sparks=function(x,y){
     document.body.appendChild(s);
     setTimeout((function(el2){return function(){if(el2.parentNode)el2.parentNode.removeChild(el2)}})(s),1400);}
 };
+</script>
+<script>
+/* ---- project loader (architecture: API.md §0/§7) ----
+   Dashboard needs: manifest + every course level file (COURSE_PACKS for the book card)
+   + the journal content file (prompt total) + the project's progress-data.js. */
+(function(){
+  var BASE='';
+  var pid='pt'; try{pid=localStorage.getItem('study-active-project')||'pt';}catch(e){}
+  var REG=window.STUDY_PROJECTS||[], proj=null;
+  for(var i=0;i<REG.length;i++){if(REG[i].id===pid)proj=REG[i];}
+  var pnote=document.getElementById('projNote');
+  if(!proj&&REG.length){proj=REG[0];
+    if(pnote){pnote.hidden=false;pnote.textContent='Project "'+pid+'" not found — showing '+proj.name+'.';}}
+  if(!proj){document.getElementById('note').hidden=false;document.getElementById('note').textContent='No study projects registered — projects/registry.js is empty.';return;}
+  var box=document.getElementById('projPills');
+  REG.forEach(function(p){
+    var b=document.createElement('button'); b.type='button'; b.className='pill';
+    b.textContent=p.flag+' '+p.name+(p.demo?' · demo':'');
+    b.classList.toggle('on',p.id===proj.id);
+    b.addEventListener('click',function(){if(p.id===proj.id)return;
+      try{localStorage.setItem('study-active-project',p.id);}catch(e){} location.reload();});
+    box.appendChild(b);
+  });
+  function inject(src,cb){var s=document.createElement('script');s.src=src;
+    s.onload=function(){cb(true);};s.onerror=function(){cb(false);};document.head.appendChild(s);}
+  inject(BASE+proj.dir+'/manifest.js',function(ok){
+    var M=(window.STUDY_MANIFESTS||{})[proj.id];
+    if(!ok||!M){document.getElementById('note').hidden=false;document.getElementById('note').textContent='Project "'+proj.id+'" is missing '+proj.dir+'/manifest.js';return;}
+    var list=[];
+    (M.levels||[]).forEach(function(lv){list.push(proj.dir+'/'+lv.file);});
+    if((M.apps.journal||{}).file)list.push(proj.dir+'/'+M.apps.journal.file);
+    list.push(proj.dir+'/progress-data.js');
+    var n=0;
+    (function next(){
+      if(n>=list.length){window.__BOOT(M);return;}
+      inject(BASE+list[n++],function(){next();});
+    })();
+  });
+})();
 </script>
 </body>
 </html>
