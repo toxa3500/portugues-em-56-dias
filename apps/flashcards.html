@@ -199,7 +199,7 @@ window.__BOOT=function(M,C){
   function activeVariant(){return M.variants[VARIDX]||M.variants[0]||{};}
   setVar(M.defaultVariant);
   /** expand {a||b} variant tokens: keep the part at VARIDX (clamped to the last part). */
-  function T(s){return s.replace(/\{([^{}]*\|\|[^{}]*)\}/g,function(m,body){var p=body.split('||');return p[Math.min(VARIDX,p.length-1)];});}
+  var T = STUDY.mkT(function(){ return VARIDX; });
 
   /* --- speech (Web Speech API; silently absent if the browser has no PT voice) --- */
   var voices=[];
@@ -265,8 +265,12 @@ window.__BOOT=function(M,C){
   /** persist `state` as one JSON blob (fire-and-forget; skipped in memory-only mode). */
   async function save(){ if(memoryOnly||!hasStorage())return; try{await window.storage.set(KEY, JSON.stringify(state));}catch(e){} }
 
-  /** local calendar date 'YYYY-M-D' (unpadded) — only compared to itself, for the midnight reset of the done-today counter. */
-  function todayStr(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+  /** Normalize a stored 'YYYY-M-D' / 'YYYY-MM-DD' date to padded 'YYYY-MM-DD'.
+   *  The done-today reset compares state.doneDate to STUDY.todayLocal() (padded
+   *  local). A LEGACY doneDate may be unpadded ('2026-7-6'), so we pad it on
+   *  read — otherwise the daily-goal counter would reset ONCE on the first load
+   *  after this migration for every existing user. */
+  function padDate(s){var p=String(s||'').split('-');return p.length===3?p[0]+'-'+('0'+p[1]).slice(-2)+'-'+('0'+p[2]).slice(-2):String(s||'');}
   /**
    * the studyable slice of the deck: cards whose week ≤ the "my week" cap,
    * each stamped with its deck index as c._i — the key used everywhere
@@ -321,7 +325,8 @@ window.__BOOT=function(M,C){
    * state + current.
    */
   function render(){
-    if(state.doneDate!==todayStr()){state.doneDate=todayStr();state.doneToday=0;}
+    var _todayL=STUDY.todayLocal();
+    if(padDate(state.doneDate)!==_todayL){state.doneDate=_todayL;state.doneToday=0;}
     var c=counts();
     sDue.textContent=c.due; sNew.textContent=c.nw; sB1.textContent=c.b12; sB3.textContent=c.b34; sB5.textContent=c.b5; sToday.textContent=state.doneToday;
     var vpills=document.getElementById('varPills');

@@ -13,5 +13,6 @@
      demo  optional: true marks a sample project (pills show a '· demo' badge) */
 window.STUDY_PROJECTS = [
   { id:'pt', name:'Português', flag:'🇵🇹', dir:'projects/pt' },
-  { id:'es', name:'Español', flag:'🇪🇸', dir:'projects/es', demo:true }
+  { id:'es', name:'Español', flag:'🇪🇸', dir:'projects/es' },
+  { id:'ja', name:'日本語', flag:'🇯🇵', dir:'projects/ja' }
 ];

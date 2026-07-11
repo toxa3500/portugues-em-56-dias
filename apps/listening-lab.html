@@ -179,7 +179,7 @@ window.__BOOT=function(M,C){
    * Expand variant tokens in a content string: every {a||b} becomes the
    * part at VARIDX (clamped to the last part). Everything else passes through.
    */
-  function T(s){return s.replace(/\{([^{}]*\|\|[^{}]*)\}/g,function(m,body){var p=body.split('||');return p[Math.min(VARIDX,p.length-1)];});}
+  var T = STUDY.mkT(function(){ return VARIDX; });
   /** minimal HTML escape (& and <) for content that lands in innerHTML. */
   function esc(x){return x.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 

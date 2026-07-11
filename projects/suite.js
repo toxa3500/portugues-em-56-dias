@@ -22,6 +22,45 @@
 (function(){
   var STUDY = window.STUDY = {};
 
+  /* ---------- variant token resolver factory (B1) ---------- */
+  /**
+   * Build a resolver for content variant tokens `{a||b}` (see API.md §0/§7).
+   * This is the single home of the token grammar that used to be copy-pasted
+   * as a local `function T(s){…}` in every engine.
+   *
+   * @param getIdx  function() -> the LIVE active variant index (0-based). The
+   *                returned resolver reads it on EVERY call, so flipping the
+   *                variant (VARIDX) takes effect immediately with no rebuild.
+   *
+   * Returns function(s) -> s with every `{p0||p1||…}` token replaced by the
+   * part at the current index, CLAMPED to the last part (an index past the
+   * end yields the final branch — a two-branch token still renders sensibly
+   * for a hypothetical third variant). An empty branch (`{a||}`) yields '';
+   * tokens don't nest; a string with no token passes through unchanged.
+   * Same regex and clamp semantics as the originals it replaces.
+   */
+  STUDY.mkT = function(getIdx){
+    return function(s){return s.replace(/\{([^{}]*\|\|[^{}]*)\}/g,function(m,body){var p=body.split('||');return p[Math.min(getIdx(),p.length-1)];});};
+  };
+
+  /* ---------- local calendar date (B2) ---------- */
+  /**
+   * A zero-padded LOCAL calendar date as 'YYYY-MM-DD'.
+   *
+   * @param d  optional Date to format; defaults to `new Date()` (today).
+   *
+   * Deliberately built from getFullYear/getMonth/getDate rather than
+   * toISOString().slice(0,10): the latter returns the UTC date, which near
+   * midnight is a DIFFERENT calendar day than the local one a session or
+   * daily goal is recorded under. This IS the padded-local implementation the
+   * "NOT toISOString / UTC-drift" comments across the suite asked for.
+   */
+  STUDY.todayLocal = function(d){
+    d = d || new Date();
+    function p(n){return (n<10?'0':'')+n;}
+    return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+  };
+
   /* ---------- inbox: applied-once registry (key: id:project:app) ---------- */
   /**
    * Load the registry of already-applied inbox commands.
@@ -80,16 +119,22 @@
       box.commands.forEach(function(c){
         if(c.project&&c.project!==PID)return;
         if(c.app!==tag&&c.app!=='*')return;
-        if(c.cmd==='setTheme'&&/^(auto|light|dark)$/.test(c.v||'')){try{localStorage.setItem('study-theme',c.v);}catch(e){}}
-        else if(c.cmd==='setProject'&&c.v&&(window.STUDY_PROJECTS||[]).some(function(p){return p.id===c.v;})){
-          /* reload only if the write actually stuck — a storage-blocked browser
-             would otherwise re-apply + reload forever */
-          var wrote=false;
-          try{localStorage.setItem('study-active-project',c.v);wrote=localStorage.getItem('study-active-project')===c.v;}catch(e){}
-          if(wrote&&c.v!==PID)reload=true;}
-        else if(handlers[c.cmd]){if(handlers[c.cmd](c))touched=true;}
+        /* B3: isolate each command's dispatch so ONE throwing handler can't
+           abort the batch and skip the seen-stamp below — that would re-run
+           the whole batch on every page load (partial-reapply hazard). A
+           failed command is simply dropped; the batch is still stamped once. */
+        try{
+          if(c.cmd==='setTheme'&&/^(auto|light|dark)$/.test(c.v||'')){try{localStorage.setItem('study-theme',c.v);}catch(e){}}
+          else if(c.cmd==='setProject'&&c.v&&(window.STUDY_PROJECTS||[]).some(function(p){return p.id===c.v;})){
+            /* reload only if the write actually stuck — a storage-blocked browser
+               would otherwise re-apply + reload forever */
+            var wrote=false;
+            try{localStorage.setItem('study-active-project',c.v);wrote=localStorage.getItem('study-active-project')===c.v;}catch(e){}
+            if(wrote&&c.v!==PID)reload=true;}
+          else if(handlers[c.cmd]){if(handlers[c.cmd](c))touched=true;}
+        }catch(e){}
       });
-      seen[key]=new Date().toISOString().slice(0,10);
+      seen[key]=STUDY.todayLocal();
       try{localStorage.setItem('study-inbox-applied',JSON.stringify(seen));}catch(e){}
     }catch(e){}
     return {touched:touched,reload:reload};

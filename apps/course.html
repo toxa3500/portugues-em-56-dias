@@ -398,7 +398,7 @@ window.__BOOT=function(M){
    * variant 2), tokens don't nest, and text without '||' passes through
    * untouched.
    */
-  function T(s){return s.replace(/\{([^{}]*\|\|[^{}]*)\}/g,function(m,body){var p=body.split('||');return p[Math.min(VARIDX,p.length-1)];});}
+  var T = STUDY.mkT(function(){ return VARIDX; });
 
   /* ---- v2.1: device TTS (backup to ElevenReader) ---- */
   var voices=[];

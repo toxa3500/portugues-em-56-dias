@@ -270,17 +270,17 @@ window.__BOOT=function(M){
          oldest first, ending TODAY (14 columns × 4 rows = the "8 weeks" label
          counted in fortnight rows). Date math: clone today, then
          setDate(today.getDate()-di) for di = 55…0 — Date normalises month and
-         year underflow, so this walks real calendar days. The ISO key is
-         built by hand from LOCAL getFullYear/getMonth/getDate with regex
-         zero-padding, deliberately NOT toISOString(): that returns the UTC
-         date, which near midnight is a different day than the one the
-         session was logged under. */
+         year underflow, so this walks real calendar days. The ISO key comes
+         from STUDY.todayLocal(d2) (padded LOCAL getFullYear/getMonth/getDate),
+         deliberately NOT toISOString(): that returns the UTC date, which near
+         midnight is a different day than the one the session was logged
+         under. */
       var dates={}; (TP.sessionDates||[]).forEach(function(d){dates[d]=1;});
       if(TP.sessionDates&&TP.sessionDates.length){
         var h='', today=new Date();
         for(var di=55;di>=0;di--){
           var d2=new Date(today); d2.setDate(today.getDate()-di);
-          var iso=d2.getFullYear()+'-'+String(d2.getMonth()+1).replace(/^(\d)$/,'0$1')+'-'+String(d2.getDate()).replace(/^(\d)$/,'0$1');
+          var iso=STUDY.todayLocal(d2);
           h+='<i class="'+(dates[iso]?'on':'')+'" title="'+iso+(dates[iso]?' — studied':'')+'"></i>';
         }
         el('heat').innerHTML=h; el('heat').hidden=false; el('heatLbl').hidden=false;
@@ -451,6 +451,13 @@ window.__BOOT=function(M){
       if(v!=null){try{out.bundle[k]=JSON.parse(v);}catch(e){out.bundle[k]=v;}}}catch(e){}});
     return out;
   }
+  /* B4 — automation read socket (API.md §5). Expose the closure-trapped
+     makeBundle() as a stable global so an external sync driver can read the
+     exact same {exported, project, bundle} envelope the copy button emits —
+     via  /evaluate JSON.stringify(window.__syncBundle()).  Set once this
+     __BOOT runs (i.e. on dashboard load); the pure static suite never calls
+     it, so a machine that has never heard of the tutor is unaffected. */
+  window.__syncBundle = makeBundle;
   /* the header button copies a ready-to-paste message: the literal words
      'sync apps' + the bundle in a fenced json block */
   document.getElementById('syncBtn').addEventListener('click',function(){

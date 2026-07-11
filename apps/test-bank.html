@@ -130,7 +130,7 @@ window.__BOOT=function(M,C){
   try{var _v=localStorage.getItem(M.keys.testVariant)||(JSON.parse(localStorage.getItem(M.keys.variantFallback)||'{}').variant);
     if(_v&&M.variants.some(function(v){return v.id===_v;}))setVar(_v);}catch(e){}
   /** expand {a||b} variant tokens: keep the part at VARIDX (clamped to the last part). */
-  function T(s){return s.replace(/\{([^{}]*\|\|[^{}]*)\}/g,function(m,body){var p=body.split('||');return p[Math.min(VARIDX,p.length-1)];});}
+  var T = STUDY.mkT(function(){ return VARIDX; });
   /** minimal HTML escape (& and <) for question/answer text headed into innerHTML. */
   function esc(x){return x.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 

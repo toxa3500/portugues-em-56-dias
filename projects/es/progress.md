@@ -1,8 +1,6 @@
-# Progress — Español Demo
+# Progress — Español en 14 Días
 
-> DEMO PROJECT — this file shows the shape a real Spanish course would use (same protocol as `projects/pt/progress.md`).
-
-**Variant:** European Spanish 🇪🇸 (single variant)
+**Variant:** España 🇪🇸  <!-- change to: Latinoamérica 🌎 if that's your pick -->
 **Current day:** 1
 **Started on:** (fill in)
 **Weak topics:** (Claude maintains this list)
@@ -12,4 +10,15 @@
 |-----|------|------|-----------|--------------------|
 | 1   |      |      |           |                    |
 | 2   |      |      |           |                    |
-| 3   |      |      | /3        |                    |
+| 3   |      |      |           |                    |
+| 4   |      |      |           |                    |
+| 5   |      |      |           |                    |
+| 6   |      |      | /10       |                    |
+| 7   |      |      |           |                    |
+<!-- Claude: append rows 8–14 as the student progresses; keep the same format. -->
+
+## Milestones
+- [ ] Day 6 — test 1 passed (8+/10)
+- [ ] Day 7 — 3-sentence self-introduction out loud
+- [ ] Day 13 — test 2 passed (8+/10)
+- [ ] Day 14 — solo café dialogue + story retell — foundation complete 🎓

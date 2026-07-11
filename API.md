@@ -31,6 +31,10 @@ Three data planes:
 
 All apps are self-contained HTML; they share one localStorage origin when opened via `file://` in a Chromium browser (Chrome/Edge). Firefox isolates local files — the dashboard will look empty there.
 
+**Origin & profile rules — the whole storage model rests on these; don't break them for "convenience":**
+1. **Never serve the suite over `http://localhost`.** `file://` and `http://localhost` are *different origins* with *separate* localStorage. Opening saved progress over http shows an empty dashboard — weeks of work apparently gone (it isn't; it lives under the other origin). The suite is meant to be double-clicked from `file://`, forever.
+2. **One canonical study browser.** All `file://` pages in a single Chromium profile share one origin (literally named `file://`) — that is *why* the seven pages see each other's state. But that state lives inside the **profile**: a different browser, or a fresh/temporary profile, is a different storage world. Any automation that reads or writes the suite's state (§5) must drive the *same browser instance and profile the student actually studies in* — otherwise it reads a blank world and the tutor and the on-screen panel silently disagree.
+
 ---
 
 ## 1. Repo file contracts (Claude Code ↔ tutor), per project
@@ -42,11 +46,12 @@ All apps are self-contained HTML; they share one localStorage origin when opened
 | `projects/<id>/progress.md` | read+write | Progress log. Update per its protocol in CLAUDE.md; never delete history. |
 | `projects/<id>/mistakes.md` | read+write | Append-only mistake bank; `new → review → retired` lifecycle. |
 | `projects/<id>/stories/` | write | One file per generated story (`day-NN-<slug>.md`) + a row in `stories/INDEX.md`. |
+| `projects/<id>/speaking/` | write | One file per "speak day N" session (`day-NN-speak.md`) + a row in `speaking/INDEX.md`. Recordings + `day-*.md` stay local (gitignored); only `INDEX.md` is tracked. |
 | `projects/<id>/progress-data.js` | write | Dashboard outbox — regenerate at the end of every session (§3). |
 | `projects/<id>/manifest.js`, `content/*.js` | read (write only for content work) | App wiring + course content (§7–8). |
 | `claude-inbox.js` (root) | write | Global app command inbox (§4). |
 
-End-of-session order: update `progress.md` → `mistakes.md` → regenerate `progress-data.js` → `git commit`.
+End-of-session order: update `progress.md` → `mistakes.md` → regenerate `progress-data.js`. **Do not commit these** — this is a public template repo and a student's progress stays local (protected by `.gitignore` + `scripts/keep-progress-local.sh`).
 
 ---
 
@@ -128,7 +133,7 @@ Support matrix (tags come from each manifest's `apps.*.tag`):
 - `tests`: `setVariant`, `resetApp` (clears self-scores; keeps variant).
 - `grammar`: `setTheme`, `setProject` only (the page has no other state).
 - `dash`: `setTheme`, `setProject`.
-- `setTheme` and `setProject` with `app:"*"` are honored by every page. Unknown commands/apps are ignored silently. Commands take effect the next time the student opens the app.
+- `setTheme` and `setProject` with `app:"*"` are honored by every page. Unknown commands/apps are ignored silently. Commands take effect the next time the student opens the app — **or immediately, when automation opens/reloads the page right after writing the inbox; application is then verifiable by reading `study-inbox-applied` for `<id>:<project>:<app>` (the receipt).**
 
 ---
 
@@ -147,6 +152,8 @@ Only keys that exist in localStorage appear. CLAUDE.md's **"sync apps"** command
 
 **Headless verification hook:** opening `index.html#sync-debug` renders the exact bundle JSON into the dashboard's note box — greppable from `--dump-dom`.
 
+**Automation contract (optional).** Any automation MAY read state by evaluating `window.__syncBundle()` on the dashboard (the same `{exported, project, bundle}` envelope the copy button emits) and MAY write state only through `claude-inbox.js` (§4), confirming application by reading back `study-inbox-applied` (the receipt). The copy button + paste flow stay the canonical no-tools path, and the pure static suite never depends on any automation. (A transient key `study-sync-canary` may appear briefly during a one-time browser/profile verification and is always deleted; it is not part of any bundle.)
+
 ---
 
 ## 6. Conventions
@@ -157,7 +164,32 @@ Only keys that exist in localStorage appear. CLAUDE.md's **"sync apps"** command
 - **Theme:** pages read `study-theme` before first paint (`html.dark` carries the dark tokens); the pre-paint snippet migrates `portuguese-theme` once.
 - **Answer checking (book):** case/punctuation/accent-insensitive; alternatives split on ` / `; parentheticals ignored.
 - **Dictation checking (lab):** compares digit sequences per numbered item, so `4,50 €`, `4.50` and `450` all match.
+- **Speaking checking (optional grader):** a read-aloud/drill grader reuses the **same** answer-checking normalisation as the book (case/accent/punctuation folding, ` / ` alternatives) so typed and spoken answers are judged identically. Drills use exact-accept; read-aloud uses a word-level match score. A clip below a minimum duration, or transcribed as a known speech-to-text hallucination, is returned as a **retry** (`silence`/`unsure`) — never a wrong answer. The grader itself is an external, environment-specific tool; the repo only defines the `speaking/` file contract (§1).
 - **Counts are derived, never hardcoded:** engines derive weeks/days/prompts/tests from the content arrays — a course may ship 1 week × 3 days (the es demo) or 8 × 7 (pt).
+
+### Grading case table (the normalization spec)
+
+The reference implementations are `apps/course.html`'s `norm()`/`answerSet()`/`checkInput()` and `apps/listening-lab.html`'s digit matcher. Any tutor-side grader (typed, dictated, or spoken) must reproduce these verdicts byte-for-byte. Cases are illustrative, not exhaustive:
+
+| Rule | Heard / typed | Model answer | Verdict |
+|---|---|---|---|
+| Accent-insensitive (NFD strip) | `esta` | `Está?` | ✓ match |
+| Case-insensitive | `BOM DIA` | `Bom dia` | ✓ match |
+| Punctuation collapses to space | `bom dia!!!` | `Bom dia.` | ✓ match |
+| Whitespace runs collapse + trim | `  tudo   bem ` | `Tudo bem` | ✓ match |
+| ` / ` alternatives — any accepted | `tudo bem` | `Estou bem / Tudo bem` | ✓ match |
+| Parentheticals stripped | `estou bem` | `Estou bem (I am fine)` | ✓ match |
+| Raw string also accepted | `a / b` | `a / b` | ✓ match (verbatim) |
+| Genuinely different answer | `boa noite` | `Bom dia` | ✗ no match |
+| Dictation: digits only | `4,50 €` | `4.50` | ✓ match (key `450`) |
+| Dictation: no digits heard | `quatro` | `4` | ✗ no match (empty digit key) |
+| **Speaking** — clip below min duration (~0.7 s) | *(any / none)* | *(any)* | ↻ `silence` — retry, **never wrong** |
+| **Speaking** — known STT hallucination on noise | `Obrigado.` | `Bom dia` | ↻ `silence` — retry, **never wrong** |
+| **Speaking** — same phrase when it IS the target | `Obrigado.` | `Obrigado` | ✓ match (real utterance, graded) |
+| **Speaking** — low transcription confidence | *(low prob)* | *(any)* | ↻ `unsure` — retry, **never wrong** |
+| **Speaking** — read-aloud, one word missed of four | `eu moro em` | `Eu moro em Lisboa` | 0.75 score (partial credit) |
+
+The **retry** rows are the load-bearing safety rule: a clip the grader could not hear clearly is *always* a "say it again", never surfaced to the student as a wrong answer.
 
 ---
 

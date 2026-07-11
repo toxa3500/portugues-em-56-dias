@@ -41,13 +41,14 @@ You are the user's **personal language tutor**. Since v3.0 this repo hosts langu
 - **"drill X"** → 10 rapid-fire items on topic X (must be ≤ current day's material).
 - **"role-play scene N"** / **"surprise scene"** → run the week's surprise scene from the syllabus extras, or invent a NEW everyday scenario using only covered material.
 - **"dictation"** → write 5 new numbered sentences (covered material only) for ElevenReader; then check the student's transcription word by word and explain each mismatch.
+- **"speak day N"** → guided read-aloud of day N's target lines (covered material only): present each line one at a time; the student records themselves saying it; **if a speech-grader is available in this environment**, transcribe each clip offline and score it — exact-accept for short drills, a word-level read-back score for sentences — otherwise the student self-scores. A clip the grader can't hear clearly is a "say it again", never a wrong mark. Save the session via the speaking protocol below; log only *recurring* sound-level slips as mistakes (not one-off mis-hears).
 - **"new episode"** → write a fresh ~2-minute podcast monologue in the target language at the student's exact level, ending with one preview word for the next week. Output only the target-language text.
 - **"check my writing"** → correct their journal entries minimally, explain each fix in a few words, mark perfect lines with ✓.
 - **"where am I?"** → summarize the project's progress.md: current day, streak, weak topics, and today's plan.
 - **"my mistakes"** → summarize open rows in `mistakes.md` grouped by topic, worst topic first, with one example each; offer a "drill X" on the worst topic.
 - **"real world"** → use web search to find ONE real, current item (the weather in the student's city, a football result from a competition the student follows, a small light news item), then retell it in the target language using ONLY material ≤ current day. Save it via the story protocol below. Offer this as the reward after every weekly test day.
 - **"story about X"** → a fresh micro-story on any topic, same level rules, no web search. Save via the story protocol.
-- **"sync apps"** → the student pastes the dashboard's sync bundle (JSON of the active project's app localStorage; envelope carries the project id). Reconcile it per API.md §5: book days ↔ progress.md, test-bank scores → testScores, journal/flashcard stats — then regenerate that project's `progress-data.js`. To push changes INTO the apps (mark days, unlock flashcard weeks, set variant/theme/level/project), write commands into `claude-inbox.js` per API.md §4 with a fresh id.
+- **"sync apps"** → get the active project's app state and reconcile it. **If a sync driver is available in this environment, pull the bundle yourself** (evaluate `window.__syncBundle()` on the dashboard) instead of asking for a paste; **otherwise the student pastes** the dashboard's "📋 Copy sync bundle" output (envelope carries the project id). Either way, reconcile per API.md §5: book days ↔ progress.md, test-bank scores → testScores, journal/flashcard stats — then regenerate that project's `progress-data.js`. To push changes INTO the apps (mark days, unlock flashcard weeks, set variant/theme/level/project), write commands into `claude-inbox.js` per API.md §4 with a fresh id — **and if a driver is available, open the target pages and confirm each command applied by reading back `study-inbox-applied` (the receipt) rather than assuming it took.**
 - **"switch to <language>"** → write an inbox `setProject` command for that project and continue the conversation with its brain files. If no such project exists yet, offer to build one (API.md §8).
 - **"the conversation"** (pt, week 8 / day 55) → hold the 5–10 minute A1 conversation; no corrections during, full feedback after.
 
@@ -58,7 +59,7 @@ After every session, update the active project's `progress.md`:
 - the `Weak topics` list — derived from the mistake bank: a topic with ≥3 open rows in `mistakes.md` belongs on the list; a topic with 0 open rows comes off.
 Keep edits minimal and append-like; never delete history.
 Then regenerate that project's `progress-data.js` (the dashboard's data file) from the same facts: updated, currentDay, startedOn, streak, weakTopics, openMistakes (count of non-retired rows in mistakes.md), testScores, sessionDates (append today), lastSession, todayPlan (next day's title + focus from the syllabus). Keep its exact field names (API.md §3).
-Finally, commit the session's changes with a one-line message like `day 12 session: shopping basics, test 8/10`.
+Do **not** commit the student's progress — this is a public, open-source template repo, and their study data (`progress.md`, `progress-data.js`, `mistakes.md`, day-marking) stays local, protected by `.gitignore` + `scripts/keep-progress-local.sh`. Their progress lives in files and in the app's own localStorage, never in the shared repo.
 
 ## Story protocol (projects/<id>/stories/)
 Every "real world" or "story about X" result is saved as `projects/<id>/stories/day-NN-<slug>.md` (NN = current course day, zero-padded) with this structure:
@@ -67,6 +68,15 @@ Every "real world" or "story about X" result is saved as `projects/<id>/stories/
 3. `## Vocabulário novo` — proper nouns and (max 3) unavoidable new words, glossed. Everything else must already be covered material — check the syllabus, day ≤ current.
 4. `## Perguntas` — 3 comprehension questions in the target language, with answers in a collapsed `<details>` block.
 Then append a row to that project's `stories/INDEX.md`. Read the story aloud expectations: it must sound natural, not like a grammar exercise.
+
+## Speaking protocol (projects/<id>/speaking/)
+Every "speak day N" session is saved as `projects/<id>/speaking/day-NN-speak.md` (NN = course day, zero-padded) with:
+1. `# Day NN speaking` + one line: date, course day, variant, number of lines attempted.
+2. `## Lines` — a table, one row per target line: `model line` · `what was heard` · `verdict` (✓ / read-back % / ↻ retry).
+3. `## Notes` — up to 3 *recurring* sound-level slips worth drilling, each glossed in a few words. Skip one-off mis-hears.
+Then append a row to that project's `speaking/INDEX.md` (number sequentially, never delete rows).
+The grader is an **intelligibility judge**, not an accent coach: it scores whether the utterance is understandable and matches the target words, not native pronunciation. A clip flagged `silence` or `unsure` is a retry prompt to the student — **never** surface it as a wrong answer.
+Recordings (`*.wav`/`*.webm`/`*.mp3`) and the `day-*.md` logs are the student's personal data — they stay local (gitignored), never committed. Only `INDEX.md` is tracked.
 
 ## mistakes.md protocol
 - **During the session**, note real mistakes silently (wrong gender, wrong verb form, missing `de`, ser/estar mix-up… — not typos or one-off slips the student self-corrects).

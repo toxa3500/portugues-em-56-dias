@@ -1,0 +1,284 @@
+<meta charset="utf-8">
+<title>Suite self-test (B0)</title>
+<!--
+  tests/self-test.html — zero-dependency, file://-runnable assertion page for
+  the study suite (harness "B0"). NO build step, NO npm, NO network: it loads
+  the REAL suite + Portuguese content files with ordered classic <script src>
+  tags (exactly the order and globals the live pages rely on), then runs a
+  tiny inline assert() runner and writes ONE machine-greppable verdict line
+  into <pre id="testResult">:
+
+      SELF-TEST: ALL PASS (N assertions)      — every assertion held
+      SELF-TEST: FAIL (k/N)                   — k of N failed
+
+  Open it directly in a browser, or drive it headlessly via tests/run.sh.
+  It covers the shared runtime (STUDY.*), including the B1 variant-resolver
+  factory (STUDY.mkT), the B2 padded-local date helper (STUDY.todayLocal),
+  and the B3 guarantee that a throwing inbox handler still stamps the batch
+  seen.
+
+  Load order MUST match the real pages:
+    1. registry.js  -> window.STUDY_PROJECTS
+    2. suite.js     -> window.STUDY
+    3. (inline) seed window.STUDY_CONTENT={} and window.COURSE_PACKS={}
+       BEFORE any content file — the content files assume these containers
+       already exist (they only guard with `= ... || {}`).
+    4. pt manifest  -> window.STUDY_MANIFESTS['pt']
+    5. course-a1 / course-a2 -> window.COURSE_PACKS['a1'|'a2']
+    6. flashcards / journal / tests / listening / grammar -> STUDY_CONTENT.*
+  Classic <script src> tags on a file:// same-origin page run synchronously
+  in document order, so the inline runner at the very end sees everything.
+-->
+<style>
+  body{font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:1.5rem;color:#222;background:#fff}
+  h1{font-size:18px}
+  #rows{border-collapse:collapse;margin:1rem 0;width:100%;max-width:900px}
+  #rows td{border-bottom:1px solid #eee;padding:3px 8px;vertical-align:top}
+  .ok{color:#137a3f}.bad{color:#b00020;font-weight:bold}
+  .nm{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+  #testResult{background:#111;color:#eee;padding:12px 14px;border-radius:8px;font-size:15px;white-space:pre-wrap}
+</style>
+
+<h1>Study suite — offline self-test (B0)</h1>
+<pre id="testResult">running…</pre>
+<table id="rows"></table>
+
+<!-- ===== 1. shared runtime, exactly as the real pages load it ===== -->
+<script src="../projects/registry.js"></script>
+<script src="../projects/suite.js"></script>
+
+<!-- ===== 2. seed the content containers BEFORE loading content ===== -->
+<script>window.STUDY_CONTENT = {}; window.COURSE_PACKS = {};</script>
+
+<!-- ===== 3. active-project manifest + all Portuguese content ===== -->
+<script src="../projects/pt/manifest.js"></script>
+<script src="../projects/pt/content/course-a1.js"></script>
+<script src="../projects/pt/content/course-a2.js"></script>
+<script src="../projects/pt/content/flashcards.js"></script>
+<script src="../projects/pt/content/journal.js"></script>
+<script src="../projects/pt/content/tests.js"></script>
+<script src="../projects/pt/content/listening.js"></script>
+<script src="../projects/pt/content/grammar.js"></script>
+
+<!-- ===== 4. the assertions ===== -->
+<script>
+(function(){
+  /* ---- tiny assertion runner: append a ✓/✗ row, tally pass/fail ---- */
+  var N = 0, FAIL = 0, tbody = document.getElementById('rows');
+  function assert(name, cond){
+    N++; if(!cond) FAIL++;
+    var tr = document.createElement('tr');
+    var mark = document.createElement('td'); mark.className = cond ? 'ok' : 'bad';
+    mark.textContent = cond ? '✓' : '✗';
+    var nm = document.createElement('td'); nm.className = 'nm'; nm.textContent = name;
+    tr.appendChild(mark); tr.appendChild(nm); tbody.appendChild(tr);
+  }
+  /* clear the localStorage keys the inbox logic touches so each case is isolated */
+  function reset(){
+    try{
+      localStorage.removeItem('study-inbox-applied');
+      localStorage.removeItem('portuguese-inbox-applied');
+      localStorage.removeItem('study-theme');
+      localStorage.removeItem('study-active-project');
+    }catch(e){}
+  }
+  function ls(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+
+  var STUDY = window.STUDY;
+
+  /* ================= applyInbox ================= */
+
+  /* matching handler -> {touched:true,reload:false}; then applied-once dedup */
+  reset();
+  window.CLAUDE_INBOX = { id:'sf-match', commands:[ {app:'cards', cmd:'grow'} ] };
+  var handlers = { grow:function(c){ return true; } };
+  var r1 = STUDY.applyInbox('pt', 'cards', handlers);
+  assert('applyInbox: matching handler -> touched=true',  r1.touched === true);
+  assert('applyInbox: matching handler -> reload=false',  r1.reload === false);
+  /* same inbox id + project + tag again -> deduped, no-op */
+  var r1b = STUDY.applyInbox('pt', 'cards', handlers);
+  assert('applyInbox: applied-once dedup (touched=false)', r1b.touched === false);
+  assert('applyInbox: applied-once dedup (reload=false)',  r1b.reload === false);
+
+  /* project filter: command tagged for another project is skipped */
+  reset();
+  window.CLAUDE_INBOX = { id:'sf-proj', commands:[ {app:'cards', cmd:'grow', project:'es'} ] };
+  var r2 = STUDY.applyInbox('pt', 'cards', { grow:function(c){ return true; } });
+  assert('applyInbox: mismatched project skipped (touched=false)', r2.touched === false);
+
+  /* app-tag filter: command for a different page tag is skipped, '*' matches */
+  reset();
+  window.CLAUDE_INBOX = { id:'sf-tag', commands:[ {app:'journal', cmd:'grow'} ] };
+  var r3 = STUDY.applyInbox('pt', 'cards', { grow:function(c){ return true; } });
+  assert('applyInbox: mismatched app tag skipped (touched=false)', r3.touched === false);
+
+  /* setTheme: valid value is written to study-theme */
+  reset();
+  window.CLAUDE_INBOX = { id:'sf-theme-ok', commands:[ {app:'*', cmd:'setTheme', v:'dark'} ] };
+  STUDY.applyInbox('pt', 'cards', {});
+  assert('applyInbox: setTheme(dark) writes study-theme', ls('study-theme') === 'dark');
+
+  /* setTheme: junk value is rejected (validation), nothing written */
+  reset();
+  window.CLAUDE_INBOX = { id:'sf-theme-junk', commands:[ {app:'*', cmd:'setTheme', v:'rainbow'} ] };
+  STUDY.applyInbox('pt', 'cards', {});
+  assert('applyInbox: setTheme(junk) rejected (study-theme unset)', ls('study-theme') === null);
+
+  /* unknown command is ignored silently: no throw, nothing touched */
+  reset();
+  window.CLAUDE_INBOX = { id:'sf-unknown', commands:[ {app:'*', cmd:'noSuchCommand'} ] };
+  var threw = false, r4 = null;
+  try{ r4 = STUDY.applyInbox('pt', 'cards', {}); }catch(e){ threw = true; }
+  assert('applyInbox: unknown command does not throw', threw === false);
+  assert('applyInbox: unknown command leaves touched=false', !!r4 && r4.touched === false);
+
+  /* B3: a throwing handler must NOT abort the batch — the batch is still
+     stamped seen exactly once, so it never re-runs on the next page load. */
+  reset();
+  window.CLAUDE_INBOX = { id:'sf-throw', commands:[ {app:'cards', cmd:'boom'} ] };
+  var boomRuns = 0;
+  var boomHandlers = { boom:function(c){ boomRuns++; throw new Error('handler blew up'); } };
+  var b3Threw = false, rBoom = null;
+  try{ rBoom = STUDY.applyInbox('pt', 'cards', boomHandlers); }catch(e){ b3Threw = true; }
+  assert('applyInbox: throwing handler does not propagate', b3Threw === false);
+  assert('applyInbox: throwing handler ran once', boomRuns === 1);
+  /* second run, same id -> deduped no-op: proves the batch WAS stamped seen
+     despite the throw (the throwing handler does NOT run again). */
+  var rBoom2 = STUDY.applyInbox('pt', 'cards', boomHandlers);
+  assert('applyInbox: batch stamped seen despite throw (handler not re-run)', boomRuns === 1);
+  assert('applyInbox: 2nd run is a dedup no-op (touched=false)', rBoom2.touched === false);
+
+  window.CLAUDE_INBOX = null;
+
+  /* ================= loadSeen v2 migration ================= */
+  reset();
+  try{ localStorage.setItem('portuguese-inbox-applied', '{"2026-01-01:book":"2026-01-01"}'); }catch(e){}
+  var seen = STUDY.loadSeen();
+  assert('loadSeen: migrates id:app -> id:pt:app', seen['2026-01-01:pt:book'] === '2026-01-01');
+  reset();
+
+  /* ================= ttsVoice ================= */
+  var M = { ttsLang:'pt' };
+  /* exact locale match wins over a same-language prefix voice */
+  var vExact = STUDY.ttsVoice(M, {ttsLocale:'pt-BR'}, [ {lang:'en-US'}, {lang:'pt-PT'}, {lang:'pt-BR'} ]);
+  assert('ttsVoice: exact locale match', vExact && vExact.lang === 'pt-BR');
+  /* exact match is case-insensitive and '_' is normalised to '-' */
+  var vNorm = STUDY.ttsVoice(M, {ttsLocale:'pt-PT'}, [ {lang:'PT_pt'} ]);
+  assert('ttsVoice: exact match is case/underscore-insensitive', vNorm && vNorm.lang === 'PT_pt');
+  /* no exact locale -> falls back to any voice whose lang starts with ttsLang */
+  var vPrefix = STUDY.ttsVoice(M, {ttsLocale:'pt-XX'}, [ {lang:'en-US'}, {lang:'pt-BR'} ]);
+  assert('ttsVoice: language-prefix fallback', vPrefix && vPrefix.lang === 'pt-BR');
+  /* nothing matches -> null (caller uses the browser default) */
+  var vNull = STUDY.ttsVoice(M, {ttsLocale:'pt-BR'}, [ {lang:'en-US'}, {lang:'fr-FR'} ]);
+  assert('ttsVoice: no match returns null', vNull === null);
+
+  /* ================= mkT (B1 variant-token resolver factory) ================= */
+  /* Build ONE resolver closed over a live index getter, then flip the index. */
+  var vIdx = 0;
+  var vT = STUDY.mkT(function(){ return vIdx; });
+  vIdx = 0;
+  assert('mkT: {a||b} resolves branch 0 at index 0', vT('{alpha||beta}') === 'alpha');
+  vIdx = 1;
+  assert('mkT: {a||b} resolves branch 1 at index 1', vT('{alpha||beta}') === 'beta');
+  /* live getter: the SAME resolver reflects the flip with no rebuild */
+  vIdx = 0;
+  assert('mkT: resolver reads the LIVE index (flip back to 0)', vT('{alpha||beta}') === 'alpha');
+  /* index past the last branch clamps to the LAST branch */
+  vIdx = 5;
+  assert('mkT: index past last clamps to the last branch', vT('{alpha||beta}') === 'beta');
+  /* empty branch -> '' */
+  vIdx = 1;
+  assert('mkT: empty branch {a||} -> ""', vT('{alpha||}') === '');
+  /* a string with no token passes through unchanged */
+  vIdx = 0;
+  assert('mkT: no-token string passes through unchanged',
+         vT('plain text, no token here') === 'plain text, no token here');
+  /* multiple tokens in one string all resolve at the current index */
+  vIdx = 1;
+  assert('mkT: multiple tokens in one string all resolve',
+         vT('{a||b} then {c||d}') === 'b then d');
+
+  /* ================= todayLocal (B2 padded LOCAL date) ================= */
+  var tl = STUDY.todayLocal();
+  assert('todayLocal: matches /^\\d{4}-\\d{2}-\\d{2}$/ (length 10, padded)',
+         /^\d{4}-\d{2}-\d{2}$/.test(tl) && tl.length === 10);
+  var tlParts = tl.split('-');
+  assert('todayLocal: month is 2 digits', tlParts[1] && tlParts[1].length === 2);
+  assert('todayLocal: day is 2 digits',   tlParts[2] && tlParts[2].length === 2);
+  /* equals a manual LOCAL computation (getFullYear/getMonth/getDate) — this is
+     exactly what distinguishes it from the UTC toISOString().slice(0,10) when
+     the local and UTC calendar dates diverge near midnight. */
+  var _now = new Date();
+  function _pad(n){ return (n < 10 ? '0' : '') + n; }
+  var manualLocal = _now.getFullYear() + '-' + _pad(_now.getMonth()+1) + '-' + _pad(_now.getDate());
+  assert('todayLocal: equals manual padded-LOCAL computation (not UTC slice)',
+         STUDY.todayLocal() === manualLocal);
+  /* optional Date arg (the dashboard heatmap formats arbitrary past days with it) */
+  assert('todayLocal(d): formats & zero-pads an arbitrary local date',
+         STUDY.todayLocal(new Date(2026, 6, 6)) === '2026-07-06'); /* month is 0-based: 6 = July */
+
+  /* ================= manifest invariants (forever-green tripwires) ================= */
+  var PM = (window.STUDY_MANIFESTS || {}).pt;
+  assert('manifest: pt present', !!PM);
+  /* variant token order is load-bearing: content {a||b} => a=variants[0], b=variants[1] */
+  assert('manifest: variants[0].id === "br"', PM && PM.variants[0].id === 'br');
+  assert('manifest: variants[1].id === "eu"', PM && PM.variants[1].id === 'eu');
+  /* variantFallback MUST equal the A1 pack storageKey (the state that holds the BR/EU choice) */
+  var A1 = window.COURSE_PACKS['a1'], A2 = window.COURSE_PACKS['a2'];
+  assert('manifest: keys.variantFallback === COURSE_PACKS.a1.storageKey',
+         PM && A1 && PM.keys.variantFallback === A1.storageKey);
+
+  /* course pack identity tripwires (facts from the manifest/pack headers) */
+  assert('pack a1: level A1',            A1 && A1.level === 'A1');
+  assert('pack a1: storageKey v3',       A1 && A1.storageKey === 'portuguese-study-plan-v3');
+  assert('pack a1: inboxApp book',       A1 && A1.inboxApp === 'book');
+  assert('pack a2: storageKey a2',       A2 && A2.storageKey === 'portuguese-study-plan-a2');
+  assert('pack a2: inboxApp a2',         A2 && A2.inboxApp === 'a2');
+
+  /* ================= content shapes (derived-vs-derived, never hardcode totals) ================= */
+  var FC = window.STUDY_CONTENT.flashcards;
+  assert('flashcards: deck present & non-empty', !!(FC && FC.cards && FC.cards.length));
+  /* every card carries w,d,pt,en and an example ex:{t,d} whose day never
+     runs ahead of the card's own introduction day (ex.d <= card.d) */
+  var cardsOk = true, i;
+  for(i = 0; i < FC.cards.length; i++){
+    var c = FC.cards[i];
+    if(typeof c.w !== 'number' || typeof c.d !== 'number' ||
+       typeof c.pt !== 'string' || typeof c.en !== 'string' ||
+       !c.ex || typeof c.ex.t !== 'string' || typeof c.ex.d !== 'number' ||
+       c.ex.d > c.d){ cardsOk = false; break; }
+  }
+  assert('flashcards: every card {w,d,pt,en,ex:{t,d}} with ex.d <= card.d', cardsOk);
+  /* deck is an index-keyed array: indices are contiguous 0..N-1 (SRS state is
+     keyed by index — the deck-guard enforces append-only across commits) */
+  assert('flashcards: deck is a dense array (length matches last index+1)',
+         FC.cards.length === FC.cards.filter(function(x){ return !!x; }).length);
+
+  /* Derive the A1/A2 day and week counts straight from the packs, then lock the
+     journal<->packs and tests<->weeks relationships against those derived numbers. */
+  function dayCount(pack){ return pack.weeks.reduce(function(s,w){ return s + w.days.length; }, 0); }
+  var a1Days  = dayCount(A1);          /* observed: 56 */
+  var a2Days  = dayCount(A2);          /* observed: 56 */
+  var a1Weeks = A1.weeks.length;       /* observed: 8  */
+
+  var J = window.STUDY_CONTENT.journal;
+  /* OBSERVED & LOCKED: journal has exactly ONE prompt per A1 day and spans A1
+     ONLY — prompts.length === A1 days (56), NOT A1+A2 (112). weekLen is 7. */
+  assert('journal: weekLen === 7', J && J.weekLen === 7);
+  assert('journal: prompts.length === A1 course days (spans A1 only, not A1+A2)',
+         J && J.prompts.length === a1Days && J.prompts.length !== (a1Days + a2Days));
+
+  var T = window.STUDY_CONTENT.tests;
+  /* OBSERVED & LOCKED: one weekly test per A1 week -> tests.length === A1 weeks
+     (8), covering weeks 1..8; placement + final are separate blocks. */
+  assert('tests: tests.length === A1 weeks (one per week, weeks 1..8)',
+         T && T.tests.length === a1Weeks);
+  assert('tests: weekly tests are numbered 1..A1weeks',
+         T && T.tests.every(function(t, idx){ return t.w === idx + 1; }));
+
+  /* ================= verdict line (machine-greppable) ================= */
+  var out = document.getElementById('testResult');
+  if(FAIL === 0){ out.textContent = 'SELF-TEST: ALL PASS (' + N + ' assertions)'; }
+  else          { out.textContent = 'SELF-TEST: FAIL (' + FAIL + '/' + N + ')'; }
+})();
+</script>

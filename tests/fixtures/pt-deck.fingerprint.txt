@@ -1,0 +1,245 @@
+0	1	1	olá
+1	1	1	bom dia
+2	1	1	boa tarde
+3	1	1	boa noite
+4	1	1	sim
+5	1	1	não
+6	1	1	por favor
+7	1	1	obrigado / obrigada
+8	1	2	{Eu me chamo…||Chamo-me…}
+9	1	2	Qual é o seu nome?
+10	1	2	sou de…
+11	1	2	a Inglaterra
+12	1	2	prazer
+13	1	2	e você?
+14	1	3	tudo bem?
+15	1	3	mais ou menos
+16	1	3	estou bem
+17	1	3	desculpe
+18	1	3	com licença
+19	1	3	até logo
+20	1	3	{tchau||adeus}
+21	1	4	um / uma
+22	1	4	dois / duas
+23	1	4	três
+24	1	4	cinco
+25	1	4	oito
+26	1	4	dez
+27	1	4	quinze
+28	1	4	vinte
+29	1	5	trinta
+30	1	5	quarenta
+31	1	5	cinquenta
+32	1	5	sessenta
+33	1	5	oitenta
+34	1	5	cem
+35	1	5	Tenho … anos
+36	1	5	Quantos anos você tem?
+37	2	8	segunda-feira
+38	2	8	terça-feira
+39	2	8	quarta-feira
+40	2	8	quinta-feira
+41	2	8	sexta-feira
+42	2	8	sábado
+43	2	8	domingo
+44	2	8	hoje / amanhã / ontem
+45	2	9	janeiro
+46	2	9	março
+47	2	9	maio
+48	2	9	julho
+49	2	9	setembro
+50	2	9	dezembro
+51	2	9	o aniversário
+52	2	9	o mês / o ano
+53	2	10	Não {entendo||percebo}
+54	2	10	Pode repetir?
+55	2	10	Pode falar mais devagar?
+56	2	10	Como se diz … em português?
+57	2	10	O que significa …?
+58	2	10	Fala inglês?
+59	2	11	o café / o chá
+60	2	11	a água
+61	2	11	o {suco||sumo}
+62	2	11	o bolo
+63	2	11	queria…
+64	2	11	quanto custa?
+65	2	11	a conta
+66	2	11	mais alguma coisa?
+67	2	12	tem…?
+68	2	12	quero este
+69	2	12	caro / barato
+70	2	12	o dinheiro
+71	2	12	o cartão
+72	2	12	a loja
+73	3	15	eu sou
+74	3	15	você é / ele é / ela é
+75	3	15	nós somos
+76	3	15	eles são
+77	3	15	o professor / a professora
+78	3	15	o médico / a médica
+79	3	15	o engenheiro / a engenheira
+80	3	15	o/a estudante
+81	3	16	estou / está / estamos
+82	3	16	cansado / cansada
+83	3	16	feliz
+84	3	16	triste
+85	3	16	doente
+86	3	16	em casa
+87	3	16	no trabalho
+88	3	17	o livro
+89	3	17	a casa
+90	3	17	a mesa
+91	3	17	a cadeira
+92	3	17	o carro
+93	3	17	o telefone
+94	3	17	a chave
+95	3	17	a janela
+96	3	18	o pai / a mãe
+97	3	18	o irmão / a irmã
+98	3	18	o filho / a filha
+99	3	18	o avô / a avó
+100	3	18	o marido / a mulher
+101	3	18	o meu / a minha
+102	3	19	alto / alta
+103	3	19	baixo / baixa
+104	3	19	grande
+105	3	19	pequeno / pequena
+106	3	19	bonito / bonita
+107	3	19	simpático / simpática
+108	3	19	inteligente
+109	3	19	engraçado / engraçada
+110	4	22	falar → falo, fala
+111	4	22	morar → moro
+112	4	22	trabalhar → trabalho
+113	4	22	estudar → estudo
+114	4	22	cozinhar → cozinho
+115	4	22	todos os dias
+116	4	23	comer → como
+117	4	23	beber → bebo
+118	4	23	viver → vivo
+119	4	23	abrir → abro
+120	4	23	escrever → escrevo
+121	4	23	ler → leio
+122	4	24	ter → tenho, tem
+123	4	24	ir → vou, vai
+124	4	24	vamos
+125	4	24	vou ao trabalho
+126	4	24	vou para casa
+127	4	24	o {ônibus||autocarro}
+128	4	24	de bicicleta / a pé
+129	4	25	fazer → faço, faz
+130	4	25	querer → quero, quer
+131	4	25	poder → posso, pode
+132	4	25	O que você faz?
+133	4	25	quero + verb
+134	4	25	posso + verb?
+135	4	26	acordo
+136	4	26	tomo o {café da manhã||pequeno-almoço}
+137	4	26	almoço
+138	4	26	janto
+139	4	26	durmo
+140	4	26	às sete horas
+141	4	26	de manhã / à tarde / à noite
+142	4	26	cedo / tarde
+143	5	29	o que
+144	5	29	quem
+145	5	29	onde
+146	5	29	quando
+147	5	29	como
+148	5	29	quanto / quantos
+149	5	29	{por que||porquê}
+150	5	29	porque
+151	5	30	não + verb
+152	5	30	vou + verb
+153	5	30	vamos + verb
+154	5	30	amanhã
+155	5	30	na próxima semana
+156	5	30	mais tarde
+157	5	30	nada
+158	5	31	o pão
+159	5	31	o queijo
+160	5	31	a carne
+161	5	31	o peixe
+162	5	31	o arroz
+163	5	31	a fruta / a maçã
+164	5	31	o ovo
+165	5	31	o leite
+166	5	31	os legumes
+167	5	32	uma mesa para dois
+168	5	32	{o cardápio||a ementa}
+169	5	32	para mim…
+170	5	32	a sobremesa
+171	5	32	para beber
+172	5	32	está incluído?
+173	5	33	gosto de…
+174	5	33	não gosto de…
+175	5	33	adoro…
+176	5	33	prefiro…
+177	5	33	detesto…
+178	5	33	Você gosta de…?
+179	6	36	falei / falou
+180	6	36	trabalhei
+181	6	36	estudei
+182	6	36	cozinhei
+183	6	36	acordei
+184	6	36	ontem
+185	6	37	comi / comeu
+186	6	37	bebi / bebeu
+187	6	37	escrevi
+188	6	37	abri
+189	6	37	demais
+190	6	37	juntos
+191	6	38	fui / foi
+192	6	38	fiz / fez
+193	6	38	tive / teve
+194	6	38	estive
+195	6	38	a surpresa
+196	6	38	as compras
+197	6	39	primeiro
+198	6	39	depois
+199	6	39	finalmente
+200	6	39	a semana passada
+201	6	39	o ano passado
+202	6	39	anteontem
+203	6	40	acordo → acordei
+204	6	40	como → comi
+205	6	40	vou → fui
+206	6	40	faço → fiz
+207	6	40	tenho → tive
+208	7	43	Onde fica…?
+209	7	43	à esquerda / à direita
+210	7	43	em frente
+211	7	43	perto de / longe de
+212	7	43	ao lado de
+213	7	43	o banco / a farmácia
+214	7	43	o supermercado
+215	7	43	a estação / a rua
+216	7	44	gosto de ler
+217	7	44	adoro viajar
+218	7	44	detesto acordar cedo
+219	7	44	prefiro ficar em casa
+220	7	44	ficar
+221	7	45	sempre
+222	7	45	muitas vezes
+223	7	45	às vezes
+224	7	45	raramente
+225	7	45	nunca
+226	7	45	ver filmes
+227	7	45	ouvir música
+228	7	45	nos tempos livres
+229	7	46	está calor / está frio
+230	7	46	está sol / está vento
+231	7	46	está {chovendo||a chover}
+232	7	46	o tempo está bom
+233	7	46	o verão / o inverno
+234	7	46	que pena!
+235	7	47	durante
+236	7	47	obrigado por ouvir
+237	7	47	a minha cidade
+238	8	51	Como é a sua família?
+239	8	51	O que você fez ontem?
+240	8	51	O que você vai fazer amanhã?
+241	8	52	um momento
+242	8	52	não sei
+243	8	52	acho que…
+244	8	52	claro!

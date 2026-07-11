@@ -2,3 +2,27 @@ Thumbs.db
 Desktop.ini
 .DS_Store
 .claude/
+
+# ─────────────────────────────────────────────────────────────────────────────
+# YOUR PERSONAL STUDY DATA — never commit. This repo is a public, open-source
+# TEMPLATE shared with the world; your actual progress is yours and stays local.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Per-session artifacts the tutor generates (stories, graded speaking, audio).
+# The INDEX.md files ARE tracked templates and must stay committed — only the
+# generated day-* files and recordings are ignored:
+projects/*/stories/day-*.md
+projects/*/speaking/day-*.md
+projects/*/speaking/*.wav
+projects/*/speaking/*.webm
+projects/*/speaking/*.mp3
+
+# The tutor's live brain files ship below as EMPTY TEMPLATE STUBS and are tracked
+# so a fresh clone works out of the box (the dashboard loads progress-data.js;
+# every page loads claude-inbox.js). Your REAL progress overwrites them locally
+# and is kept out of git with `git update-index --skip-worktree` — .gitignore
+# cannot ignore an already-tracked file, so run this once per clone:
+#
+#     ./scripts/keep-progress-local.sh
+#
+# (marks progress.md, progress-data.js, mistakes.md, claude-inbox.js skip-worktree)
