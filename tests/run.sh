@@ -408,9 +408,31 @@ NODE
 fi
 
 # =============================================================================
+# Gate 6 — content lint (no stray editing markers in learner-facing text)
+# =============================================================================
+# Walks every content string across all languages and fails on a stray editing
+# marker (TODO/FIXME/…) that would be shown or read aloud. Runs its own adversarial
+# self-test FIRST (guard the guard) so a broken linter can't pass by scanning nothing.
+echo "== Gate 6: content lint =="
+if ! command -v node >/dev/null 2>&1; then
+  echo "  ✗ node not found (Gate 6 needs node as its lint tool)"
+  FAILED=1
+else
+  if ! node "$HERE/lint-content.js" "$ROOT/projects" --self-test >/dev/null 2>&1; then
+    echo "  ✗ content-lint self-test failed — the linter itself is broken"
+    FAILED=1
+  elif node "$HERE/lint-content.js" "$ROOT/projects"; then
+    echo "  ✓ content lint — no editing markers in learner-facing text"
+  else
+    echo "  ✗ content lint found editing markers (see above)"
+    FAILED=1
+  fi
+fi
+
+# =============================================================================
 echo "== Result =="
 if [ "$FAILED" -eq 0 ]; then
-  echo "ALL GREEN — self-test, 7-page boot, audio-texts hook, audio-leak audit, and placement structure all pass."
+  echo "ALL GREEN — self-test, 7-page boot, audio-texts hook, audio-leak audit, placement structure, and content lint all pass."
   exit 0
 fi
 echo "RED — see failures above." >&2
