@@ -479,5 +479,185 @@ window.STUDY_CONTENT.grammar = {
   <p class="flagline"><b>The checklist you now own:</b> ser/estar · tener, ir, hacer, querer, poder · the three verb families · plurals and agreement · reflexives · gustar · ir a + infinitive · the past chunks. That is all of A1 — the full past tense is where A2 begins, whenever you are ready.</p>
 </section>
 
+
+<section class="lvl-divider">
+  <h2>— A2 · semanas 9–16 —</h2>
+</section>
+
+<section>
+  <h2>39 · Ahora mismo — estar + gerundio</h2>
+  <table>
+    <tr><th>Infinitive ending</th><th>Gerundio</th><th>Example</th></tr>
+    <tr><td>-ar</td><td>-ando</td><td>hablar → habl<b>ando</b></td></tr>
+    <tr><td>-er / -ir</td><td>-iendo</td><td>comer → com<b>iendo</b> · vivir → viv<b>iendo</b></td></tr>
+  </table>
+  <p><b>estar + gerundio</b> = happening right now: <b>Estoy hablando</b> = I am speaking (at this moment). You already own estar: estoy, estás, está, estamos, vosotros estáis 🇪🇸 / ustedes están 🌎, están.</p>
+  <p><b>Irregular gerunds to memorise:</b> leer → <b>leyendo</b> · dormir → <b>durmiendo</b> · pedir → <b>pidiendo</b> · decir → <b>diciendo</b> · oír → <b>oyendo</b> · venir → <b>viniendo</b>.</p>
+  <div class="note">Careful: Spanish keeps the plain present for habits (<b>Trabajo en casa</b> todos los días) and reserves the continuous for THIS moment only (<b>Estoy trabajando</b> ahora mismo). Never swap tense just because a habit is also happening today.</div>
+</section>
+
+<section>
+  <h2>40 · Hoy he hecho muchas cosas — el pretérito perfecto</h2>
+  <table>
+    <tr><td>yo</td><td>he</td><td>nosotros</td><td>hemos</td></tr>
+    <tr><td>tú</td><td>has</td><td>vosotros 🇪🇸</td><td>habéis</td></tr>
+    <tr><td>él / ella / usted</td><td>ha</td><td>ellos / ustedes</td><td>han</td></tr>
+  </table>
+  <p><b>Formula:</b> haber + participio. -ar → <b>-ado</b> (hablar → habl<b>ado</b>) · -er/-ir → <b>-ido</b> (comer → com<b>ido</b>, vivir → viv<b>ido</b>). Nothing goes between the two: <b>No he comido. ¿Has terminado?</b></p>
+  <p><b>The eight rebel participles</b> — chant them: hacer → <b>hecho</b> · ver → <b>visto</b> · decir → <b>dicho</b> · escribir → <b>escrito</b> · poner → <b>puesto</b> · volver → <b>vuelto</b> · abrir → <b>abierto</b> · romper → <b>roto</b>.</p>
+  <p><b>Life-experience &amp; today markers:</b> <b>ya</b> (already) · <b>todavía no</b> (not yet) · <b>nunca</b> (never) · <b>alguna vez</b> (ever, in questions): ¿Alguna vez has estado en Galicia? — Sí, una vez. / No, nunca.</p>
+  <p><b>acabar de + infinitivo</b> = to have JUST done something: <b>Acabo de llegar.</b> Always the bare infinitive after acabar de, never a participle.</p>
+  <div class="note">🇪🇸 España reaches for the perfecto with hoy, esta semana, últimamente — <b>Hoy he ido al banco.</b> 🌎 Latinoamérica prefers the simple past even for today — <b>Hoy fui al banco.</b> Both are correct Spanish; this course follows the España habit.</div>
+</section>
+
+<section>
+  <h2>41 · Ayer caminé — el pretérito indefinido</h2>
+  <table>
+    <tr><th></th><th>-ar caminar</th><th>-er comer</th><th>-ir salir</th></tr>
+    <tr><td>yo</td><td>caminé</td><td>comí</td><td>salí</td></tr>
+    <tr><td>tú</td><td>caminaste</td><td>comiste</td><td>saliste</td></tr>
+    <tr><td>él / ella / usted</td><td>caminó</td><td>comió</td><td>salió</td></tr>
+    <tr><td>nosotros</td><td>caminamos</td><td>comimos</td><td>salimos</td></tr>
+    <tr><td>vosotros 🇪🇸</td><td>caminasteis</td><td>comisteis</td><td>salisteis</td></tr>
+    <tr><td>ellos / ustedes</td><td>caminaron</td><td>comieron</td><td>salieron</td></tr>
+  </table>
+  <p><b>The accent IS the meaning:</b> camino (I walk) vs <b>caminé</b> (I walked); caminó = he/she walked. <b>Nosotros trap:</b> caminamos means both "we walk" and "we walked" — only the time marker tells you which.</p>
+  <p><b>Yo-form spelling guards</b> (the sound never changes, only the spelling): -gar → <b>llegué, pagué</b> · -car → <b>busqué</b> · -zar → <b>empecé</b>. Every other person stays plain: llegaste, pagó, buscamos, empezaron.</p>
+  <p><b>3rd-person-only changes:</b> vowel-before-ending verbs take <b>y</b> — leer → <b>leyó, leyeron</b>; oír → <b>oyó, oyeron</b>. -ir stem-changers shift only in 3rd person — pedir → <b>pidió, pidieron</b>; dormir → <b>durmió, durmieron</b>. Yo and tú stay regular: pedí, pediste.</p>
+  <div class="note">Markers that call the indefinido: <b>ayer, anoche, la semana pasada, el año pasado, en 2020</b> — a closed, finished time. For anything still inside today, España prefers the perfecto (section 40): <b>hoy he caminado</b>, not <b>hoy caminé</b>.</div>
+</section>
+
+<section>
+  <h2>42 · Fui, estuve, tuve — los reyes irregulares</h2>
+  <table>
+    <tr><th></th><th>ser / ir</th><th>estar</th><th>tener</th><th>hacer</th></tr>
+    <tr><td>yo</td><td>fui</td><td>estuve</td><td>tuve</td><td>hice</td></tr>
+    <tr><td>tú</td><td>fuiste</td><td>estuviste</td><td>tuviste</td><td>hiciste</td></tr>
+    <tr><td>él / ella / usted</td><td>fue</td><td>estuvo</td><td>tuvo</td><td>hizo</td></tr>
+    <tr><td>nosotros</td><td>fuimos</td><td>estuvimos</td><td>tuvimos</td><td>hicimos</td></tr>
+    <tr><td>ellos / ustedes</td><td>fueron</td><td>estuvieron</td><td>tuvieron</td><td>hicieron</td></tr>
+  </table>
+  <p><b>ser and ir share ONE past:</b> context decides — <b>fui</b> a Madrid (went) vs el viaje <b>fue</b> largo (was). None of these irregulars carry a written accent — unlike caminé, caminó.</p>
+  <p><b>More kings, same no-accent rule:</b> poder → <b>pude, pudo, pudieron</b> · poner → <b>puse, puso</b> · venir → <b>vine, vino, vinieron</b> · querer → <b>quise, quiso</b> · decir → <b>dije, dijo, dijeron</b> (never dijieron).</p>
+  <p><b>Excuse nuance:</b> <b>no pude</b> = I couldn't · <b>quise</b> venir = I tried/meant to · <b>no quise</b> = I refused. A whole apology in three verbs: <b>tuve un imprevisto, no pude salir, quise llamar pero no pude.</b></p>
+  <div class="note"><b>Biography formula:</b> nací en... (nacer is regular) · me mudé a... · fui a... · estuve en... — four verbs, a whole life story.</div>
+</section>
+
+<section>
+  <h2>43 · Cuando era niño — el imperfecto</h2>
+  <table>
+    <tr><th></th><th>-ar jugar</th><th>-er/-ir comer / vivir</th><th>ser</th><th>ir</th><th>ver</th></tr>
+    <tr><td>yo / él / usted</td><td>jugaba</td><td>comía / vivía</td><td>era</td><td>iba</td><td>veía</td></tr>
+    <tr><td>nosotros</td><td>jugábamos</td><td>comíamos / vivíamos</td><td>éramos</td><td>íbamos</td><td>veíamos</td></tr>
+  </table>
+  <p><b>Only three irregulars in the whole tense:</b> ser → era, ir → iba, ver → veía — everything else is 100% regular, with NO stem changes ever. Note: yo and él/ella/usted always share the same form (jugaba, comía, era) — context tells you who.</p>
+  <p><b>Core use — repeated habits:</b> <b>De pequeño jugaba al fútbol todos los días.</b> <b>soler + infinitivo</b> in the imperfecto = used to: <b>Solía levantarme tarde.</b></p>
+  <p><b>Painting the scene:</b> <b>había</b> = there was/were (hay's past, singular or plural) · <b>era</b> (identity) · <b>tenía</b> (features) · <b>estaba</b> (location/state): <b>La casa era antigua, tenía un balcón y estaba cerca del río.</b> Weather too: <b>hacía frío, llovía, nevaba.</b></p>
+  <div class="note"><b>antes + imperfecto, ahora + presente</b> contrasts then and now: <b>Antes fumaba, ahora no fumo.</b> <b>ya no</b> = no longer · <b>todavía</b> = still. Note: <b>la gente</b> takes a singular verb — <b>la gente escribía cartas.</b></div>
+</section>
+
+<section>
+  <h2>44 · Los tres pasados — background, event o impacto en el hoy</h2>
+  <table>
+    <tr><th>Tense</th><th>Use</th><th>Markers</th></tr>
+    <tr><td>perfecto (he comido)</td><td>today, recent, life experience</td><td>hoy, esta semana, ya, alguna vez</td></tr>
+    <tr><td>indefinido (comí)</td><td>a finished, completed event</td><td>ayer, anoche, en 2020, de repente</td></tr>
+    <tr><td>imperfecto (comía)</td><td>background, habit, description</td><td>antes, todos los días, mientras, de niño</td></tr>
+  </table>
+  <p><b>The classic weave — scene then event:</b> <b>Caminaba</b> tranquilo cuando, de repente, <b>vi</b> la catedral. Self-test: "what WAS HAPPENING?" → imperfecto; "what HAPPENED next?" → indefinido.</p>
+  <p><b>Storyteller's glue:</b> <b>primero → luego/después → entonces → al final</b> (sequence) · <b>mientras</b> (while, parallel backgrounds) · <b>de repente</b> (suddenly, triggers the indefinido) · <b>sin embargo</b> (however) · <b>además</b> (besides) · <b>así que</b> (so, therefore).</p>
+  <p><b>Duration and "since when":</b> <b>desde</b> + date (vivo aquí <b>desde</b> 2023) · <b>desde hace</b> + duration, with the PRESENT tense (estudio español <b>desde hace</b> dos años) · same idea, flipped: <b>hace dos años que</b> estudio español · <b>llevar + gerundio</b>: <b>llevo</b> dos años <b>estudiando</b> español.</p>
+  <div class="note">Careful: <b>hace dos años</b> ALONE (no que, no desde) means two years AGO, a plain past marker — <b>llegué hace dos años</b>, not an ongoing duration.</div>
+</section>
+
+<section>
+  <h2>45 · Lo, la, le, se lo — los pronombres de objeto</h2>
+  <table>
+    <tr><th></th><th>direct (it / him / her / them)</th><th>indirect (to me / him / her / them)</th></tr>
+    <tr><td>sg.</td><td>lo, la</td><td>le</td></tr>
+    <tr><td>pl.</td><td>los, las</td><td>les</td></tr>
+  </table>
+  <p><b>Direct object</b> replaces the thing already mentioned, BEFORE the conjugated verb: ¿Tienes el jersey? — Sí, <b>lo</b> tengo. ¿Ves la tarta? — Sí, <b>la</b> veo.</p>
+  <p><b>Indirect object</b> = who you do it FOR/TO: <b>Le</b> compré un regalo. Le/les is ambiguous, so Spanish loves clarifying AND keeping the pronoun: <b>Le</b> di el libro <b>a Juan</b> (never just "di el libro a Juan").</p>
+  <p><b>Golden rule for both together:</b> indirect first, direct second, and <b>le/les → se</b> before lo/la/los/las — never "le lo". Le di el recibo → <b>Se lo di.</b></p>
+  <p><b>Placement:</b> before the conjugated verb (<b>Te lo</b> doy) OR attached to an infinitive/gerundio with a written accent: voy a <b>dárselo</b>, estoy <b>comprándolo</b> (= lo estoy comprando — both positions are correct).</p>
+  <div class="note">Escape hatch, always legal: repeat the noun (Conozco a Juan) or use <b>para + person</b> (¿Esto es para mí?).</div>
+</section>
+
+<section>
+  <h2>46 · Más... que, tan... como, el mejor — comparar y exagerar</h2>
+  <table>
+    <tr><th></th><th>form</th><th>example</th></tr>
+    <tr><td>more / -er... than</td><td>más... que</td><td>más barato que aquel</td></tr>
+    <tr><td>less... than</td><td>menos... que</td><td>menos caro que ese</td></tr>
+    <tr><td>as... as (adjective)</td><td>tan... como</td><td>tan bonito como Santiago</td></tr>
+    <tr><td>as much as (verb)</td><td>tanto como</td><td>no gasto tanto como tú</td></tr>
+    <tr><td>the most...</td><td>el/la más + adj. (+ de)</td><td>el mejor bar de la ciudad</td></tr>
+  </table>
+  <p><b>Four irregulars</b> skip más/menos entirely: <b>mejor / peor</b> (better/worse, best/worst) · <b>mayor / menor</b> = older/younger (people) — for size, prefer más grande / más pequeño.</p>
+  <p><b>-ísimo</b> = extremely, replacing muy: caro → <b>carísimo</b>, bueno → <b>buenísimo</b>. Before a number, use <i>de</i>, not que: cuesta más <b>de</b> veinte euros.</p>
+  <div class="note">The trap: <b>muy</b> + adjective (muy caro) vs <b>mucho</b> + noun or after a verb (mucha gente, me gusta mucho) — never "muy mucho".</div>
+</section>
+
+<section>
+  <h2>47 · Toma, tome, no comas — el imperativo</h2>
+  <table>
+    <tr><th></th><th>tú afirmativo</th><th>usted afirmativo</th><th>tú negativo</th></tr>
+    <tr><td>-ar hablar</td><td>habla</td><td>hable</td><td>no hables</td></tr>
+    <tr><td>-er comer</td><td>come</td><td>coma</td><td>no comas</td></tr>
+    <tr><td>-ir abrir</td><td>abre</td><td>abra</td><td>no abras</td></tr>
+  </table>
+  <p><b>Affirmative tú</b> = the él/ella present form (habla, come, abre). <b>Affirmative usted</b> swaps the vowel: -ar → -e, -er/-ir → -a. <b>Negative tú</b> = the usted form + s: no hables, no comas.</p>
+  <p><b>Eight famous tú irregulars:</b> haz (hacer), ven (venir), pon (poner), di (decir), sal (salir), ten (tener), ve (ir), sé (ser). Stem changes survive: <b>duerme, vuelve, pide</b>.</p>
+  <p><b>Pronoun placement flips with the mood:</b> attached AFTER an affirmative command (with an accent to keep the stress) — <b>tómalo</b>, <b>dígame</b>, <b>póngase</b> — but BEFORE a negative one — <b>no lo tomes</b>, <b>no te preocupes</b>.</p>
+  <div class="note">Usted irregulars follow the yo-stem: <b>haga, venga, ponga, diga, salga, tenga, vaya</b>. And the negative tú of these matches too: no hagas, no vengas, no vayas.</div>
+</section>
+
+<section>
+  <h2>48 · Por, para y el futuro</h2>
+  <p><b>PARA</b> looks forward: destination, purpose, deadline, recipient. <b>Salgo para Madrid</b> (destination) · <b>estudio para aprender</b> (purpose) · <b>es para el lunes</b> (deadline) · <b>un regalo para ti</b> (recipient).</p>
+  <p><b>POR</b> looks at reason or path: cause, route, exchange, parts of the day. <b>Gracias por todo</b> (cause) · <b>paso por Pamplona</b> (route) · <b>lo compré por diez euros</b> (exchange) · <b>camino por la mañana</b> (time of day). Fixed chunks to learn as words: por favor, por fin, por eso, por ejemplo.</p>
+  <table>
+    <tr><th></th><th>form</th><th>example</th></tr>
+    <tr><td>regular</td><td>infinitivo + -é, -ás, -á, -emos, -éis, -án</td><td>compraré, comerás, vivirá</td></tr>
+    <tr><td>d-stems</td><td>drop the vowel, add d</td><td>tendré, pondré, saldré, vendré</td></tr>
+    <tr><td>short stems</td><td>chop the ending</td><td>haré, diré</td></tr>
+    <tr><td>vowel-drop</td><td>lose the e</td><td>podré, querré, sabré, habrá</td></tr>
+  </table>
+  <p><b>El futuro simple</b> uses ONE set of endings for -ar/-er/-ir verbs — the accent on the ending is what makes it future: hablo (now) vs hablará (he will speak). <b>Habrá</b> = the future of hay: <b>Mañana habrá sol. Habrá tormenta.</b></p>
+  <div class="note">In everyday speech <b>voy a + infinitivo</b> and the futuro simple both work for plans — Spaniards mix them freely. The futuro simple leans slightly more formal: promises, predictions, weather forecasts.</div>
+</section>
+
+<section>
+  <h2>49 · Me duele todo — sentimientos y opiniones</h2>
+  <p><b>Doler</b> works exactly like gustar: the thing that hurts is the subject. One thing → <b>duele</b>; several → <b>duelen</b>: <b>me duele</b> la cabeza / <b>me duelen</b> los pies. Same pronoun set: me, te, le, nos, os, les. Body parts take the article, never a possessive — never "mi cabeza".</p>
+  <table>
+    <tr><th>Feeling tool</th><th>Use for</th><th>Example</th></tr>
+    <tr><td>estar + adjetivo</td><td>how you are right now</td><td>estoy cansado, estás nervioso</td></tr>
+    <tr><td>ponerse + adjetivo</td><td>a sudden change</td><td>me pongo nervioso, se puso triste</td></tr>
+    <tr><td>sentirse (e→ie)</td><td>to feel</td><td>me siento orgulloso, se siente sola</td></tr>
+    <tr><td>tener + sustantivo</td><td>fixed feelings</td><td>tengo miedo, tengo ganas de dormir</td></tr>
+  </table>
+  <p><b>Opinions:</b> <b>creo que / pienso que / me parece que</b> + the normal indicative: creo que el español es fácil. <b>estar de acuerdo (con)</b> = to agree · <b>tener razón</b> = to be right · <b>depende de</b> = it depends on.</p>
+  <div class="note"><b>porque</b> gives a reason; <b>aunque</b> admits a contrast (although): no salgo <b>porque</b> llueve · salgo <b>aunque</b> llueve. Soft disagreement: sí, pero... · a mí me parece que no.</div>
+</section>
+
+<section>
+  <h2>50 · The A2 leap — what changed</h2>
+  <p>A1 gave you the present, ser/estar/tener, and a handful of frozen past chunks (fui, caminé, estuve). A2 gave you the whole engine of time and nuance behind them.</p>
+  <table>
+    <tr><th>A1 could</th><th>A2 adds</th></tr>
+    <tr><td>say what happens or happened once (caminé, llegué)</td><td>say what's happening right now (estoy caminando) and what you have done today (he caminado)</td></tr>
+    <tr><td>use a few frozen past chunks</td><td>command all three pasts on purpose — perfecto, indefinido, imperfecto — and know exactly which one a story needs</td></tr>
+    <tr><td>name things (el jersey, la tarta)</td><td>replace them with pronouns and stack two at once (lo compro → se lo compro)</td></tr>
+    <tr><td>say things are cheap or expensive</td><td>compare and rank them (más barato que, el mejor, carísimo)</td></tr>
+    <tr><td>give simple requests (por favor)</td><td>command and advise directly, both ways (toma, no tomes, tome, tómelo)</td></tr>
+    <tr><td>use ir a + infinitivo for tomorrow</td><td>reach for a true future tense (compraré, habrá, tendrás)</td></tr>
+    <tr><td>describe things as caro/barato</td><td>untangle por vs para for reason, route, purpose and destination</td></tr>
+    <tr><td>say estoy cansado</td><td>name pain (me duele), sudden change (me puse triste) and hold an opinion (creo que, no estoy de acuerdo)</td></tr>
+  </table>
+  <p class="flagline">One hundred and twelve days, three past tenses, one future, and a full Camino told start to finish in your own words — B1 is next, and it's mostly more of this, spoken longer and read for real.</p>
+</section>
+
 `
 };

@@ -183,33 +183,42 @@ window.__BOOT=function(M,C){
   /** minimal HTML escape (& and <) for content that lands in innerHTML. */
   function esc(x){return x.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 
-  /* ---- v2.1: device TTS ---- */
-  var voices=[];
+  // ---------- v4/B2: #audio-texts extraction hook (API.md §9.6) ----------
   /**
-   * Refresh the cached speechSynthesis voice list. getVoices() is often
-   * EMPTY on the first call (Chrome loads voices asynchronously), so this
-   * is also wired to onvoiceschanged below and re-runs when they arrive.
+   * Debug hash `#audio-texts=<project>:<variant>`: instead of the normal
+   * render() + event wiring at the bottom of __BOOT, dump every speakable
+   * text as JSON. Every text comes from the EXACT function its matching
+   * ▶ Play / Copy button calls (T() for pron/stories/dict, travelAudio()
+   * for the travel section — both defined further down but hoisted, so
+   * they're callable from up here) so a future mint script can never drift
+   * from what the student actually hears. travelAudio() already builds the
+   * two-take listening version, not the plain phrase — that IS what its
+   * Copy button sends. Counts are never hardcoded: every loop walks the
+   * live C.pron/stories/dict/travel arrays. Read headlessly; asserted in
+   * tests/run.sh Gate 3.
    */
-  function loadVoices(){try{voices=window.speechSynthesis?speechSynthesis.getVoices():[];}catch(e){voices=[];}}
-  if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
-  /** best device voice for the active variant (suite.js two-pass lookup); null → browser default. */
-  function ptVoice(){return STUDY.ttsVoice(M, activeVariant(), voices);}
+  var _at = STUDY.audioTextsHash();
+  if(_at){
+    if(M.variants.some(function(v){return v.id===_at.variant;}))setVar(_at.variant);
+    var _items=[];
+    (C.pron||[]).forEach(function(p,i){_items.push({id:'pron-'+i, label:'Pronunciation — '+p.h, text:T(p.t)});});
+    (C.stories||[]).forEach(function(s,i){_items.push({id:'story-'+i, label:'Story (week '+s.w+') — '+s.h, text:T(s.t)});});
+    (C.dict||[]).forEach(function(d,i){_items.push({id:'dict-'+i, label:'Dictation — '+d.h, text:T(d.t)});});
+    (C.travel||[]).forEach(function(s,i){_items.push({id:'travel-'+i, label:'Travel — '+s.h, text:travelAudio(s)});});
+    STUDY.audioTextsDump(_at.project, _at.variant, _items);
+    return;
+  }
+
+  /* ---- v2.1: device TTS — the ONE shared path via STUDY.tts (v4/B1) ---- */
+  var TTS=STUDY.tts(M, activeVariant);
   /**
-   * Speak `txt` with the device voice. The ▶ button doubles as a stop
-   * button: when something is already speaking, cancel() and return.
-   * The text is split on ellipses/newlines into separate utterances — one
-   * long utterance gets read breathlessly (and long texts are prone to
-   * being cut off), while per-chunk utterances queue with natural pauses.
-   * Leading dialogue dashes are stripped so they aren't read aloud.
+   * Speak `txt` with the device voice as a play-STOP toggle (▶ doubles as stop).
+   * Splits on ellipses AND newlines (a long single utterance is read breathlessly
+   * and can be cut off; per-chunk utterances queue with natural pauses), and
+   * strips leading dialogue dashes.
    * @param rate playback speed (default 0.9 — slightly slow for learners)
    */
-  function playText(txt,rate){if(!window.speechSynthesis||!txt)return;
-    try{if(speechSynthesis.speaking){speechSynthesis.cancel();return;}
-      txt.split(/[…\n]+/).forEach(function(chunk){
-        chunk=chunk.replace(/^[—–-]\s*/,'').trim(); if(!chunk)return;
-        var u=new SpeechSynthesisUtterance(chunk);
-        var v=ptVoice(); if(v){u.voice=v;u.lang=v.lang;}else{u.lang=activeVariant().ttsLocale||M.ttsLang;}
-        u.rate=rate||0.9; speechSynthesis.speak(u);});}catch(e){}}
+  function playText(txt,rate){TTS.toggle(txt,{split:/[…\n]+/,rate:rate});}
 
   /* ---- v2.1: dictation checking (compares digit sequences, so 4,50 = 4.50 = 450) ---- */
   /**
@@ -219,7 +228,10 @@ window.__BOOT=function(M,C){
    * the DIGITS the student caught are graded, never their formatting,
    * currency symbols, or surrounding words.
    */
-  function digitsOf(s){return String(s).replace(/\D+/g,'');}
+  /* digit signature for dictation matching — strips parenthetical notes then keeps digits,
+     shared with the rest of the suite (STUDY.dictDigits) so a key's "(not 6)" annotation
+     can't leak a stray digit into the comparison and make an item unpassable (H2). */
+  function digitsOf(s){return STUDY.dictDigits(s);}
   /**
    * Split a dictation answer key into its numbered items. Keys are
    * authored as one string, "1. item 2. item 3. item …"; splitting on the
@@ -385,6 +397,12 @@ window.__BOOT=function(M,C){
    files: only this app's content file from the manifest; done: hand the
    listening content to __BOOT (a failed load leaves it undefined and __BOOT
    shows the "content missing" note in the first grid). */
+/* v4/B2: #audio-texts=<project>:<variant> debug hash (API.md §9.6) — set the
+   active project BEFORE STUDY.boot resolves it, so the extraction dump below
+   reflects the REQUESTED project even on a machine that never visited it.
+   Harmless for students: only fires on the exact hash (house pattern, like
+   index.html's #sync-debug). */
+try{var _atHash=STUDY.audioTextsHash(); if(_atHash)localStorage.setItem('study-active-project',_atHash.project);}catch(e){}
 STUDY.themeInit();
 STUDY.boot({base:'../',
   fatal:function(msg){document.getElementById('pron').textContent=msg;},

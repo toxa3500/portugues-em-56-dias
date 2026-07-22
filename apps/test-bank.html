@@ -175,7 +175,13 @@ window.__BOOT=function(M,C){
    */
   function tallyOf(id,total){
     var s=SCORES[id]||{}, done=0, good=0;
-    for(var k in s){if(s[k]===1){good++;done++;}else if(s[k]===0){done++;}}
+    for(var k in s){
+      var qi=parseInt(k,10);
+      /* ignore a mark left over from a LONGER question list (content shrank): counting it
+         made done exceed total, so the "complete" branch fired with a bogus verdict (M11). */
+      if(isNaN(qi)||qi>=total)continue;
+      if(s[k]===1){good++;done++;}else if(s[k]===0){done++;}
+    }
     return {done:done,good:good,total:total};
   }
   /**
@@ -219,28 +225,37 @@ window.__BOOT=function(M,C){
    * finally re-syncs every grade button's .on state from SCORES, so this
    * one function also restores saved marks after each render().
    */
-  function updateTally(id){
+  var _passed={};   /* per-block latch: was it in the "passed" state at last tally? (M10) */
+  function updateTally(id, viaClick){
     var el=document.querySelector('[data-tally="'+id+'"]'); if(!el)return;
     var t=tallyOf(id,qCount(id));
+    var passed=false;   /* a COMPLETE weekly/final block that clears the 80% bar */
     if(!t.done){el.textContent='';}
     else if(t.done<t.total){el.textContent='Marked '+t.done+' of '+t.total+' · '+t.good+' right so far';}
     else{
       var msg='Result: '+t.good+' / '+t.total;
       if(id==='place'){
-        /* split the placement questions proportionally across the weekly blocks —
-           exact for 24/8 (3 per week, threshold 2) and sane for any other ratio */
-        var week=0, weeks=Math.max(1,TESTS.length), qn=PLACEMENT.q.length;
-        for(var w=0;w<weeks;w++){
-          var from=Math.round(w*qn/weeks), to=Math.round((w+1)*qn/weeks), c=0;
-          for(var qi=from;qi<to;qi++){if((SCORES.place||{})[qi]===1)c++;}
-          if(c<Math.ceil((to-from)*2/3)){week=w+1;break;}}
+        /* First week the student isn't solid on = their re-entry week (0 = all solid).
+           Split across the weeks the placement ACTUALLY assesses — PLACEMENT.weeks (the
+           A1 span: 8 for pt, 2 for the es/ja demos) — NOT TESTS.length, which since the
+           A2 growth also counts the week 9–16 tests the placement never covers (bug C1:
+           that split 24 q over 16 tests and sent rusty students into the A2 book). See
+           STUDY.placementWeek for the bucket math; falls back to TESTS.length only when a
+           project predates the placement.weeks field. */
+        var week=STUDY.placementWeek(SCORES.place, PLACEMENT.q.length, PLACEMENT.weeks||TESTS.length);
         msg+= week? ' → re-enter at WEEK '+week+', day 1.' : ' → all weeks solid! Continue where you left off (or take the final).';
       } else {
-        msg+= t.good>=Math.ceil(t.total*0.8) ? ' — solid, move on! 🎉' : (t.good>=t.total/2?' — redo the two weakest days.':' — repeat the week (that IS progress).');
-        if(t.good>=Math.ceil(t.total*0.8)&&window.__sparks)window.__sparks();
+        passed=t.good>=Math.ceil(t.total*0.8);
+        msg+= passed ? ' — solid, move on! 🎉' : (t.good>=t.total/2?' — redo the two weakest days.':' — repeat the week (that IS progress).');
       }
       el.textContent=msg;
     }
+    /* Confetti latch (M10): fire ONLY when a grade CLICK crosses a weekly/final block INTO
+       the passed state — never on a page-load render of an already-passed block, and never
+       again while it stays passed. Re-marking below the bar clears the latch so a genuine
+       re-pass can celebrate again. render() must NOT pass viaClick (see its call site). */
+    if(viaClick&&passed&&!_passed[id]&&window.__sparks)window.__sparks();
+    _passed[id]=passed;
     /* restore button states */
     document.querySelectorAll('.gb[data-box-id="'+id+'"]').forEach(function(b){
       var v=(SCORES[id]||{})[b.getAttribute('data-q')];
@@ -265,7 +280,7 @@ window.__BOOT=function(M,C){
     TESTS.forEach(function(t){h+=block('t'+t.w,'Alternate weekly test','Week '+t.w+' — test B',t.q.length+' new questions. Paper first, reveal after.',t.q);ids.push('t'+t.w);});
     if(FINAL){h+=block('final','Alternate final',FINAL.h,FINAL.why,FINAL.q);ids.push('final');}
     document.getElementById('content').innerHTML=h;
-    ids.forEach(updateTally);
+    ids.forEach(function(id){updateTally(id);});   /* NO viaClick on render — else forEach's index arg would fire confetti (M10) */
   }
   /* delegated clicks, wired once for all blocks: a ✓/✗ button sets that
      question's grade (clicking the same button again UNMARKS it), persists
@@ -276,7 +291,7 @@ window.__BOOT=function(M,C){
       SCORES[id]=SCORES[id]||{};
       var val=parseInt(g.getAttribute('data-grade'),10);
       if(SCORES[id][qi]===val){delete SCORES[id][qi];}else{SCORES[id][qi]=val;}
-      saveScores(); updateTally(id); return;}
+      saveScores(); updateTally(id, true); return;}   /* viaClick=true: a crossing into passed may celebrate (M10) */
     var t=e.target.closest('[data-t]');
     if(t){var b=document.querySelector('[data-box="'+t.getAttribute('data-t')+'"]');
       b.classList.toggle('show'); t.textContent=b.classList.contains('show')?'Hide answers':'Show answers';}

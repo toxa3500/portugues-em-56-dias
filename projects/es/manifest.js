@@ -32,7 +32,11 @@ window.STUDY_MANIFESTS['es'] = {
      their initial variant from it (API.md §7). */
   keys:{
     activeLevel:      'es-active-level',
-    flashcards:       'es-flashcards-v1',
+    /* v2: the deck was rebuilt 10 -> 375 cards with mid-array inserts (commit faef1ac),
+       which shifts card identities under an index-keyed SRS store. Bumping the storageKey
+       abandons any v1 state instead of mapping it onto the wrong cards (fix H5). Any future
+       non-append rebuild MUST bump this again — the deck is append-only under a fixed key. */
+    flashcards:       'es-flashcards-v2',
     journal:          'es-journal-v1',
     testScores:       'es-test-bank-scores',
     testVariant:      'es-test-bank-variant',

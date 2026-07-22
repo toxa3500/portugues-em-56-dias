@@ -179,6 +179,8 @@
   .ans.bad{border-color:#C0392B;}
   .mark{font-size:13px;font-weight:800;margin-left:4px;}
   .mark.ok{color:var(--ok);} .mark.bad{color:#C0392B;}
+  /* open/self-check items (H3): shown where a graded input would be, visibly not a field */
+  .openq{font-family:var(--body);font-size:13px;font-style:italic;margin-left:6px;padding:5px 0;opacity:.72;}
   .exscore{margin-top:9px;font-size:13px;font-weight:700;color:var(--cobalt-ink);}
   .wbar{flex:0 0 84px;height:7px;background:var(--sky);border-radius:999px;overflow:hidden;margin-right:9px;align-self:center;}
   .wbar i{display:block;height:100%;width:0;background:var(--cobalt);border-radius:999px;transition:width .3s ease;}
@@ -287,6 +289,10 @@ window.__BOOT=function(M){
   /* active level: the saved choice if its pack actually loaded, else the manifest's first level */
   var LEVEL=(M.levels[0]||{}).id;
   try{var _lv=localStorage.getItem(M.keys.activeLevel);if(_lv&&window.COURSE_PACKS&&window.COURSE_PACKS[_lv])LEVEL=_lv;}catch(e){}
+  /* debug/test override: `?level=<id>` forces a level for THIS load (no persistence) so a
+     headless gate can render or #audio-texts-dump A2 without a stored activeLevel key. Only
+     ever honoured for a pack that actually loaded — harmless for students (who never add it). */
+  try{var _qlv=new URLSearchParams(location.search).get('level');if(_qlv&&window.COURSE_PACKS&&window.COURSE_PACKS[_qlv])LEVEL=_qlv;}catch(e){}
   var PACK=(window.COURSE_PACKS||{})[LEVEL];
   if(!PACK){document.getElementById('weeks').textContent='Study pack missing — '+M.id+' course file for level "'+LEVEL+'" failed to load (see projects/'+M.id+'/content/).';return;}
   /* pack field with manifest-level fallback (shared course furniture lives in M.courseDefaults) */
@@ -400,38 +406,14 @@ window.__BOOT=function(M){
    */
   var T = STUDY.mkT(function(){ return VARIDX; });
 
-  /* ---- v2.1: device TTS (backup to ElevenReader) ---- */
-  var voices=[];
-  /* snapshot the device voice list (Chrome populates it async, hence onvoiceschanged below) */
-  function loadVoices(){try{voices=window.speechSynthesis?speechSynthesis.getVoices():[];}catch(e){voices=[];}}
-  if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
-  /* best on-device voice for the active variant (exact locale first, then base language; null → browser default) */
-  function ptVoice(){return STUDY.ttsVoice(M, activeVariant(), voices);}
-  /* queue one utterance at a slightly slow 0.9 rate; with no matching voice
-     installed we still set the lang tag so the default voice approximates it */
-  function sayUtter(txt){var u=new SpeechSynthesisUtterance(txt);
-    var v=ptVoice();if(v){u.voice=v;u.lang=v.lang;}else{u.lang=activeVariant().ttsLocale||M.ttsLang;}
-    u.rate=0.9;speechSynthesis.speak(u);}
-  /**
-   * Speak one short snippet (the 🔊 vocab buttons). Cancels whatever is
-   * already playing, then flattens display punctuation the TTS would
-   * otherwise read out: ellipses dropped, '/' alternatives and '→' arrows
-   * become commas, whitespace collapsed.
-   */
-  function speak(txt){if(!window.speechSynthesis||!txt)return;
-    try{speechSynthesis.cancel();
-      sayUtter(txt.replace(/…/g,'').replace(/\s*\/\s*/g,', ').replace(/→/g,', ').replace(/\s+/g,' ').trim());}catch(e){}}
-  /**
-   * Speak a multi-line text (listening texts, podcast episodes). Acts as a
-   * play/STOP toggle: clicked while anything is speaking it just cancels.
-   * Each line becomes its own utterance so the voice pauses naturally
-   * between dialogue lines; leading dialogue dashes ('— Olá…') are stripped
-   * because TTS voices read them aloud.
-   */
-  function speakLong(txt){if(!window.speechSynthesis||!txt)return;
-    try{if(speechSynthesis.speaking){speechSynthesis.cancel();return;}
-      txt.split(/\n+/).forEach(function(line){
-        line=line.replace(/^[—–-]\s*/,'').trim(); if(line)sayUtter(line);});}catch(e){}}
+  /* ---- v2.1: device TTS (backup to ElevenReader) — the ONE shared path via STUDY.tts (v4/B1) ---- */
+  var TTS=STUDY.tts(M, activeVariant);
+  /* 🔊 one short vocab snippet: cancel anything running, flatten display
+     punctuation (ellipses, '/' alternatives, '→' arrows), speak once at 0.9. */
+  function speak(txt){TTS.say(txt);}
+  /* ▶ multi-line text / podcast episode: play-STOP toggle, one utterance per
+     line so the voice pauses naturally; leading dialogue dashes are stripped. */
+  function speakLong(txt){TTS.toggle(txt);}
 
   /* ---- v2.1: answer checking ---- */
   /**
@@ -461,10 +443,19 @@ window.__BOOT=function(M){
    * the student sees the properly accented spelling.
    */
   function answerSet(a){
+    /* strip any HTML the pack author put in the answer (§9 says packs MAY use <b>/<em> in
+       questions AND answers): data-ans is written with esc(), which keeps tags as literal
+       text, so an answer like "<b>sou</b> engenheiro" could never be matched by typed input
+       and the accented form shown back would carry the tags. Match/echo the text only (L-02a). */
+    a=stripHtml(a);
     var outAll=[], base=a.replace(/\([^)]*\)/g,' ');
     base.split(' / ').forEach(function(p){p=p.trim();if(p)outAll.push(p);});
     if(a.trim())outAll.push(a.trim());
-    return outAll;}
+    /* also accept either gender of an inline toggle ("cansado/a", "simpático/simpática") —
+       a student types the form that fits them, never the slashed pair (M16). */
+    var extra=[];
+    outAll.forEach(function(s){extra=extra.concat(STUDY.genderForms(s));});
+    return outAll.concat(extra);}
   /**
    * Check one typed .ans input against its data-ans attribute (fires on
    * Enter and on leaving a non-empty field). An empty input is ignored —
@@ -498,7 +489,9 @@ window.__BOOT=function(M){
     var sl=blk.querySelector('.exscore');
     if(sl)sl.textContent=done?('Score: '+good+' / '+inputs.length+(done<inputs.length?' · '+(inputs.length-done)+' to go':'')):'';
     if(inputs.length&&done===inputs.length&&good===inputs.length&&window.__sparks)window.__sparks();
-    if(blk.classList.contains('test')&&done===inputs.length){
+    /* persist only a real graded test: inputs.length>0 excludes an all-open block (its
+       questions are self-check models with no .ans input) from saving a bogus 0/0. */
+    if(blk.classList.contains('test')&&inputs.length&&done===inputs.length){
       state.scores=state.scores||{}; state.scores[blk.getAttribute('data-ex')]=good+'/'+inputs.length; saveState();}}
   var toastEl=null, toastTimer=null;
   /* transient status pill at the bottom of the viewport (created on first use, visible 2.6 s) */
@@ -729,20 +722,40 @@ window.__BOOT=function(M){
    * delegated click handler below. TTS buttons are hidden wholesale when
    * the browser has no speechSynthesis.
    */
+  /**
+   * Render ONE exercise/test question row (shared by the exercises and test blocks).
+   * A normal answer gets a graded .ans input + a "→ answer" reveal, exactly as before.
+   * An OPEN answer (STUDY.isOpenAnswer — a personal fill-in template or a pure note)
+   * gets NO graded input: it shows a "✍️ open · self-check" marker and its model in the
+   * reveal, so a correct personal answer is never marked wrong and never counts toward a
+   * test's score (fixes H3 — the day-56 final that graded a passing student ~5/12).
+   */
+  function qItem(e){
+    var q=T(e[0]), a=T(e[1]);
+    if(STUDY.isOpenAnswer(a)){
+      return '<li>'+q+' <span class="qa"><span class="openq" title="Open answer — write your own, then reveal the model to self-check">✍️ open · self-check</span></span>'
+        +' <span class="a">→ model: '+a+'</span></li>';
+    }
+    return '<li>'+q
+      +' <span class="qa"><input class="ans" type="text" data-ans="'+esc(a).replace(/"/g,'&quot;')+'" placeholder="type it…" aria-label="Your answer"><span class="mark"></span></span>'
+      +' <span class="a">→ '+a+'</span></li>';
+  }
   function build(){
     var out='', cum=0;
     WEEKS.forEach(function(wk,wi){
       var wn=wi+1;
       out+='<div class="week" data-week="'+wn+'">'
         +'<button class="week-head" type="button" data-toggle="'+wn+'" aria-expanded="false">'
-        +'<h3><span class="n">Week '+(wn+PACK.weekOffset)+'</span> · '+wk.title+'</h3>'
+        /* strip a redundant leading "Week N ·" / "Semana N ·" the title may already carry —
+           the engine prepends its own week number, so an embedded one rendered doubled (M17) */
+        +'<h3><span class="n">Week '+(wn+PACK.weekOffset)+'</span> · '+wk.title.replace(/^\s*(week|semana|semaine)\s*\d+\s*[·:—–-]\s*/i,'')+'</h3>'
         +'<span class="meta"><span class="wbar"><i data-wbar="'+wn+'"></i></span><span class="wcount" data-wcount="'+wn+'"></span><span class="chev">▼</span></span></button>'
         +'<div class="week-body"><div class="week-goal"><b>Goal:</b> '+wk.goal+'</div>';
       wk.days.forEach(function(d,di){
         var id='w'+wn+'d'+(di+1), dnum=(++cum)+PACK.dayOffset;
         d._id=id; d._num=dnum; d._wi=wi; d._di=di;
         out+='<div class="day" data-day="'+id+'"><div class="day-head" data-dopen="'+id+'">'
-          +'<input type="checkbox" id="'+id+'" data-id="'+id+'" aria-label="Mark '+T(d.t)+' done">'
+          +'<input type="checkbox" id="'+id+'" data-id="'+id+'" aria-label="Mark '+esc(T(d.t)).replace(/"/g,'&quot;')+' done">'  /* escape: a " in a title breaks the attribute (M14) */
           +'<span class="dt"><b>'+T(d.t)+'</b><span>'+T(d.f)+'</span></span><span class="dchev">▼</span></div>'
           +'<div class="day-body">';
         if(d.les){out+='<div class="blk"><div class="bh">📖 Mini-lesson</div><ul class="lesson">';
@@ -752,14 +765,10 @@ window.__BOOT=function(M){
             +' <button class="sayv" type="button" data-say="'+esc(T(stripHtml(v[0]))).replace(/"/g,'&quot;')+'" aria-label="Pronounce">🔊</button></span><span class="en">'+T(v[1])+'</span></div>';});
           out+='</div><div class="vhint">Drill: go through twice hiding the English, once hiding the '+M.langName+' (cover the left side).</div></div>';}
         if(d.ex){out+='<div class="blk ex" data-ex="'+id+'"><div class="bh">✍️ Exercises — type your answer, Enter to check</div><ol>';
-          d.ex.forEach(function(e){out+='<li>'+T(e[0])
-            +' <span class="qa"><input class="ans" type="text" data-ans="'+esc(T(e[1])).replace(/"/g,'&quot;')+'" placeholder="type it…" aria-label="Your answer"><span class="mark"></span></span>'
-            +' <span class="a">→ '+T(e[1])+'</span></li>';});
+          d.ex.forEach(function(e){out+=qItem(e);});
           out+='</ol><div class="exscore"></div><button class="tgl" type="button" data-tglex="'+id+'">Show answers</button></div>';}
         if(d.test){out+='<div class="blk test ex" data-ex="'+id+'t"><div class="bh">📝 Test — answer ALL before revealing'+(state.scores&&state.scores[id+'t']?' · last: '+state.scores[id+'t']:'')+'</div><ol>';
-          d.test.forEach(function(e){out+='<li>'+T(e[0])
-            +' <span class="qa"><input class="ans" type="text" data-ans="'+esc(T(e[1])).replace(/"/g,'&quot;')+'" placeholder="type it…" aria-label="Your answer"><span class="mark"></span></span>'
-            +' <span class="a">→ '+T(e[1])+'</span></li>';});
+          d.test.forEach(function(e){out+=qItem(e);});
           out+='</ol><div class="exscore"></div><button class="tgl" type="button" data-tglex="'+id+'t">Show answers</button></div>';}
         if(audioOf(d)){out+='<div class="blk listen"><div class="bh">🎧 Audio lesson — vocab flashcards + today\u2019s sentences</div>'
           +'<div class="how2" style="margin-top:0">Each word is read '+M.langName+' → English → '+M.langName+', then every key sentence twice. Listen AFTER the exercises (it contains the answers) — perfect for a walk or commute.</div>'
@@ -819,6 +828,49 @@ window.__BOOT=function(M){
 
   /* copy to clipboard + '✓ Copied' button flash (shared suite behaviour — see projects/suite.js) */
   function copyText(btn, txt){STUDY.copyText(btn, txt);}
+
+  // ---------- v4/B2: #audio-texts extraction hook (API.md §9.6) ----------
+  /**
+   * Debug hash `#audio-texts=<project>:<variant>`: instead of the normal
+   * loadState -> applyInbox -> rebuild startup chain at the bottom of
+   * __BOOT, dump every speakable text of the ACTIVE level's pack as JSON.
+   * build() runs once here purely for its numbering SIDE EFFECT (it stamps
+   * d._id/_num/_wi/_di — the same fields audioOf() reads for its 'Dia {N}'
+   * header) — the HTML it writes into #weeks is thrown away the instant
+   * STUDY.audioTextsDump() replaces the whole body. Every text below comes
+   * from the EXACT function its matching Copy button calls (audioOf(d),
+   * T(d.lis), T(X.pod), T(each dict sentence), T(X.scen.dlg)) so a future
+   * mint script can never drift from what the student actually copies.
+   * Dictation sentences are enumerated ONE PER ITEM (not the joined
+   * "1. … 2. …" blob the Copy button assembles for pasting) — a TTS voice
+   * should speak the sentence, not its paste-numbering. Counts are never
+   * hardcoded: every loop walks the live WEEKS/EXTRAS arrays. Read
+   * headlessly; asserted in tests/run.sh Gate 3.
+   */
+  var _at = STUDY.audioTextsHash();
+  if(_at){
+    if(M.variants.some(function(v){return v.id===_at.variant;}))setVar(_at.variant);
+    build();
+    var _items=[];
+    WEEKS.forEach(function(wk,wi){
+      var wn=wi+1;
+      wk.days.forEach(function(d){
+        if(d.lis)_items.push({id:LEVEL+'-'+d._id+'-lis', label:'Day '+d._num+' — dialogue', text:T(d.lis)});
+        var _aud=audioOf(d);
+        if(_aud)_items.push({id:LEVEL+'-'+d._id+'-aud', label:'Day '+d._num+' — audio lesson', text:_aud});
+        /* the 🔊 vocab buttons: data-say = T(stripHtml(v[0])) — the exact string speak() passes */
+        (d.voc||[]).forEach(function(v,vi){var _vw=T(stripHtml(v[0])); if(_vw)_items.push({id:LEVEL+'-'+d._id+'-voc'+vi, label:'Day '+d._num+' — vocab: '+_vw, text:_vw});});
+      });
+      var X=EXTRAS[wi], gwn=wn+PACK.weekOffset;
+      if(X){
+        _items.push({id:LEVEL+'-w'+wn+'-pod', label:'Week '+gwn+' — episode', text:T(X.pod)});
+        (X.dict||[]).forEach(function(s2,i2){_items.push({id:LEVEL+'-w'+wn+'-dict'+(i2+1), label:'Week '+gwn+' — dictation sentence '+(i2+1), text:T(s2)});});
+        if(X.scen)_items.push({id:LEVEL+'-w'+wn+'-scen', label:'Week '+gwn+' — surprise scene dialogue', text:T(X.scen.dlg)});
+      }
+    });
+    STUDY.audioTextsDump(_at.project, _at.variant, _items);
+    return;
+  }
 
   // ---------- render ----------
   /**
@@ -1013,12 +1065,14 @@ window.__BOOT=function(M){
    */
   function applyInbox(){
     var res=STUDY.applyInbox(PID, PACK.inboxApp, {
-      /* markDays {days:['w1d1',…]}: check days off; each id is validated
-         against the built weeks/days so a typo can't create phantom progress */
+      /* markDays {days:['w1d1',…]}: check days off. Each id is normalized to its canonical
+         pack-relative form via STUDY.canonWeekDay (which also accepts an ABSOLUTE week id —
+         A2 is weeks 9-16 in the UI/journal/tutor — and folds it back into this pack); an id
+         naming no real day returns null and is ignored, so a typo can't create phantom
+         progress and an absolute A2 id is no longer silently dropped (fix H10). */
       markDays:function(c){var t=false; if(c.days&&c.days.forEach){c.days.forEach(function(d){
-        var m=/^w(\d+)d(\d+)$/.exec(d), w2=m?+m[1]:0, d2=m?+m[2]:0;
-        /* store the CANONICAL id — 'w01d1' must not create a phantom key beside 'w1d1' */
-        if(m&&WEEKS[w2-1]&&WEEKS[w2-1].days[d2-1]){state.days['w'+w2+'d'+d2]=true;t=true;}});} return t;},
+        var canon=STUDY.canonWeekDay(d, PACK.weekOffset, WEEKS.map(function(w){return w.days.length;}));
+        if(canon){state.days[canon]=true;t=true;}});} return t;},
       /* setVariant {v}: only ids that exist in M.variants are accepted */
       setVariant:function(c){if(M.variants.some(function(v){return v.id===c.v;})){state.variant=c.v;return true;}return false;},
       /* setLevel {v}: persists the level key AND sets the gate override so
@@ -1063,6 +1117,12 @@ window.__BOOT=function(M){
    files(M) requests EVERY level's course pack — not just the active one — so
    the level gate can count the previous pack's days and the Today button can
    jump across levels; progress-data.js supplies window.TUTOR_PROGRESS. */
+/* v4/B2: #audio-texts=<project>:<variant> debug hash (API.md §9.6) — set the
+   active project BEFORE STUDY.boot resolves it, so the extraction dump below
+   reflects the REQUESTED project even on a machine that never visited it.
+   Harmless for students: only fires on the exact hash (house pattern, like
+   index.html's #sync-debug). */
+try{var _atHash=STUDY.audioTextsHash(); if(_atHash)localStorage.setItem('study-active-project',_atHash.project);}catch(e){}
 STUDY.themeInit();
 STUDY.boot({base:'../',
   fatal:function(msg){document.getElementById('weeks').textContent=msg;},

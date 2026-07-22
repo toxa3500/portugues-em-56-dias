@@ -10,8 +10,10 @@
 #
 # This guard freezes a fingerprint of the deck — one line per card:
 #
-#     index<TAB>w<TAB>d<TAB>pt
+#     index<TAB>{JSON of w, d, pt, en, img, ex}
 #
+# (every field a student is shown or tested on — so an in-place edit to the answer
+# side `en`, the `img`, or the `ex` example is caught too, not just w/d/pt.)
 # baseline: tests/fixtures/pt-deck.fingerprint.txt
 #
 # On each run it regenerates the CURRENT fingerprint from the live deck and:
@@ -30,8 +32,9 @@
 # index in the fingerprint maps to a live card" holds by construction.
 #
 # node (stdlib only) is used purely as the extraction/compare TOOL — the SUITE
-# itself stays dependency-free. If the baseline file does not exist yet, this
-# script creates it and exits 0 (first-run bootstrap).
+# itself stays dependency-free. If the baseline file does not exist, the script
+# FAILS unless DECK_GUARD_BOOTSTRAP=1 is set (a deliberate human bootstrap), so an
+# accidental fixture deletion can't silently launder a corrupted deck.
 #
 # Exit 0 = deck is append-only vs baseline; non-zero = a mid-deck change.
 # =============================================================================
@@ -76,17 +79,32 @@ if (!deck || !deck.length) {
   process.exit(3);
 }
 
-/* Fingerprint line: index<TAB>w<TAB>d<TAB>pt  (pt kept verbatim, incl. variant
-   tokens like "{Eu me chamo…||Chamo-me…}"). */
+/* Fingerprint line: index<TAB>{JSON}, where {JSON} is a STABLE serialization of EVERY
+   content field a student is shown or tested on — w, d, pt, en, img, ex (t+d). The old
+   format hashed only w/d/pt, so an in-place edit to en/img/ex slipped through invisibly
+   (a 🇵🇱→🇬🇧 img swap already did, under a commit that claimed "byte-identical") — M21.
+   A fixed key order makes it deterministic; an added/removed optional field (img/ex)
+   changes the line and is flagged like any other in-place edit. pt keeps its variant
+   tokens verbatim ("{Eu me chamo…||Chamo-me…}"). */
 var current = deck.map(function (c, i) {
-  return [i, c.w, c.d, c.pt].join('\t');
+  return i + '\t' + JSON.stringify({ w: c.w, d: c.d, pt: c.pt, en: c.en, img: c.img, ex: c.ex });
 });
 
-/* First run: no baseline yet -> write it and pass. */
+/* No baseline yet. Auto-creating one from whatever the live deck happens to be would
+   LAUNDER a corrupted deck if the fixture were ever deleted by accident — the next run
+   would bless the corruption and report success (M21). So bootstrapping is now an EXPLICIT
+   opt-in: a baseline is written ONLY when DECK_GUARD_BOOTSTRAP=1 is set. A normal gate run
+   with a missing fixture FAILS instead of silently re-blessing. */
 if (!fs.existsSync(basePath)) {
-  fs.writeFileSync(basePath, current.join('\n') + '\n');
-  console.log('BASELINE CREATED: ' + current.length + ' cards -> ' + basePath);
-  process.exit(0);
+  if (process.env.DECK_GUARD_BOOTSTRAP) {
+    fs.writeFileSync(basePath, current.join('\n') + '\n');
+    console.log('BASELINE CREATED (DECK_GUARD_BOOTSTRAP): ' + current.length + ' cards -> ' + basePath);
+    process.exit(0);
+  }
+  console.error('DECK-GUARD: FAIL — no baseline fixture at ' + basePath + '.');
+  console.error('A missing baseline is NOT auto-blessed (that would launder a corrupted deck).');
+  console.error('To create one DELIBERATELY from the current deck, re-run with DECK_GUARD_BOOTSTRAP=1.');
+  process.exit(2);
 }
 
 var baseText = fs.readFileSync(basePath, 'utf8');
@@ -126,8 +144,8 @@ if (problems.length) {
 var added = current.length - baseline.length;
 console.log('DECK-GUARD: PASS — ' + baseline.length + ' baseline cards intact (append-only)' +
   (added > 0 ? ', ' + added + ' new card(s) appended.' : '.'));
-console.log('(To accept appended cards into the baseline, delete ' +
-  basePath.replace(/^.*\//, '') + ' and re-run, or update it deliberately.)');
+console.log('(To accept appended/edited cards into the baseline, delete ' +
+  basePath.replace(/^.*\//, '') + ' and re-run with DECK_GUARD_BOOTSTRAP=1, or edit it deliberately.)');
 process.exit(0);
 NODE
 GUARD_EXIT=$?

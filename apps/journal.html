@@ -175,7 +175,7 @@ window.__BOOT=function(M,C){
     var h='',done=0;
     P.forEach(function(p,i){
       var dn=i+1, wi=Math.floor(i/WLEN);
-      if(i%WLEN===0)h+='<div class="wk">Week '+(wi+1)+' — '+(WT[wi]||'')
+      if(i%WLEN===0)h+='<div class="wk">Week '+(wi+1)+' — '+((WT&&WT[wi])||'')  /* WT may be absent (M12) */
         +' <button class="wkcopy" data-wkcopy="'+(wi+1)+'">📋 Send week '+(wi+1)+' to Claude</button></div>';
       var isDone=!!state.done[dn]; if(isDone)done++;
       var txt=state.texts[dn]||'', wc=txt.trim()?txt.trim().split(/\s+/).length:0;
