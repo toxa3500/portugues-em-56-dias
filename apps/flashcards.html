@@ -112,7 +112,7 @@
 <div class="bar"></div>
 <div class="wrap">
 <header>
-  <div class="eyebrow" id="hdEyebrow">Companion to «Português em 56 Dias» · all 245 course words</div>
+  <div class="eyebrow" id="hdEyebrow">Companion to «Português em 56 Dias» · all 484 course words (A1 + A2)</div>
   <h1 id="hdH1">Flashcards — <em>spaced repetition</em></h1>
   <p class="sub" id="hdSub">Tap the card to flip, then grade yourself. Cards you know climb boxes (reviewed less often); cards you miss fall back to box 1. Set "my week" so you only drill words you've actually met. Every card can speak (🔊), give a hint (💡 — caps your grade at Hard), and shows the course sentence where you met the word.</p>
   <div class="controls">
@@ -202,25 +202,12 @@ window.__BOOT=function(M,C){
   var T = STUDY.mkT(function(){ return VARIDX; });
 
   /* --- speech (Web Speech API; silently absent if the browser has no PT voice) --- */
-  var voices=[];
-  /** refresh the cached voice list (arrives async on some browsers, hence onvoiceschanged). */
-  function loadVoices(){try{voices=window.speechSynthesis?speechSynthesis.getVoices():[];}catch(e){voices=[];}}
-  if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
-  /** best available voice for the active variant (STUDY.ttsVoice in suite.js), or null. */
-  function ptVoice(){return STUDY.ttsVoice(M, activeVariant(), voices);}
-  /** prep card text for TTS: expand variant tokens, drop ellipses, read '/' and '→' as pauses, collapse whitespace. */
-  function ttsClean(s){return T(s).replace(/…/g,'').replace(/\s*\/\s*/g,', ').replace(/→/g,', ').replace(/\s+/g,' ').trim();}
-  /**
-   * speak `txt` aloud: cancel any running utterance first (rapid card
-   * turnover must not queue up speech), prefer the variant's exact voice,
-   * otherwise just set the locale and let the OS pick. rate 0.9 = slightly
-   * slow, for learners. no-op without speechSynthesis; never throws.
-   */
-  function speak(txt){if(!window.speechSynthesis||!txt)return;
-    try{speechSynthesis.cancel();
-      var u=new SpeechSynthesisUtterance(ttsClean(txt));
-      var v=ptVoice(); if(v){u.voice=v;u.lang=v.lang;}else{u.lang=activeVariant().ttsLocale||M.ttsLang;}
-      u.rate=0.9; speechSynthesis.speak(u);}catch(e){}}
+  /* device TTS via the ONE shared path (STUDY.tts, v4/B1) */
+  var TTS=STUDY.tts(M, activeVariant);
+  /* 🔊 speak a card: expand variant tokens (T) then cancel + speak once.
+     STUDY.tts.say flattens display punctuation (ellipses, '/' , '→') and, on
+     rapid card turnover, cancels the previous utterance rather than queueing. */
+  function speak(txt){TTS.say(T(txt));}
   /**
    * build the 💡 hint: keep each word's first letter and punctuation, blank
    * the rest with underscores ("bom dia" → "b__ d__") — enough shape to jog
@@ -265,12 +252,8 @@ window.__BOOT=function(M,C){
   /** persist `state` as one JSON blob (fire-and-forget; skipped in memory-only mode). */
   async function save(){ if(memoryOnly||!hasStorage())return; try{await window.storage.set(KEY, JSON.stringify(state));}catch(e){} }
 
-  /** Normalize a stored 'YYYY-M-D' / 'YYYY-MM-DD' date to padded 'YYYY-MM-DD'.
-   *  The done-today reset compares state.doneDate to STUDY.todayLocal() (padded
-   *  local). A LEGACY doneDate may be unpadded ('2026-7-6'), so we pad it on
-   *  read — otherwise the daily-goal counter would reset ONCE on the first load
-   *  after this migration for every existing user. */
-  function padDate(s){var p=String(s||'').split('-');return p.length===3?p[0]+'-'+('0'+p[1]).slice(-2)+'-'+('0'+p[2]).slice(-2):String(s||'');}
+  /* date-padding lives in suite.js (STUDY.padDate) so the dashboard and this app pad a
+     stored doneDate identically — see the H1 note there. */
   /**
    * the studyable slice of the deck: cards whose week ≤ the "my week" cap,
    * each stamped with its deck index as c._i — the key used everywhere
@@ -326,7 +309,7 @@ window.__BOOT=function(M,C){
    */
   function render(){
     var _todayL=STUDY.todayLocal();
-    if(padDate(state.doneDate)!==_todayL){state.doneDate=_todayL;state.doneToday=0;}
+    if(STUDY.padDate(state.doneDate)!==_todayL){state.doneDate=_todayL;state.doneToday=0;}
     var c=counts();
     sDue.textContent=c.due; sNew.textContent=c.nw; sB1.textContent=c.b12; sB3.textContent=c.b34; sB5.textContent=c.b5; sToday.textContent=state.doneToday;
     var vpills=document.getElementById('varPills');
@@ -483,6 +466,12 @@ window.__BOOT=function(M,C){
   });
   /* keyboard shortcuts: 1/2/3 = Again/Hard/Good, h = hint (front side only), s = speak */
   document.addEventListener('keydown',function(e){
+    /* don't hijack keys while a form control is focused: the "my week" <select> is focusable
+       and digits are a natural way to try to pick a week — without this guard, pressing 1/2/3
+       to change the dropdown silently GRADES the current card (course.html's keydown guards the
+       same way). No text inputs exist on this page, but guard them too for safety. */
+    var tag=e.target&&e.target.tagName;
+    if(tag==='SELECT'||tag==='INPUT'||tag==='TEXTAREA'||(e.target&&e.target.isContentEditable))return;
     if(e.key==='1')gradeCard(0); else if(e.key==='2')gradeCard(1); else if(e.key==='3')gradeCard(2);
     else if(e.key==='h'||e.key==='H'){if(current&&!flipped){hintUsed=true;render();}}
     else if(e.key==='s'||e.key==='S'){if(current)speak(current.pt);}
@@ -544,7 +533,13 @@ window.__BOOT=function(M,C){
     var res=STUDY.applyInbox(PID, (M.apps.flashcards||{}).tag||'flashcards', {
       unlockWeek:function(c){if(c.wk>=1&&c.wk<=maxW){state.wk=c.wk;return true;}return false;},
       seedDay:function(c){var t=false; if(c.day>=1&&c.day<=maxD){
-        CARDS.forEach(function(cd,ci){if(cd.d===c.day&&!state.cards[ci]){state.cards[ci]={b:1,due:Date.now()};t=true;}});} return t;},
+        CARDS.forEach(function(cd,ci){if(cd.d===c.day&&!state.cards[ci]){state.cards[ci]={b:1,due:Date.now()};t=true;}});
+        /* L-02e: if the seeded day is beyond the current cap, raise the cap to its week (w==ceil(d/7))
+           so the seeded cards actually enter pool() and the app's tiles. Otherwise they'd sit "due
+           now" on the DASHBOARD forever (it counts raw cards) yet stay invisible in the app (pool()
+           filters c.w>state.wk) — the two surfaces disagree and never self-heal until the cap
+           catches up. Capped at maxW; only when something was actually seeded. */
+        if(t){var wk=Math.min(maxW, Math.ceil(c.day/7)); if(wk>state.wk)state.wk=wk;}} return t;},
       setVariant:function(c){if(M.variants.some(function(v){return v.id===c.v;})){state.variant=c.v;return true;}return false;},
       resetApp:function(c){if(c.confirm===true){state.cards={};state.wk=1;state.doneToday=0;return true;}return false;}
     });

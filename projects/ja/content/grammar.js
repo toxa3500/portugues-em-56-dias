@@ -229,5 +229,180 @@ window.STUDY_CONTENT.grammar = {
 
 <section><h2>37 · にほんへのてがみ — the graduation letter kit</h2><p><b>Letter frame:</b> open with 〜さんへ (san e) = Dear ~ · close with げんきで (genki de) = take care, and 〜より (yori) = from ~. The verb: てがみを かきます (tegami o kakimasu) = I write a letter.</p><table><tr><td>いつか にほんへ いきたいです (itsuka nihon e ikitai desu)</td><td>someday I want to go to Japan — いつか (itsuka) keeps A1 dreams simple</td></tr><tr><td>ぜひ きて ください (zehi kite kudasai)</td><td>please do come — warm fixed phrase</td></tr><tr><td>また あいましょう (mata aimashou)</td><td>let's meet again</td></tr><tr><td>まいにち にほんごを べんきょうしました (mainichi nihongo o benkyou shimashita)</td><td>I studied Japanese every day — and you did</td></tr></table><p><b>Letter recipe:</b> greeting → my routine (present ます) → one memory (past ました) → my dream (〜たいです) → invitation (〜ませんか) → thanks. そつぎょう おめでとうございます (sotsugyou omedetou gozaimasu) — congratulations, you graduated. がんばりました!</p></section>
 
+
+<section class="lvl-divider">
+  <h2>— A2 · weeks 9–16 —</h2>
+</section>
+
+<section>
+  <h2>39 · てフォームのつくりかた — building the te-form</h2>
+  <table>
+    <tr><th>Group</th><th>Rule</th><th>Examples</th></tr>
+    <tr><td>Group 2 (る-verbs)</td><td>drop ます, add て</td><td>たべます→たべて (tabete) · みます→みて (mite) · あけます→あけて (akete)</td></tr>
+    <tr><td>Group 3 (irregular)</td><td>memorize both</td><td>します→して (shite) · きます→きて (kite) — compounds too: べんきょうします→べんきょうして (benkyou shite)</td></tr>
+    <tr><td>Group 1: き / ぎ</td><td>き→いて, ぎ→いで</td><td>かきます→かいて (kaite) · およぎます→およいで (oyoide)</td></tr>
+    <tr><td>Group 1: い・ち・り</td><td>all three → って</td><td>かいます→かって (katte) · まちます→まって (matte) · かえります→かえって (kaette)</td></tr>
+    <tr><td>Group 1: み・び・に</td><td>all three → んで</td><td>のみます→のんで (nonde) · あそびます→あそんで (asonde)</td></tr>
+    <tr><td>Group 1: し</td><td>→ して</td><td>はなします→はなして (hanashite)</td></tr>
+  </table>
+  <p><b>One famous exception:</b> いきます (ikimasu, to go) → <b>いって</b> (itte) — never いいて. Learn it as its own word; every other Group 1 verb ending in く follows the かいて pattern above.</p>
+  <p class="flagline">This is the single busiest form in the whole language: てください, ています, てから, てもいいです, てはいけません — everything from week 9 onward is built on top of it.</p>
+</section>
+
+<section>
+  <h2>40 · てフォームで はなす — requests, right now, and routines</h2>
+  <p>てform + います covers two different jobs: an action happening RIGHT NOW, or an ongoing STATE — where you live, what you do, what you know, what you own. Same grammar, read the meaning from context.</p>
+  <table>
+    <tr><th>Pattern</th><th>Meaning</th><th>Example</th></tr>
+    <tr><td>てform + ください</td><td>please do</td><td>まどを あけてください (mado o akete kudasai)</td></tr>
+    <tr><td>すみませんが、〜</td><td>excuse me, but... (softener)</td><td>すみませんが、ドアを しめてください (sumimasen ga, doa o shimete kudasai)</td></tr>
+    <tr><td>てform + います</td><td>happening right now</td><td>いま べんきょうしています (ima benkyou shite imasu)</td></tr>
+    <tr><td>てform + います</td><td>an ongoing state — live / work / know / own</td><td>ポーランドに すんでいます · ぎんこうで はたらいています · たなかさんを しっていますか · くるまを もっています</td></tr>
+    <tr><td>てform + いません / ません</td><td>negative of both jobs</td><td>テレビを みていません · しりません — never しっていません!</td></tr>
+    <tr><td>てform + から</td><td>after doing..., then</td><td>シャワーを あびてから、ねます (shawaa o abite kara, nemasu)</td></tr>
+    <tr><td>てform, てform, verb</td><td>chain: tense lives on the LAST verb only</td><td>おきて、かおを あらって、はを みがきます (okite, kao o aratte, ha o migakimasu)</td></tr>
+  </table>
+  <p><b>Classroom lifesavers:</b> もういちど いってください (mou ichido itte kudasai) = please say it again · ゆっくり はなしてください (yukkuri hanashite kudasai) = please speak slowly · ちょっと まってください (chotto matte kudasai) = please wait a moment. Answer a request with はい、わかりました (hai, wakarimashita).</p>
+  <div class="note"><b>The one irregular negative in this whole family:</b> しっています (know) → <b>しりません</b> (shirimasen), never しっていません. どくしん (dokushin) = single, the plain twin of けっこんしています (married).</div>
+</section>
+
+<section>
+  <h2>41 · てもいいです・てはいけません — permission and prohibition</h2>
+  <table>
+    <tr><th>Pattern</th><th>Meaning</th><th>Example</th></tr>
+    <tr><td>てform + もいいですか</td><td>may I...?</td><td>しゃしんを とってもいいですか (shashin o totte mo ii desu ka)</td></tr>
+    <tr><td>てform + もいいです</td><td>you may (statement)</td><td>ここに すわってもいいです (koko ni suwatte mo ii desu)</td></tr>
+    <tr><td>てform + はいけません</td><td>you must not</td><td>ここで たばこを すってはいけません (koko de tabako o sutte wa ikemasen)</td></tr>
+  </table>
+  <p><b>Giving permission:</b> はい、どうぞ (hai, douzo) · いいですよ (ii desu yo) · もちろん (mochiron, of course). <b>Soft refusal — Japanese avoids a blunt no:</b> すみません、ちょっと… (sumimasen, chotto...) — the sentence just trails off.</p>
+  <p><b>Sign words to recognize:</b> きんし (kinshi) = forbidden · きんえん (kin'en) = no smoking · ちゅうしゃきんし (chuusha kinshi) = no parking · たちいりきんし (tachiiri kinshi) = no entry.</p>
+  <div class="note">The pain pattern from a doctor visit rides on the same te-family: あたまが いたいです (atama ga itai desu, my head hurts) · このくすりを のんでください · きょうは おふろに はいってはいけません.</div>
+</section>
+
+<section>
+  <h2>42 · じしょけい・ないけい — the plain form arrives</h2>
+  <p>Japanese has two registers: <b>ていねいご</b> (teineigo — です・ます, your default) and <b>ふつうの はなしかた</b> (futsuu no hanashikata — plain/casual, for close friends and family). A2 teaches you to BUILD the plain form; you keep SPEAKING politely by default.</p>
+  <table>
+    <tr><th>Group</th><th>じしょけい (dictionary form)</th><th>ないけい (plain negative)</th></tr>
+    <tr><td>Group 2 (る-verbs)</td><td>たべます→たべる (taberu) · みます→みる (miru)</td><td>たべる→たべない (tabenai) · みる→みない (minai)</td></tr>
+    <tr><td>Group 1 (う-verbs)</td><td>かいます→かう (kau) · のみます→のむ (nomu) · いきます→いく (iku)</td><td>いく→いかない (ikanai) · のむ→のまない (nomanai) · かう→<b>かわない</b> (kawanai)</td></tr>
+    <tr><td>Group 3 (irregular)</td><td>します→する (suru) · きます→くる (kuru)</td><td>する→しない (shinai) · くる→<b>こない</b> (konai)</td></tr>
+    <tr><td>ある (to exist)</td><td>—</td><td>ある→<b>ない</b> (nai — not aranai!)</td></tr>
+  </table>
+  <p><b>Trap:</b> かえります (kaerimasu, to go home) → <b>かえる</b> (kaeru) — it ends in -eru but it is Group 1, not Group 2.</p>
+  <p class="flagline">Casual yes/no with friends: うん (un) = yeah · ううん (uun) = nope. Casual question = plain form + rising tone, no か needed: いく？ (iku? — going?).</p>
+</section>
+
+<section>
+  <h2>43 · たけい・なかった・だ — the plain past, and casual だ</h2>
+  <p>The plain past <b>た</b>-form is your てform with て→た, で→だ — if you know the te-form, you already know it. たべて→たべた (tabeta), のんで→のんだ (nonda), いって→いった (itta — same lone exception as the te-form).</p>
+  <table>
+    <tr><th>Piece</th><th>Recipe</th><th>Example</th></tr>
+    <tr><td>plain past negative</td><td>ないform → drop ない, add なかった</td><td>たべない→たべなかった (tabenakatta) · こない→こなかった (konakatta)</td></tr>
+    <tr><td>い-adjectives</td><td>were always plain — just drop です</td><td>たかい／たかくない／たかかった／たかくなかった</td></tr>
+    <tr><td>な-adjectives &amp; nouns</td><td>です → だ (casual copula)</td><td>きれい だ／きれい じゃ ない／きれい だった／きれい じゃ なかった</td></tr>
+    <tr><td>いい (irregular)</td><td>never いくない</td><td>いい／よくない／よかった／よくなかった</td></tr>
+  </table>
+  <p><b>Diary style is plain by nature:</b> きのうは たいへん だった。でも たのしかった (kinou wa taihen datta. demo tanoshikatta) — yesterday was tough, but it was fun.</p>
+  <div class="note"><b>Friend-talk particles:</b> ね (ne) invites agreement — たのしかった ね; よ (yo) adds emphasis — おもしろかった よ. Register mirror: みた = みました, いった = いきました — same meaning, different politeness. Plain stays for close friends only; です・ます everywhere else.</div>
+</section>
+
+<section>
+  <h2>44 · とおもいます・んです・といいました — opinions, reasons, reported speech</h2>
+  <p>Three everyday jobs share one rule: the clause BEFORE the particle is always <b>plain</b>, whatever the tense — the politeness lives in the final word only.</p>
+  <table>
+    <tr><th>Pattern</th><th>Job</th><th>Example</th></tr>
+    <tr><td>plain clause + とおもいます</td><td>I think...</td><td>あした あめが ふると おもいます (ashita ame ga furu to omoimasu)</td></tr>
+    <tr><td>plain clause + といいました</td><td>reported speech — X said...</td><td>たなかさんは いくと いいました (tanaka-san wa iku to iimashita)</td></tr>
+    <tr><td>plain clause + んです</td><td>explanation — "the thing is..."</td><td>あたまが いたいんです (atama ga itai n desu)</td></tr>
+  </table>
+  <p><b>な-adjectives and nouns need だ before と, but な before んです:</b> かんたん<b>だ</b>と おもいます (kantan da to omoimasu) · びょうき<b>な</b>んです (byouki na n desu) — だ softens to な only in front of んです.</p>
+  <p><b>Grade your certainty:</b> たぶん (tabun, probably) &lt; きっと (kitto, surely) &lt; ぜったい (zettai, definitely). Ask an opinion: どう おもいますか (dou omoimasu ka). Agree: わたしも そう おもいます (watashi mo sou omoimasu — I think so too).</p>
+</section>
+
+<section>
+  <h2>45 · くらべる・どちらが・いちばん — comparing and ranking</h2>
+  <table>
+    <tr><th>Pattern</th><th>Meaning</th><th>Example</th></tr>
+    <tr><td>AのほうがBより + adj + です</td><td>A is more ~ than B</td><td>でんしゃのほうが バスより はやいです (densha no hou ga basu yori hayai desu)</td></tr>
+    <tr><td>AとBと どちらが〜ですか</td><td>which is more ~, A or B?</td><td>コーヒーと おちゃと どちらが すきですか (koohii to ocha to dochira ga suki desu ka)</td></tr>
+    <tr><td>どちらも</td><td>both</td><td>どちらも すきです (dochira mo suki desu)</td></tr>
+    <tr><td>(group)のなかで〜が いちばん〜です</td><td>the most ~ in the group</td><td>きせつのなかで なつが いちばん すきです (kisetsu no naka de natsu ga ichiban suki desu)</td></tr>
+  </table>
+  <p><b>Three or more options switch away from どちら:</b> use なに (things), どこ (places), だれ (people) — スポーツのなかで なにが いちばん おもしろいですか (supootsu no naka de nani ga ichiban omoshiroi desu ka).</p>
+  <div class="note">Casual どちら → どっち (dotchi): どっちが すき？ Works with every adjective you already know, い- and な- alike — the adjective just sits in its normal form right before です.</div>
+</section>
+
+<section>
+  <h2>46 · めがねを かけている ひと — modifying nouns with plain clauses</h2>
+  <p>Put a whole mini-sentence directly in front of a noun to describe it — no relative pronoun needed, and the clause inside stays <b>plain</b>.</p>
+  <table>
+    <tr><th>Clause tense</th><th>Example</th><th>Meaning</th></tr>
+    <tr><td>ている (not ています!)</td><td>めがねを かけている ひと (megane o kakete iru hito)</td><td>the person who is wearing glasses</td></tr>
+    <tr><td>た (plain past)</td><td>きのう みた えいが (kinou mita eiga)</td><td>the movie I saw yesterday</td></tr>
+    <tr><td>ない (plain negative)</td><td>にくを たべない ひと (niku o tabenai hito)</td><td>a person who doesn't eat meat</td></tr>
+    <tr><td>ある (plain, not あります)</td><td>こうえんが ある まち (kouen ga aru machi)</td><td>a town that has a park</td></tr>
+  </table>
+  <p><b>The subject inside the clause takes が, never は:</b> かみが ながい ひと (kami ga nagai hito) = the person with long hair; わたしが つくった りょうり (watashi ga tsukutta ryouri) = the dish I made.</p>
+  <p class="flagline">The modified noun then behaves exactly like any other noun: きのう みた えいがは おもしろかったです (kinou mita eiga wa omoshirokatta desu) = the movie I saw yesterday was interesting.</p>
+</section>
+
+<section>
+  <h2>47 · できます・かのうけい・たことがあります — ability, potential and experience</h2>
+  <table>
+    <tr><th>Pattern</th><th>Meaning</th><th>Example</th></tr>
+    <tr><td>じしょけい + ことができます</td><td>can do (long form)</td><td>およぐことができます (oyogu koto ga dekimasu)</td></tr>
+    <tr><td>short potential — Group 1: -e row + ます</td><td>can do (short, more spoken)</td><td>いけます (ikemasu) · のめます (nomemasu) · かえます (kaemasu)</td></tr>
+    <tr><td>short potential — Group 2: 〜られます</td><td>same meaning</td><td>たべられます (taberaremasu) · みられます (miraremasu)</td></tr>
+    <tr><td>irregular potential</td><td>します→できます, きます→こられます</td><td>にほんごが できます (nihongo ga dekimasu)</td></tr>
+    <tr><td>たform + ことがあります</td><td>have (ever) done — life experience</td><td>にほんへ いったことがあります (nihon e itta koto ga arimasu)</td></tr>
+    <tr><td>たform + り、たform + り + します</td><td>do things like A and B (a few examples, no order)</td><td>まんがを よんだり、ゲームを したりします (manga o yondari, geemu o shitari shimasu)</td></tr>
+  </table>
+  <p><b>Watch the particle shift:</b> the short potential form flips を→<b>が</b> — すしを たべます becomes すしが たべられます (sushi ga taberaremasu).</p>
+  <div class="note"><b>いちども + negative</b> = never: いちども がいこくへ いったことがありません (ichido mo gaikoku e itta koto ga arimasen). Reserve ことがあります for life experience only — yesterday's events stay in plain polite past: きのう すしを たべました. In たり〜たり, the tense always lives on the final します／しました, never on the individual たり pieces.</div>
+</section>
+
+<section>
+  <h2>48 · あげます・もらいます・くれます — giving, receiving, and real plans</h2>
+  <table>
+    <tr><th>Verb</th><th>Direction</th><th>Example</th></tr>
+    <tr><td>あげます (agemasu)</td><td>I give (to someone else) — receiver takes に</td><td>ともだちに はなを あげます (tomodachi ni hana o agemasu)</td></tr>
+    <tr><td>もらいます (moraimasu)</td><td>I receive (from someone) — giver takes に or から</td><td>ともだちに プレゼントを もらいました (tomodachi ni purezento o moraimashita)</td></tr>
+    <tr><td>くれます (kuremasu)</td><td>someone gives TO ME (or my family) — giver is the subject</td><td>ちちが わたしに とけいを くれました (chichi ga watashi ni tokei o kuremashita)</td></tr>
+  </table>
+  <div class="note">A gift moving toward ME must be くれます or もらいます — never <s>わたしに あげます</s>. くれました and もらいました can describe the SAME event from two sides: ちちが くれました = ちちに もらいました.</div>
+  <p><b>Stating plans:</b> じしょけい + つもりです (tsumori desu) = I intend to — らいねん にほんへ いく つもりです (rainen nihon e iku tsumori desu); negative = ないform + つもりです. <b>じしょけい + よていです</b> (yotei desu) = it's scheduled — らいげつ ひっこす よていです (raigetsu hikkosu yotei desu). つもり = my personal intention (could change); よてい = a fixed arrangement on the calendar.</p>
+  <p class="flagline">Glue for longer speech: それから (sorekara, and then) · でも (demo, but — starts a new sentence) · だから (dakara, so) · clause-final 〜けど／〜が (...but, joins two clauses in one sentence): たかいですけど、おいしいです (takai desu kedo, oishii desu).</p>
+</section>
+
+<section>
+  <h2>49 · たら・と・ので・のに — conditions and reasons</h2>
+  <table>
+    <tr><th>Pattern</th><th>Job</th><th>Example</th></tr>
+    <tr><td>plain past + ら</td><td>if/when — one-time plan, advice, invitation</td><td>あめが ふったら、うちに います (ame ga futtara, uchi ni imasu)</td></tr>
+    <tr><td>じしょけい + と</td><td>automatic result — always true, no request after it</td><td>このボタンを おすと、きっぷが でます (kono botan o osu to, kippu ga demasu)</td></tr>
+    <tr><td>plain clause + ので</td><td>polite "because" — softer than だから</td><td>ぐあいが わるいので、やすみます (guai ga warui node, yasumimasu)</td></tr>
+    <tr><td>plain clause + のに</td><td>"although" — surprise or complaint</td><td>べんきょうしたのに、わすれました (benkyou shita noni, wasuremashita)</td></tr>
+  </table>
+  <p><b>Nouns and な-adjectives glue on the same way as everywhere else:</b> ひまだったら (hima dattara) · びょうきなので (byouki na node) · なつなのに (natsu na noni).</p>
+  <p class="flagline">Rule of thumb: と = a fact of nature or machinery, always true; たら = this one time, my plan. Keep the two apart and both stay easy.</p>
+</section>
+
+<section>
+  <h2>50 · The A2 leap — what changed</h2>
+  <p>A1 gave you today, one clean past, and simple wishes. A2 handed you the whole te-form family, a second casual register, and the connective tissue to turn single sentences into real stories, opinions, and plans.</p>
+  <table>
+    <tr><th>A1 could</th><th>A2 adds</th></tr>
+    <tr><td>ask and answer in です・ます</td><td>build the whole plain register — じしょけい, ない, た, なかった, だ — for friends and diaries</td></tr>
+    <tr><td>say what happens or happened once</td><td>describe what's happening right now AND ongoing states (ています) — and chain a whole morning with てから</td></tr>
+    <tr><td>say please with ください</td><td>ask permission (てもいいですか) and state rules (てはいけません)</td></tr>
+    <tr><td>describe things with adjectives</td><td>compare and rank them (のほうが〜より、いちばん) and drop whole clauses in front of a noun (めがねを かけている ひと)</td></tr>
+    <tr><td>say what you like (すきです)</td><td>say what you CAN do (かのうけい), what you HAVE done (たことがあります), and what you do "among other things" (たり〜たり)</td></tr>
+    <tr><td>ask for things with ください</td><td>track who gives what to whom (あげる・もらう・くれる) and state real plans (つもり・よてい)</td></tr>
+    <tr><td>describe one event</td><td>give reasons and conditions (たら・と・ので・のに) and share opinions and reports (とおもいます・んです・といいました)</td></tr>
+  </table>
+  <p class="flagline">Fifty-six more days, one whole second register, and a graduation letter about your own dreams — B1 is next, and it mostly means saying all of this a little longer, a little faster, and a little more like yourself.</p>
+</section>
+
 `
 };

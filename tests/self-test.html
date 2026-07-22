@@ -14,8 +14,9 @@
   Open it directly in a browser, or drive it headlessly via tests/run.sh.
   It covers the shared runtime (STUDY.*), including the B1 variant-resolver
   factory (STUDY.mkT), the B2 padded-local date helper (STUDY.todayLocal),
-  and the B3 guarantee that a throwing inbox handler still stamps the batch
-  seen.
+  the B3 guarantee that a throwing inbox handler still stamps the batch seen,
+  and the v4/step-3.1 audio-overlay helpers (STUDY.audioKey/audioClip/
+  playClip/stopSpeech, API.md §9).
 
   Load order MUST match the real pages:
     1. registry.js  -> window.STUDY_PROJECTS
@@ -26,6 +27,9 @@
     4. pt manifest  -> window.STUDY_MANIFESTS['pt']
     5. course-a1 / course-a2 -> window.COURSE_PACKS['a1'|'a2']
     6. flashcards / journal / tests / listening / grammar -> STUDY_CONTENT.*
+  (The private build also loads fixtures/audio-hash.json here for the audio
+  parity check; that pipeline isn't shipped in this public template, so it and
+  its fixture-driven assertions are intentionally omitted.)
   Classic <script src> tags on a file:// same-origin page run synchronously
   in document order, so the inline runner at the very end sees everything.
 -->
@@ -148,13 +152,77 @@
   assert('applyInbox: batch stamped seen despite throw (handler not re-run)', boomRuns === 1);
   assert('applyInbox: 2nd run is a dedup no-op (touched=false)', rBoom2.touched === false);
 
+  /* H11: the receipt VALUE records the outcome {at, applied, addressed}, so a no-op batch
+     can never masquerade as success. A matching handler returning true -> applied 1 of 1. */
+  reset();
+  window.CLAUDE_INBOX = { id:'sf-out-ok', commands:[ {app:'cards', cmd:'grow'} ] };
+  var rOK = STUDY.applyInbox('pt', 'cards', { grow:function(c){ return true; } });
+  assert('applyInbox: return reports applied=1, addressed=1', rOK.applied === 1 && rOK.addressed === 1);
+  var recOK = JSON.parse(ls('study-inbox-applied'))['sf-out-ok:pt:cards'];
+  assert('applyInbox: receipt records {applied:1, addressed:1}',
+         !!recOK && recOK.applied === 1 && recOK.addressed === 1);
+
+  /* a handler returning false (a no-op — e.g. an invalid markDays id) is ADDRESSED but not
+     APPLIED; the receipt must say so and never claim success (the exact H11 bug). */
+  reset();
+  window.CLAUDE_INBOX = { id:'sf-out-noop', commands:[ {app:'cards', cmd:'grow'} ] };
+  var rNoop = STUDY.applyInbox('pt', 'cards', { grow:function(c){ return false; } });
+  assert('applyInbox: no-op handler -> applied=0, addressed=1', rNoop.applied === 0 && rNoop.addressed === 1);
+  var recNoop = JSON.parse(ls('study-inbox-applied'))['sf-out-noop:pt:cards'];
+  assert('applyInbox: receipt exists (dedup) but records applied:0 (no false success)',
+         !!recNoop && recNoop.applied === 0 && recNoop.addressed === 1);
+  var rNoop2 = STUDY.applyInbox('pt', 'cards', { grow:function(c){ return false; } });
+  assert('applyInbox: no-op batch is still deduped (not re-run)', rNoop2.addressed === 0);
+
+  /* a command aimed at another page tag is not addressed here -> applied 0, addressed 0 */
+  reset();
+  window.CLAUDE_INBOX = { id:'sf-out-other', commands:[ {app:'journal', cmd:'grow'} ] };
+  var rOther = STUDY.applyInbox('pt', 'cards', { grow:function(c){ return true; } });
+  assert('applyInbox: command for another tag -> addressed=0, applied=0',
+         rOther.addressed === 0 && rOther.applied === 0);
+
+  /* M3: a null / non-object command must NOT throw out of the batch before the seen-stamp
+     (else a batch — destructively, if it also holds a resetApp — re-applies on every load). */
+  reset();
+  window.CLAUDE_INBOX = { id:'sf-null', commands:[ null, {app:'cards', cmd:'grow'}, 42 ] };
+  var rNull = null, nullThrew = false;
+  try{ rNull = STUDY.applyInbox('pt', 'cards', { grow:function(c){ return true; } }); }
+  catch(e){ nullThrew = true; }
+  assert('applyInbox: null/garbage command does not throw', nullThrew === false);
+  assert('applyInbox: valid command still applied past the null', !!rNull && rNull.applied === 1);
+  var rNull2 = STUDY.applyInbox('pt', 'cards', { grow:function(c){ return true; } });
+  assert('applyInbox: batch stamped despite the null (2nd run deduped)', rNull2.addressed === 0);
+
   window.CLAUDE_INBOX = null;
+
+  /* ================= playClip miss / onFail contract (M1/M2) ================= */
+  /* On a MISS (no overlay for this project) playClip returns false and does NOT call onFail
+     — onFail fires only when a clip EXISTS but its audio can't play. The caller then uses
+     its own device-voice path. (The async play-failure branch needs real audio, so it is
+     verified at runtime, not here.) */
+  var _pcFail = 0;
+  var _pcMiss = STUDY.playClip('no-such-project', 'anything', 0.9, function(){ _pcFail++; });
+  assert('playClip: miss returns false', _pcMiss === false);
+  assert('playClip: miss does not invoke onFail', _pcFail === 0);
 
   /* ================= loadSeen v2 migration ================= */
   reset();
   try{ localStorage.setItem('portuguese-inbox-applied', '{"2026-01-01:book":"2026-01-01"}'); }catch(e){}
   var seen = STUDY.loadSeen();
   assert('loadSeen: migrates id:app -> id:pt:app', seen['2026-01-01:pt:book'] === '2026-01-01');
+  /* a corrupt registry value that parses to a NON-object (number / array / string) must be
+     REJECTED, not returned: seen[key]=… on a primitive is a silent no-op, so every inbox
+     command would re-apply on every page load. loadSeen must fall through to a plain {}. */
+  reset();
+  try{ localStorage.setItem('study-inbox-applied', '42'); }catch(e){}
+  var seenNum = STUDY.loadSeen();
+  assert('loadSeen: numeric junk rejected -> plain object',
+         seenNum && typeof seenNum === 'object' && !Array.isArray(seenNum) && !Object.keys(seenNum).length);
+  reset();
+  try{ localStorage.setItem('study-inbox-applied', '[1,2,3]'); }catch(e){}
+  var seenArr = STUDY.loadSeen();
+  assert('loadSeen: array junk rejected -> non-array object',
+         seenArr && typeof seenArr === 'object' && !Array.isArray(seenArr));
   reset();
 
   /* ================= ttsVoice ================= */
@@ -197,6 +265,174 @@
   vIdx = 1;
   assert('mkT: multiple tokens in one string all resolve',
          vT('{a||b} then {c||d}') === 'b then d');
+  /* a NEGATIVE index must fall back to the FIRST branch, never p[-1] = undefined
+     (which would render the literal string "undefined" into the student's content). */
+  vIdx = -1;
+  assert('mkT: negative index -> branch 0 (not "undefined")', vT('{alpha||beta}') === 'alpha');
+  /* a NaN index (corrupt/absent variant) likewise falls back to branch 0. */
+  vIdx = NaN;
+  assert('mkT: NaN index -> branch 0 (not "undefined")', vT('{alpha||beta}') === 'alpha');
+  vIdx = 0;
+
+  /* ================= STUDY.clip (clipboard, execCommand return value) ================= */
+  /* Force the file:// fallback path (no async Clipboard API) and drive execCommand's return
+     value directly. A REFUSED copy signals by RETURNING false (no throw) — the button must
+     then report failure, not flash "✓ Copied" over a stale clipboard. */
+  var _realClip = navigator.clipboard, _realExec = document.execCommand, _shadowed = false;
+  try {
+    try { Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true }); _shadowed = true; } catch(e){}
+    /* the test is only meaningful if we actually forced the fallback path; assert that we did
+       (turns a silently-skipped test into a visible failure rather than a false pass). */
+    assert('clip: fallback path forced (Clipboard API shadowed off)', _shadowed && !navigator.clipboard);
+    document.execCommand = function(){ return false; };            // clipboard blocked
+    var okN = 0, failN = 0;
+    STUDY.clip('payload', function(){ okN++; }, function(){ failN++; });
+    assert('clip: execCommand=false -> fail() called, ok() NOT', failN === 1 && okN === 0);
+    document.execCommand = function(){ return true; };             // clipboard allowed
+    okN = 0; failN = 0;
+    STUDY.clip('payload', function(){ okN++; }, function(){ failN++; });
+    assert('clip: execCommand=true -> ok() called, fail() NOT', okN === 1 && failN === 0);
+  } finally {
+    document.execCommand = _realExec;
+    try { Object.defineProperty(navigator, 'clipboard', { value: _realClip, configurable: true }); } catch(e){}
+  }
+
+  /* ================= audio overlay (v4/step-3.1, API.md §9) ================= */
+
+  /* NOTE: the private build also pins a JS<->Python parity fixture here
+     (fixtures/audio-hash.json + tools/study_voice/audio_hash.py). That fixture
+     belongs to the local audio-harvest pipeline, which this public template does
+     not ship (Gate 4 forbids tracked audio), so the fixture-driven assertions are
+     intentionally omitted. The direct, fixture-free audioKey unit checks below
+     still guard the hashing algorithm itself. */
+  /* direct unit check (independent of the fixture): internal whitespace runs
+     collapse and outer whitespace trims, so two differently-spaced renders
+     of the same words hash identically. */
+  assert('audioKey: whitespace-run collapse + trim (direct check, not fixture-derived)',
+         STUDY.audioKey('v', '  a   b  ') === STUDY.audioKey('v', 'a b'));
+  /* different voiceId, same text -> different hash (voice IS part of the key) */
+  assert('audioKey: same text, different voiceId -> different hash',
+         STUDY.audioKey('voice-a', 'Bom dia') !== STUDY.audioKey('voice-b', 'Bom dia'));
+
+  /* degrade path: no overlay AT ALL (no window.STUDY_AUDIO) -> audioClip/
+     playClip degrade cleanly to null/false so callers fall through to the
+     device-voice path exactly as if v4/step-3.1 had never shipped. */
+  assert('audioClip: no window.STUDY_AUDIO -> null',
+         STUDY.audioClip('pt', 'Bom dia') === null);
+  assert('playClip: no window.STUDY_AUDIO -> false (device-voice fallback)',
+         STUDY.playClip('pt', 'Bom dia', 0.9) === false);
+
+  /* stubbed overlay + a MOCK <audio> element (pure-logic: no real network
+     fetch, no actual sound) — proves audioClip FINDS a real entry and
+     playClip takes over (returns true) once one exists. */
+  STUDY._audioBase.pt = 'projects/pt/audio/';
+  var stubHash = STUDY.audioKey('kira-pt-eu-01', 'Bom dia');
+  window.STUDY_AUDIO = { pt: { updated:'2026-07-15', voices:{ primary:'kira-pt-eu-01' }, clips:{} } };
+  window.STUDY_AUDIO.pt.clips[stubHash] = { f: stubHash + '.mp3', d: 1.2, v: 'primary' };
+  var stubClip = STUDY.audioClip('pt', 'Bom dia');
+  assert('audioClip: stubbed overlay finds the primary-voice clip',
+         !!stubClip && stubClip.url === 'projects/pt/audio/' + stubHash + '.mp3' && stubClip.d === 1.2);
+
+  /* a minimal mock of the <audio> element's surface playClip touches, so
+     Gate 1 stays pure-logic (no real decode/play in headless Chrome). */
+  var mockAudio = {
+    paused: true, _studyUrl: null, src: '', playbackRate: 1, currentTime: 0,
+    play: function(){ this.paused = false; return { then:function(){return this;}, catch:function(){return this;} }; },
+    pause: function(){ this.paused = true; }
+  };
+  STUDY._clipEl = mockAudio;
+  var played = STUDY.playClip('pt', 'Bom dia', 0.9);
+  assert('playClip: stubbed overlay + mock <audio> -> true (took over playback)', played === true);
+  assert('playClip: mock element src set to the resolved clip url', mockAudio.src === stubClip.url);
+  assert('playClip: mock element left "playing" (not paused)', mockAudio.paused === false);
+  assert('playClip: mock element playbackRate defaults sensibly', mockAudio.playbackRate === 0.9);
+
+  /* toggle-to-stop: a second call for the SAME text while it's playing pauses
+     + rewinds instead of restarting — the same stop-on-second-click contract
+     the ▶ buttons already have for device speech. */
+  var toggledOff = STUDY.playClip('pt', 'Bom dia', 0.9);
+  assert('playClip: second call on the same playing clip toggles it OFF (returns true)', toggledOff === true);
+  assert('playClip: toggle-off actually paused + rewound the mock element',
+         mockAudio.paused === true && mockAudio.currentTime === 0);
+
+  /* secondary-voice fallback: primary voice has no clip for this text, but
+     the secondary voice does -> audioClip still finds it. */
+  var secHash = STUDY.audioKey('kira-pt-eu-02', 'Boa noite');
+  window.STUDY_AUDIO.pt.voices.secondary = 'kira-pt-eu-02';
+  window.STUDY_AUDIO.pt.clips[secHash] = { f: secHash + '.mp3', d: 0.9, v: 'secondary' };
+  var secClip = STUDY.audioClip('pt', 'Boa noite');
+  assert('audioClip: falls back to the secondary voice when the primary has no clip',
+         !!secClip && secClip.url === 'projects/pt/audio/' + secHash + '.mp3');
+  /* neither voice has a clip for unknown text -> still null, not a throw */
+  assert('audioClip: neither voice has a clip -> null',
+         STUDY.audioClip('pt', 'Uma frase nunca minted.') === null);
+
+  /* stopSpeech cancels BOTH channels: guard-cancels speechSynthesis (present
+     in headless Chrome even with zero installed voices) AND pauses+rewinds
+     the shared clip element. */
+  mockAudio.paused = false; mockAudio.currentTime = 3.5; /* pretend a clip is mid-playback */
+  var stopThrew = false;
+  try{ STUDY.stopSpeech(); }catch(e){ stopThrew = true; }
+  assert('stopSpeech: does not throw', stopThrew === false);
+  assert('stopSpeech: pauses + rewinds the shared clip element',
+         mockAudio.paused === true && mockAudio.currentTime === 0);
+
+  /* clean up: never let the stubbed overlay leak into any assertion below
+     (manifest/content shape checks further down must see the REAL absence
+     of window.STUDY_AUDIO, matching every real page with no overlay). */
+  delete window.STUDY_AUDIO;
+  STUDY._clipEl = null;
+  delete STUDY._audioBase.pt;
+  assert('cleanup: window.STUDY_AUDIO removed after the stub block',
+         typeof window.STUDY_AUDIO === 'undefined');
+
+  /* ============= STUDY.tts wiring to the overlay (v4/step-3.1, API.md §9.5) =============
+     Proves the ACTUAL hook inside say()/toggle() — "if (STUDY.playClip(...)) return;" at
+     the top of both, before any speechSynthesis — by monkey-patching speechSynthesis.speak
+     to COUNT calls rather than truly speak (headless Chrome has no installed voices anyway,
+     so nothing would be audible either way; this just makes "did it fall through" observable). */
+  (function(){
+    var fakeM = { id:'pt', ttsLang:'pt' };
+    var TTS = STUDY.tts(fakeM, function(){ return { ttsLocale:'pt-PT' }; });
+    var speakCalls = 0, hasSynth = !!window.speechSynthesis;
+    var realSpeak = hasSynth ? speechSynthesis.speak : null;
+    if(hasSynth) speechSynthesis.speak = function(){ speakCalls++; };
+
+    /* no overlay at all -> both say() and toggle() fall through to speechSynthesis */
+    TTS.say('Frase sem clipe.');
+    assert('STUDY.tts.say: no overlay -> falls through to speechSynthesis (device voice)',
+           !hasSynth || speakCalls === 1);
+
+    /* stub a clip for THIS exact text + a mock <audio> element */
+    STUDY._audioBase.pt = 'projects/pt/audio/';
+    var wireHash = STUDY.audioKey('kira-pt-eu-01', 'Frase com clipe.');
+    window.STUDY_AUDIO = { pt: { voices:{ primary:'kira-pt-eu-01' }, clips:{} } };
+    window.STUDY_AUDIO.pt.clips[wireHash] = { f: wireHash + '.mp3', d: 1.0 };
+    var mockEl = {
+      paused: true, _studyUrl: null, src: '', playbackRate: 1, currentTime: 0,
+      play: function(){ this.paused = false; return { then:function(){return this;}, catch:function(){return this;} }; },
+      pause: function(){ this.paused = true; }
+    };
+    STUDY._clipEl = mockEl;
+
+    speakCalls = 0;
+    TTS.say('Frase com clipe.');
+    assert('STUDY.tts.say: matching clip -> takes over, speechSynthesis.speak NOT called',
+           speakCalls === 0 && mockEl.src === 'projects/pt/audio/' + wireHash + '.mp3' && mockEl.paused === false);
+
+    /* toggle() gets the SAME hook, checked before its own speechSynthesis.speaking branch */
+    mockEl.paused = true; mockEl._studyUrl = null; mockEl.src = '';
+    speakCalls = 0;
+    TTS.toggle('Frase com clipe.');
+    assert('STUDY.tts.toggle: matching clip -> takes over, speechSynthesis.speak NOT called',
+           speakCalls === 0 && mockEl.paused === false);
+
+    /* restore the real speak() and wipe every stub — nothing from this closure survives it */
+    if(hasSynth) speechSynthesis.speak = realSpeak;
+    delete window.STUDY_AUDIO;
+    STUDY._clipEl = null;
+    delete STUDY._audioBase.pt;
+  })();
 
   /* ================= todayLocal (B2 padded LOCAL date) ================= */
   var tl = STUDY.todayLocal();
@@ -216,6 +452,138 @@
   /* optional Date arg (the dashboard heatmap formats arbitrary past days with it) */
   assert('todayLocal(d): formats & zero-pads an arbitrary local date',
          STUDY.todayLocal(new Date(2026, 6, 6)) === '2026-07-06'); /* month is 0-based: 6 = July */
+
+  /* ================= padDate (H1 — stored-date normalization) ================= */
+  assert('padDate: unpadded YYYY-M-D -> padded (the H1 mismatch case)',
+         STUDY.padDate('2026-7-6') === '2026-07-06');
+  assert('padDate: already-padded passes through unchanged',
+         STUDY.padDate('2026-07-06') === '2026-07-06');
+  assert('padDate: mixed single/double digit padded',
+         STUDY.padDate('2026-11-3') === '2026-11-03');
+  assert('padDate: padDate(x) === todayLocal(x) for the same date (dashboard vs app agree)',
+         STUDY.padDate('2026-7-6') === STUDY.todayLocal(new Date(2026, 6, 6)));
+  assert('padDate: non-date string returned unchanged', STUDY.padDate('') === '');
+
+  /* ================= dictDigits (H2 — dictation answer signature) ================= */
+  assert('dictDigits: THE H2 case — "(not 6)" annotation digit is dropped',
+         STUDY.dictDigits('train: 7:00 (not 6)') === '70');   /* 7 · 00->0 (M13 leading-zero) */
+  assert('dictDigits: student "7:00" now matches the annotated key (item passable)',
+         STUDY.dictDigits('train: 7:00 (not 6)') === STUDY.dictDigits('7:00'));
+  assert('dictDigits: a digit-free parenthetical is harmless',
+         STUDY.dictDigits('12:00 (noon)') === '120');
+  assert('dictDigits: money forms 4,50 / 4.50 / 450 share one signature',
+         STUDY.dictDigits('4,50') === '450' && STUDY.dictDigits('4.50') === '450');
+  assert('dictDigits: empty / null -> ""',
+         STUDY.dictDigits('') === '' && STUDY.dictDigits(null) === '');
+  /* M13: a zero-padded time matches its unpadded key (leading zeros per group are dropped) */
+  assert('dictDigits: 08:30 == 8:30', STUDY.dictDigits('08:30') === STUDY.dictDigits('8:30'));
+  assert('dictDigits: 00:00 == 0:00', STUDY.dictDigits('00:00') === STUDY.dictDigits('0:00'));
+  assert('dictDigits: 07:00 (padded) matches key 7:00', STUDY.dictDigits('07:00') === STUDY.dictDigits('7:00'));
+  assert('dictDigits: all-zero group collapses to one 0', STUDY.dictDigits('00:00') === '00');
+  /* content tripwire: the exact key that triggered H2 must still exist so the unit
+     assertions above stay anchored to a real dictation item. */
+  var _dictTracks = (window.STUDY_CONTENT.listening.dict || []);
+  assert('dictDigits: the H2 key ("train: 7:00 (not 6)") is still present in content',
+         _dictTracks.some(function(d){ return /7:00 \(not 6\)/.test(d.k); }));
+
+  /* ================= isOpenAnswer (H3 — open/model vs graded) ================= */
+  assert('isOpenAnswer: fill-in gap "Tenho … anos" is open', STUDY.isOpenAnswer('Tenho … anos') === true);
+  assert('isOpenAnswer: multi-gap personal template is open',
+         STUDY.isOpenAnswer('{Eu me chamo||Chamo-me} … Tenho … anos. Moro em …') === true);
+  assert('isOpenAnswer: pure parenthetical note is open',
+         STUDY.isOpenAnswer('(personal — verify with Claude)') === true);
+  assert('isOpenAnswer: a TRAILING ellipsis is NOT open (still graded)',
+         STUDY.isOpenAnswer('Posso…?') === false);
+  assert('isOpenAnswer: a concrete answer is graded', STUDY.isOpenAnswer('Sou engenheira') === false);
+  assert('isOpenAnswer: parenthetical WITH content around it is graded',
+         STUDY.isOpenAnswer('Estou bem (I am fine) / Tudo bem') === false);
+  assert('isOpenAnswer: empty / null -> not open',
+         STUDY.isOpenAnswer('') === false && STUDY.isOpenAnswer(null) === false);
+  /* content-anchored: the day-56 A1 final (the "Introduce yourself" test) must split into
+     graded + self-check so a passing student can no longer be marked ~5/12 (bug H3). */
+  var _a1w = (window.COURSE_PACKS.a1 || {weeks:[]}).weeks, _d56 = null;
+  _a1w.forEach(function(w){ (w.days||[]).forEach(function(d){
+    if(d.test && d.test.some(function(e){ return /Introduce yourself/i.test(e[0]); })) _d56 = d; }); });
+  assert('isOpenAnswer: day-56 A1 final test located', !!_d56);
+  var _g56 = 0, _o56 = 0;
+  (_d56 ? _d56.test : []).forEach(function(e){ STUDY.isOpenAnswer(e[1]) ? _o56++ : _g56++; });
+  assert('isOpenAnswer: day-56 final = 7 graded + 5 self-check (not 12 auto-graded)',
+         _g56 === 7 && _o56 === 5);
+  /* every test block must keep >= 1 graded item, so no test persists a bogus 0/0. */
+  var _allGraded = true;
+  ['a1','a2'].forEach(function(pk){ ((window.COURSE_PACKS[pk]||{weeks:[]}).weeks||[]).forEach(function(w){
+    (w.days||[]).forEach(function(d){
+      if(d.test && d.test.filter(function(e){ return !STUDY.isOpenAnswer(e[1]); }).length === 0) _allGraded = false; }); }); });
+  assert('isOpenAnswer: every A1/A2 test block keeps at least one graded item', _allGraded);
+
+  /* ================= genderForms (M16 — inline gender toggle) ================= */
+  function gEq(got, exp){ return JSON.stringify(got) === JSON.stringify(exp); }
+  assert('genderForms: short suffix "cansado/a" -> masc + fem',
+         gEq(STUDY.genderForms('cansado/a'), ['cansado', 'cansada']));
+  assert('genderForms: full second word "simpático/simpática"',
+         gEq(STUDY.genderForms('simpático/simpática'), ['simpático', 'simpática']));
+  assert('genderForms: toggle inside a sentence expands the whole string',
+         gEq(STUDY.genderForms('Você é simpático/simpática'), ['Você é simpático', 'Você é simpática']));
+  assert('genderForms: two toggles resolve consistently (all-masc / all-fem)',
+         gEq(STUDY.genderForms('Estava preocupado/a, mas estou calmo/a'),
+             ['Estava preocupado, mas estou calmo', 'Estava preocupada, mas estou calma']));
+  assert('genderForms: no slash -> []', gEq(STUDY.genderForms('Bom dia'), []));
+  assert('genderForms: a date (digits) is not a gender toggle -> []', gEq(STUDY.genderForms('13/02'), []));
+  assert('genderForms: a spaced alternative is not inline -> []', gEq(STUDY.genderForms('sim / não'), []));
+
+  /* ================= placementWeek (C1 re-entry bucket math) ================= */
+  /* the pt placement assesses the 8 A1 weeks (24 q, 3 per week) — NOT the 16 weekly
+     tests the A2 sequel added. `weeks` MUST come from placement.weeks, else the verdict
+     splits 24 questions over 16 buckets and can point into the A2 book (bug C1). */
+  function pScores(correct){ var s={}, i; for(i=0;i<correct.length;i++){ s[correct[i]]=1; } return s; }
+  function pSeq(n){ var a=[], i; for(i=0;i<n;i++){ a.push(i); } return a; }
+  var PLC = window.STUDY_CONTENT.tests.placement;
+  assert('placementWeek: pt content declares placement.weeks === 8', !!PLC && PLC.weeks === 8);
+  assert('placementWeek: pt placement has 24 questions (3 per A1 week)', !!PLC && PLC.q.length === 24);
+  assert('placementWeek: all 24 correct -> 0 (all weeks solid)',
+         STUDY.placementWeek(pScores(pSeq(24)), 24, 8) === 0);
+  assert('placementWeek: none correct -> re-enter week 1',
+         STUDY.placementWeek({}, 24, 8) === 1);
+  /* THE C1 case: solid on weeks 1-4 (q 0-11), then fail week 5 (q 12-14 blank). Must be
+     WEEK 5 — never a week 9-16 the old weeks=TESTS.length(16) split would have reached. */
+  assert('placementWeek: solid 1-4, fail 5 -> re-enter WEEK 5 (not the A2 book)',
+         STUDY.placementWeek(pScores([0,1,2,3,4,5,6,7,8,9,10,11]), 24, 8) === 5);
+  assert('placementWeek: verdict never exceeds the assessed span (<= 8 for pt)',
+         STUDY.placementWeek(pScores([0,1,2,3,4,5,6,7,8,9,10,11]), 24, 8) <= 8);
+  /* 2-of-3 in a bucket still PASSES (threshold = ceil(3*2/3) = 2): miss only q2 (week 1). */
+  assert('placementWeek: 2-of-3 in a bucket passes (one miss is not a fail)',
+         STUDY.placementWeek(pScores([0,1,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23]), 24, 8) === 0);
+  /* the es/ja demo shape: 6 questions over 2 weeks. */
+  assert('placementWeek: es/ja shape all correct -> 0',
+         STUDY.placementWeek(pScores([0,1,2,3,4,5]), 6, 2) === 0);
+  assert('placementWeek: es/ja shape solid W1, fail W2 -> week 2',
+         STUDY.placementWeek(pScores([0,1,2]), 6, 2) === 2);
+  /* weeks coerced to >= 1 so a bad/zero field can never divide-by-zero. */
+  assert('placementWeek: weeks<1 coerced to 1 (no divide-by-zero)',
+         STUDY.placementWeek({}, 24, 0) === 1);
+
+  /* ================= canonWeekDay (H10 — A2 markDays id normalization) ================= */
+  var _dc8 = [7,7,7,7,7,7,7,7];   /* a standard 8-week x 7-day pack, for the unit cases */
+  assert('canonWeekDay: A1 pack-relative id passes through',
+         STUDY.canonWeekDay('w1d1', 0, _dc8) === 'w1d1');
+  assert('canonWeekDay: strips leading zeros (w01d1 -> w1d1)',
+         STUDY.canonWeekDay('w01d1', 0, _dc8) === 'w1d1');
+  assert('canonWeekDay: A2 pack-relative id stays pack-relative',
+         STUDY.canonWeekDay('w1d1', 8, _dc8) === 'w1d1');
+  assert('canonWeekDay: A2 ABSOLUTE w9d1 -> pack-relative w1d1 (the H10 case)',
+         STUDY.canonWeekDay('w9d1', 8, _dc8) === 'w1d1');
+  assert('canonWeekDay: A2 absolute w16d7 -> w8d7',
+         STUDY.canonWeekDay('w16d7', 8, _dc8) === 'w8d7');
+  assert('canonWeekDay: out-of-range week -> null', STUDY.canonWeekDay('w20d1', 8, _dc8) === null);
+  assert('canonWeekDay: out-of-range day -> null', STUDY.canonWeekDay('w1d99', 8, _dc8) === null);
+  assert('canonWeekDay: malformed id -> null', STUDY.canonWeekDay('nope', 0, _dc8) === null);
+  /* real A2 pack: an ABSOLUTE markDays id must fold into the pack (used to be dropped -> H10) */
+  var _a2 = (window.COURSE_PACKS || {}).a2;
+  if(_a2){
+    var _a2dc = _a2.weeks.map(function(w){ return w.days.length; });
+    assert('canonWeekDay: real A2 pack — absolute w' + (1 + _a2.weekOffset) + 'd1 folds to w1d1',
+           STUDY.canonWeekDay('w' + (1 + _a2.weekOffset) + 'd1', _a2.weekOffset, _a2dc) === 'w1d1');
+  }
 
   /* ================= manifest invariants (forever-green tripwires) ================= */
   var PM = (window.STUDY_MANIFESTS || {}).pt;
@@ -260,20 +628,23 @@
   var a1Days  = dayCount(A1);          /* observed: 56 */
   var a2Days  = dayCount(A2);          /* observed: 56 */
   var a1Weeks = A1.weeks.length;       /* observed: 8  */
+  var a2Weeks = A2.weeks.length;       /* observed: 8  */
 
   var J = window.STUDY_CONTENT.journal;
-  /* OBSERVED & LOCKED: journal has exactly ONE prompt per A1 day and spans A1
-     ONLY — prompts.length === A1 days (56), NOT A1+A2 (112). weekLen is 7. */
+  /* OBSERVED & LOCKED: journal has exactly ONE prompt per course day, now spanning
+     A1+A2 — prompts.length === a1Days + a2Days (112). weekLen is 7. (Was A1-only (56)
+     before the A2 companion build; re-baselined to the full course.) */
   assert('journal: weekLen === 7', J && J.weekLen === 7);
-  assert('journal: prompts.length === A1 course days (spans A1 only, not A1+A2)',
-         J && J.prompts.length === a1Days && J.prompts.length !== (a1Days + a2Days));
+  assert('journal: prompts.length === all course days (A1 + A2)',
+         J && J.prompts.length === (a1Days + a2Days));
 
   var T = window.STUDY_CONTENT.tests;
-  /* OBSERVED & LOCKED: one weekly test per A1 week -> tests.length === A1 weeks
-     (8), covering weeks 1..8; placement + final are separate blocks. */
-  assert('tests: tests.length === A1 weeks (one per week, weeks 1..8)',
-         T && T.tests.length === a1Weeks);
-  assert('tests: weekly tests are numbered 1..A1weeks',
+  /* OBSERVED & LOCKED: one weekly test per course week -> tests.length === all weeks
+     (16), covering weeks 1..16; placement + final are separate blocks. (Was A1-only (8)
+     before the A2 companion build; re-baselined to the full course.) */
+  assert('tests: tests.length === all course weeks (A1 + A2)',
+         T && T.tests.length === (a1Weeks + a2Weeks));
+  assert('tests: weekly tests are numbered 1..N sequentially',
          T && T.tests.every(function(t, idx){ return t.w === idx + 1; }));
 
   /* ================= verdict line (machine-greppable) ================= */

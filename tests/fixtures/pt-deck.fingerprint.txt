@@ -1,245 +1,484 @@
-0	1	1	olá
-1	1	1	bom dia
-2	1	1	boa tarde
-3	1	1	boa noite
-4	1	1	sim
-5	1	1	não
-6	1	1	por favor
-7	1	1	obrigado / obrigada
-8	1	2	{Eu me chamo…||Chamo-me…}
-9	1	2	Qual é o seu nome?
-10	1	2	sou de…
-11	1	2	a Inglaterra
-12	1	2	prazer
-13	1	2	e você?
-14	1	3	tudo bem?
-15	1	3	mais ou menos
-16	1	3	estou bem
-17	1	3	desculpe
-18	1	3	com licença
-19	1	3	até logo
-20	1	3	{tchau||adeus}
-21	1	4	um / uma
-22	1	4	dois / duas
-23	1	4	três
-24	1	4	cinco
-25	1	4	oito
-26	1	4	dez
-27	1	4	quinze
-28	1	4	vinte
-29	1	5	trinta
-30	1	5	quarenta
-31	1	5	cinquenta
-32	1	5	sessenta
-33	1	5	oitenta
-34	1	5	cem
-35	1	5	Tenho … anos
-36	1	5	Quantos anos você tem?
-37	2	8	segunda-feira
-38	2	8	terça-feira
-39	2	8	quarta-feira
-40	2	8	quinta-feira
-41	2	8	sexta-feira
-42	2	8	sábado
-43	2	8	domingo
-44	2	8	hoje / amanhã / ontem
-45	2	9	janeiro
-46	2	9	março
-47	2	9	maio
-48	2	9	julho
-49	2	9	setembro
-50	2	9	dezembro
-51	2	9	o aniversário
-52	2	9	o mês / o ano
-53	2	10	Não {entendo||percebo}
-54	2	10	Pode repetir?
-55	2	10	Pode falar mais devagar?
-56	2	10	Como se diz … em português?
-57	2	10	O que significa …?
-58	2	10	Fala inglês?
-59	2	11	o café / o chá
-60	2	11	a água
-61	2	11	o {suco||sumo}
-62	2	11	o bolo
-63	2	11	queria…
-64	2	11	quanto custa?
-65	2	11	a conta
-66	2	11	mais alguma coisa?
-67	2	12	tem…?
-68	2	12	quero este
-69	2	12	caro / barato
-70	2	12	o dinheiro
-71	2	12	o cartão
-72	2	12	a loja
-73	3	15	eu sou
-74	3	15	você é / ele é / ela é
-75	3	15	nós somos
-76	3	15	eles são
-77	3	15	o professor / a professora
-78	3	15	o médico / a médica
-79	3	15	o engenheiro / a engenheira
-80	3	15	o/a estudante
-81	3	16	estou / está / estamos
-82	3	16	cansado / cansada
-83	3	16	feliz
-84	3	16	triste
-85	3	16	doente
-86	3	16	em casa
-87	3	16	no trabalho
-88	3	17	o livro
-89	3	17	a casa
-90	3	17	a mesa
-91	3	17	a cadeira
-92	3	17	o carro
-93	3	17	o telefone
-94	3	17	a chave
-95	3	17	a janela
-96	3	18	o pai / a mãe
-97	3	18	o irmão / a irmã
-98	3	18	o filho / a filha
-99	3	18	o avô / a avó
-100	3	18	o marido / a mulher
-101	3	18	o meu / a minha
-102	3	19	alto / alta
-103	3	19	baixo / baixa
-104	3	19	grande
-105	3	19	pequeno / pequena
-106	3	19	bonito / bonita
-107	3	19	simpático / simpática
-108	3	19	inteligente
-109	3	19	engraçado / engraçada
-110	4	22	falar → falo, fala
-111	4	22	morar → moro
-112	4	22	trabalhar → trabalho
-113	4	22	estudar → estudo
-114	4	22	cozinhar → cozinho
-115	4	22	todos os dias
-116	4	23	comer → como
-117	4	23	beber → bebo
-118	4	23	viver → vivo
-119	4	23	abrir → abro
-120	4	23	escrever → escrevo
-121	4	23	ler → leio
-122	4	24	ter → tenho, tem
-123	4	24	ir → vou, vai
-124	4	24	vamos
-125	4	24	vou ao trabalho
-126	4	24	vou para casa
-127	4	24	o {ônibus||autocarro}
-128	4	24	de bicicleta / a pé
-129	4	25	fazer → faço, faz
-130	4	25	querer → quero, quer
-131	4	25	poder → posso, pode
-132	4	25	O que você faz?
-133	4	25	quero + verb
-134	4	25	posso + verb?
-135	4	26	acordo
-136	4	26	tomo o {café da manhã||pequeno-almoço}
-137	4	26	almoço
-138	4	26	janto
-139	4	26	durmo
-140	4	26	às sete horas
-141	4	26	de manhã / à tarde / à noite
-142	4	26	cedo / tarde
-143	5	29	o que
-144	5	29	quem
-145	5	29	onde
-146	5	29	quando
-147	5	29	como
-148	5	29	quanto / quantos
-149	5	29	{por que||porquê}
-150	5	29	porque
-151	5	30	não + verb
-152	5	30	vou + verb
-153	5	30	vamos + verb
-154	5	30	amanhã
-155	5	30	na próxima semana
-156	5	30	mais tarde
-157	5	30	nada
-158	5	31	o pão
-159	5	31	o queijo
-160	5	31	a carne
-161	5	31	o peixe
-162	5	31	o arroz
-163	5	31	a fruta / a maçã
-164	5	31	o ovo
-165	5	31	o leite
-166	5	31	os legumes
-167	5	32	uma mesa para dois
-168	5	32	{o cardápio||a ementa}
-169	5	32	para mim…
-170	5	32	a sobremesa
-171	5	32	para beber
-172	5	32	está incluído?
-173	5	33	gosto de…
-174	5	33	não gosto de…
-175	5	33	adoro…
-176	5	33	prefiro…
-177	5	33	detesto…
-178	5	33	Você gosta de…?
-179	6	36	falei / falou
-180	6	36	trabalhei
-181	6	36	estudei
-182	6	36	cozinhei
-183	6	36	acordei
-184	6	36	ontem
-185	6	37	comi / comeu
-186	6	37	bebi / bebeu
-187	6	37	escrevi
-188	6	37	abri
-189	6	37	demais
-190	6	37	juntos
-191	6	38	fui / foi
-192	6	38	fiz / fez
-193	6	38	tive / teve
-194	6	38	estive
-195	6	38	a surpresa
-196	6	38	as compras
-197	6	39	primeiro
-198	6	39	depois
-199	6	39	finalmente
-200	6	39	a semana passada
-201	6	39	o ano passado
-202	6	39	anteontem
-203	6	40	acordo → acordei
-204	6	40	como → comi
-205	6	40	vou → fui
-206	6	40	faço → fiz
-207	6	40	tenho → tive
-208	7	43	Onde fica…?
-209	7	43	à esquerda / à direita
-210	7	43	em frente
-211	7	43	perto de / longe de
-212	7	43	ao lado de
-213	7	43	o banco / a farmácia
-214	7	43	o supermercado
-215	7	43	a estação / a rua
-216	7	44	gosto de ler
-217	7	44	adoro viajar
-218	7	44	detesto acordar cedo
-219	7	44	prefiro ficar em casa
-220	7	44	ficar
-221	7	45	sempre
-222	7	45	muitas vezes
-223	7	45	às vezes
-224	7	45	raramente
-225	7	45	nunca
-226	7	45	ver filmes
-227	7	45	ouvir música
-228	7	45	nos tempos livres
-229	7	46	está calor / está frio
-230	7	46	está sol / está vento
-231	7	46	está {chovendo||a chover}
-232	7	46	o tempo está bom
-233	7	46	o verão / o inverno
-234	7	46	que pena!
-235	7	47	durante
-236	7	47	obrigado por ouvir
-237	7	47	a minha cidade
-238	8	51	Como é a sua família?
-239	8	51	O que você fez ontem?
-240	8	51	O que você vai fazer amanhã?
-241	8	52	um momento
-242	8	52	não sei
-243	8	52	acho que…
-244	8	52	claro!
+0	{"w":1,"d":1,"pt":"olá","en":"hello","img":"👋","ex":{"t":"Olá, bom dia!","d":1}}
+1	{"w":1,"d":1,"pt":"bom dia","en":"good morning","img":"🌅","ex":{"t":"Olá, bom dia!","d":1}}
+2	{"w":1,"d":1,"pt":"boa tarde","en":"good afternoon","img":"🌇","ex":{"t":"Boa tarde! Tudo bem?","d":1}}
+3	{"w":1,"d":1,"pt":"boa noite","en":"good evening / night","img":"🌙","ex":{"t":"Boa noite! Obrigada!","d":1}}
+4	{"w":1,"d":1,"pt":"sim","en":"yes","img":"👍","ex":{"t":"Sim, obrigado.","d":1}}
+5	{"w":1,"d":1,"pt":"não","en":"no","img":"👎","ex":{"t":"Não, obrigado.","d":1}}
+6	{"w":1,"d":1,"pt":"por favor","en":"please","img":"🤲","ex":{"t":"Sim, por favor!","d":1}}
+7	{"w":1,"d":1,"pt":"obrigado / obrigada","en":"thank you (said by a man / a woman)","img":"🙏","ex":{"t":"Sim, obrigado.","d":1}}
+8	{"w":1,"d":2,"pt":"{Eu me chamo…||Chamo-me…}","en":"my name is…","img":"📛","ex":{"t":"{Eu me chamo||Chamo-me} Marta.","d":2}}
+9	{"w":1,"d":2,"pt":"Qual é o seu nome?","en":"what is your name?","ex":{"t":"Qual é o seu nome?","d":2}}
+10	{"w":1,"d":2,"pt":"sou de…","en":"I am from… (city)","img":"🌍","ex":{"t":"Sou de Lisboa.","d":2}}
+11	{"w":1,"d":2,"pt":"a Inglaterra","en":"England","img":"🇬🇧","ex":{"t":"Sou da Inglaterra, de Londres.","d":2}}
+12	{"w":1,"d":2,"pt":"prazer","en":"nice to meet you","img":"🤝","ex":{"t":"Sou o Pedro. Prazer!","d":2}}
+13	{"w":1,"d":2,"pt":"e você?","en":"and you?","ex":{"t":"{Eu me chamo||Chamo-me} Marta. E você?","d":2}}
+14	{"w":1,"d":3,"pt":"tudo bem?","en":"how is it going?","ex":{"t":"Tudo bem?","d":1}}
+15	{"w":1,"d":3,"pt":"mais ou menos","en":"so-so","img":"😐","ex":{"t":"Mais ou menos…","d":3}}
+16	{"w":1,"d":3,"pt":"estou bem","en":"I am well","img":"🙂","ex":{"t":"Estou bem, obrigada.","d":3}}
+17	{"w":1,"d":3,"pt":"desculpe","en":"sorry / excuse me (apology)","img":"🙇","ex":{"t":"Desculpe!","d":3}}
+18	{"w":1,"d":3,"pt":"com licença","en":"excuse me (passing by)","ex":{"t":"Com licença.","d":3}}
+19	{"w":1,"d":3,"pt":"até logo","en":"see you later","ex":{"t":"Até logo!","d":3}}
+20	{"w":1,"d":3,"pt":"{tchau||adeus}","en":"bye","ex":{"t":"{Tchau||Adeus}!","d":3}}
+21	{"w":1,"d":4,"pt":"um / uma","en":"one","ex":{"t":"Um, dois, três, quatro, cinco, seis, sete, oito, nove, dez.","d":4}}
+22	{"w":1,"d":4,"pt":"dois / duas","en":"two","ex":{"t":"Um, dois, três, quatro, cinco, seis, sete, oito, nove, dez.","d":4}}
+23	{"w":1,"d":4,"pt":"três","en":"three","ex":{"t":"Um, dois, três, quatro, cinco, seis, sete, oito, nove, dez.","d":4}}
+24	{"w":1,"d":4,"pt":"cinco","en":"five","ex":{"t":"Um, dois, três, quatro, cinco, seis, sete, oito, nove, dez.","d":4}}
+25	{"w":1,"d":4,"pt":"oito","en":"eight","ex":{"t":"Um, dois, três, quatro, cinco, seis, sete, oito, nove, dez.","d":4}}
+26	{"w":1,"d":4,"pt":"dez","en":"ten","ex":{"t":"Um, dois, três, quatro, cinco, seis, sete, oito, nove, dez.","d":4}}
+27	{"w":1,"d":4,"pt":"quinze","en":"fifteen","ex":{"t":"São quinze euros.","d":4}}
+28	{"w":1,"d":4,"pt":"vinte","en":"twenty","ex":{"t":"São vinte euros.","d":4}}
+29	{"w":1,"d":5,"pt":"trinta","en":"thirty","ex":{"t":"Tenho trinta e dois anos.","d":5}}
+30	{"w":1,"d":5,"pt":"quarenta","en":"forty","ex":{"t":"Tenho quarenta anos.","d":5}}
+31	{"w":1,"d":5,"pt":"cinquenta","en":"fifty","ex":{"t":"O meu pai tem cinquenta anos.","d":5}}
+32	{"w":1,"d":5,"pt":"sessenta","en":"sixty","ex":{"t":"O meu pai tem sessenta e cinco anos.","d":5}}
+33	{"w":1,"d":5,"pt":"oitenta","en":"eighty","ex":{"t":"Vinte, quarenta, sessenta, oitenta!","d":5}}
+34	{"w":1,"d":5,"pt":"cem","en":"one hundred","ex":{"t":"Trinta, quarenta, cinquenta… cem!","d":5}}
+35	{"w":1,"d":5,"pt":"Tenho … anos","en":"I am … years old","img":"🎂","ex":{"t":"Tenho trinta anos. E você?","d":5}}
+36	{"w":1,"d":5,"pt":"Quantos anos você tem?","en":"how old are you?","ex":{"t":"Quantos anos você tem?","d":5}}
+37	{"w":2,"d":8,"pt":"segunda-feira","en":"Monday","ex":{"t":"Hoje é segunda-feira.","d":8}}
+38	{"w":2,"d":8,"pt":"terça-feira","en":"Tuesday","ex":{"t":"Hoje é terça-feira.","d":8}}
+39	{"w":2,"d":8,"pt":"quarta-feira","en":"Wednesday","ex":{"t":"Amanhã é quarta-feira.","d":8}}
+40	{"w":2,"d":8,"pt":"quinta-feira","en":"Thursday","ex":{"t":"Hoje é quinta-feira.","d":8}}
+41	{"w":2,"d":8,"pt":"sexta-feira","en":"Friday","ex":{"t":"Amanhã é sexta-feira — que bom!","d":8}}
+42	{"w":2,"d":8,"pt":"sábado","en":"Saturday","ex":{"t":"No sábado, não trabalho.","d":8}}
+43	{"w":2,"d":8,"pt":"domingo","en":"Sunday","ex":{"t":"No domingo, vou ao parque.","d":8}}
+44	{"w":2,"d":8,"pt":"hoje / amanhã / ontem","en":"today / tomorrow / yesterday","img":"📅","ex":{"t":"Hoje é quinta-feira.","d":8}}
+45	{"w":2,"d":9,"pt":"janeiro","en":"January","img":"❄️","ex":{"t":"O aniversário da minha mãe é em janeiro.","d":9}}
+46	{"w":2,"d":9,"pt":"março","en":"March","img":"🌱","ex":{"t":"O meu aniversário é em março.","d":9}}
+47	{"w":2,"d":9,"pt":"maio","en":"May","img":"🌸","ex":{"t":"O meu aniversário é em maio, no dia dez de maio.","d":9}}
+48	{"w":2,"d":9,"pt":"julho","en":"July","img":"☀️","ex":{"t":"Julho é o meu mês favorito.","d":9}}
+49	{"w":2,"d":9,"pt":"setembro","en":"September","img":"🍂","ex":{"t":"O aniversário do meu pai é em setembro.","d":9}}
+50	{"w":2,"d":9,"pt":"dezembro","en":"December","img":"🎄","ex":{"t":"Dezembro é o meu mês favorito.","d":9}}
+51	{"w":2,"d":9,"pt":"o aniversário","en":"birthday","img":"🎂","ex":{"t":"O meu aniversário é em maio, no dia dez de maio.","d":9}}
+52	{"w":2,"d":9,"pt":"o mês / o ano","en":"month / year","img":"📆","ex":{"t":"Dezembro é o meu mês favorito.","d":9}}
+53	{"w":2,"d":10,"pt":"Não {entendo||percebo}","en":"I don't understand","img":"🤷","ex":{"t":"Desculpe, não {entendo||percebo}.","d":10}}
+54	{"w":2,"d":10,"pt":"Pode repetir?","en":"can you repeat?","img":"🔁","ex":{"t":"Pode repetir, por favor?","d":10}}
+55	{"w":2,"d":10,"pt":"Pode falar mais devagar?","en":"can you speak more slowly?","img":"🐢","ex":{"t":"Pode falar mais devagar?","d":10}}
+56	{"w":2,"d":10,"pt":"Como se diz … em português?","en":"how do you say … in Portuguese?","ex":{"t":"Como se diz thank you em português?","d":10}}
+57	{"w":2,"d":10,"pt":"O que significa …?","en":"what does … mean?","ex":{"t":"E o que significa saudade?","d":10}}
+58	{"w":2,"d":10,"pt":"Fala inglês?","en":"do you speak English?","img":"🇬🇧","ex":{"t":"Desculpe, fala inglês?","d":10}}
+59	{"w":2,"d":11,"pt":"o café / o chá","en":"coffee / tea","img":"☕","ex":{"t":"Queria um café e um bolo, por favor.","d":11}}
+60	{"w":2,"d":11,"pt":"a água","en":"water","img":"💧","ex":{"t":"Uma água, por favor.","d":11}}
+61	{"w":2,"d":11,"pt":"o {suco||sumo}","en":"juice","img":"🧃","ex":{"t":"Queria um {suco||sumo} de laranja, por favor.","d":11}}
+62	{"w":2,"d":11,"pt":"o bolo","en":"cake","img":"🍰","ex":{"t":"Queria um café e um bolo, por favor.","d":11}}
+63	{"w":2,"d":11,"pt":"queria…","en":"I would like…","ex":{"t":"Queria um café e um bolo, por favor.","d":11}}
+64	{"w":2,"d":11,"pt":"quanto custa?","en":"how much is it?","img":"💰","ex":{"t":"Quanto custa?","d":11}}
+65	{"w":2,"d":11,"pt":"a conta","en":"the bill","img":"🧾","ex":{"t":"A conta, por favor.","d":11}}
+66	{"w":2,"d":11,"pt":"mais alguma coisa?","en":"anything else?","ex":{"t":"Mais alguma coisa?","d":11}}
+67	{"w":2,"d":12,"pt":"tem…?","en":"do you have…?","ex":{"t":"Tem água?","d":12}}
+68	{"w":2,"d":12,"pt":"quero este","en":"I want this one","img":"👉","ex":{"t":"Quero este, por favor.","d":12}}
+69	{"w":2,"d":12,"pt":"caro / barato","en":"expensive / cheap","img":"💸","ex":{"t":"É barato!","d":12}}
+70	{"w":2,"d":12,"pt":"o dinheiro","en":"money / cash","img":"💵","ex":{"t":"É caro! Não tenho dinheiro.","d":12}}
+71	{"w":2,"d":12,"pt":"o cartão","en":"card","img":"💳","ex":{"t":"Com cartão.","d":12}}
+72	{"w":2,"d":12,"pt":"a loja","en":"the shop","img":"🏪","ex":{"t":"A loja é cara.","d":12}}
+73	{"w":3,"d":15,"pt":"eu sou","en":"I am","ex":{"t":"Eu sou estudante de português.","d":15}}
+74	{"w":3,"d":15,"pt":"você é / ele é / ela é","en":"you are / he is / she is","ex":{"t":"De onde você é?","d":6}}
+75	{"w":3,"d":15,"pt":"nós somos","en":"we are","ex":{"t":"Nós somos amigos.","d":15}}
+76	{"w":3,"d":15,"pt":"eles são","en":"they are","ex":{"t":"Eles são professores.","d":15}}
+77	{"w":3,"d":15,"pt":"o professor / a professora","en":"teacher","img":"👩‍🏫","ex":{"t":"A minha professora é muito simpática.","d":15}}
+78	{"w":3,"d":15,"pt":"o médico / a médica","en":"doctor","img":"👩‍⚕️","ex":{"t":"Ela é médica.","d":15}}
+79	{"w":3,"d":15,"pt":"o engenheiro / a engenheira","en":"engineer","img":"👷","ex":{"t":"O meu amigo é engenheiro.","d":15}}
+80	{"w":3,"d":15,"pt":"o/a estudante","en":"student","img":"🎓","ex":{"t":"Eu sou estudante de português.","d":15}}
+81	{"w":3,"d":16,"pt":"estou / está / estamos","en":"I am / you-he-she is / we are (state)","ex":{"t":"Hoje estou cansada, mas estou feliz.","d":16}}
+82	{"w":3,"d":16,"pt":"cansado / cansada","en":"tired","img":"😴","ex":{"t":"Hoje estou cansada, mas estou feliz.","d":16}}
+83	{"w":3,"d":16,"pt":"feliz","en":"happy","img":"😊","ex":{"t":"Hoje estou cansada, mas estou feliz.","d":16}}
+84	{"w":3,"d":16,"pt":"triste","en":"sad","img":"😢","ex":{"t":"Hoje estou triste.","d":16}}
+85	{"w":3,"d":16,"pt":"doente","en":"sick","img":"🤒","ex":{"t":"O meu irmão está doente — está em casa.","d":16}}
+86	{"w":3,"d":16,"pt":"em casa","en":"at home","img":"🏠","ex":{"t":"O meu irmão está doente — está em casa.","d":16}}
+87	{"w":3,"d":16,"pt":"no trabalho","en":"at work","img":"💼","ex":{"t":"A minha mãe está no trabalho.","d":16}}
+88	{"w":3,"d":17,"pt":"o livro","en":"the book","img":"📖","ex":{"t":"Tenho muitos livros — adoro livros!","d":17}}
+89	{"w":3,"d":17,"pt":"a casa","en":"the house","ex":{"t":"Na minha casa, tenho uma mesa grande e quatro cadeiras.","d":17}}
+90	{"w":3,"d":17,"pt":"a mesa","en":"the table","ex":{"t":"Na minha casa, tenho uma mesa grande e quatro cadeiras.","d":17}}
+91	{"w":3,"d":17,"pt":"a cadeira","en":"the chair","img":"🪑","ex":{"t":"Na minha casa, tenho quatro cadeiras.","d":17}}
+92	{"w":3,"d":17,"pt":"o carro","en":"the car","img":"🚗","ex":{"t":"Tenho um carro.","d":17}}
+93	{"w":3,"d":17,"pt":"o telefone","en":"the phone","img":"📱","ex":{"t":"Onde está o meu telefone?","d":17}}
+94	{"w":3,"d":17,"pt":"a chave","en":"the key","img":"🔑","ex":{"t":"As chaves estão na mesa.","d":17}}
+95	{"w":3,"d":17,"pt":"a janela","en":"the window","img":"🪟","ex":{"t":"A janela é grande.","d":17}}
+96	{"w":3,"d":18,"pt":"o pai / a mãe","en":"father / mother","img":"👨👩","ex":{"t":"O meu pai tem sessenta e dois anos.","d":18}}
+97	{"w":3,"d":18,"pt":"o irmão / a irmã","en":"brother / sister","img":"👧👦","ex":{"t":"Tenho um irmão.","d":18}}
+98	{"w":3,"d":18,"pt":"o filho / a filha","en":"son / daughter","img":"👶","ex":{"t":"Tenho um filho e uma filha.","d":18}}
+99	{"w":3,"d":18,"pt":"o avô / a avó","en":"grandfather / grandmother","img":"👴👵","ex":{"t":"A minha avó tem oitenta e cinco anos — e é muito engraçada!","d":18}}
+100	{"w":3,"d":18,"pt":"o marido / a mulher","en":"husband / wife","img":"💑","ex":{"t":"O marido da minha irmã é engenheiro.","d":18}}
+101	{"w":3,"d":18,"pt":"o meu / a minha","en":"my","ex":{"t":"A minha família é pequena.","d":18}}
+102	{"w":3,"d":19,"pt":"alto / alta","en":"tall","img":"🦒","ex":{"t":"O meu melhor amigo é alto e engraçado.","d":19}}
+103	{"w":3,"d":19,"pt":"baixo / baixa","en":"short","img":"🐜","ex":{"t":"A irmã dele é baixa, mas muito inteligente.","d":19}}
+104	{"w":3,"d":19,"pt":"grande","en":"big","img":"🐘","ex":{"t":"Eles têm uma casa grande e bonita, com um jardim pequeno.","d":19}}
+105	{"w":3,"d":19,"pt":"pequeno / pequena","en":"small","img":"🐭","ex":{"t":"Eles têm uma casa grande e bonita, com um jardim pequeno.","d":19}}
+106	{"w":3,"d":19,"pt":"bonito / bonita","en":"pretty / handsome","img":"🌹","ex":{"t":"Eles têm uma casa grande e bonita, com um jardim pequeno.","d":19}}
+107	{"w":3,"d":19,"pt":"simpático / simpática","en":"nice, friendly","img":"🤗","ex":{"t":"O cão é simpático…","d":19}}
+108	{"w":3,"d":19,"pt":"inteligente","en":"intelligent","img":"🧠","ex":{"t":"A irmã dele é baixa, mas muito inteligente.","d":19}}
+109	{"w":3,"d":19,"pt":"engraçado / engraçada","en":"funny","img":"😂","ex":{"t":"O meu melhor amigo é alto e engraçado.","d":19}}
+110	{"w":4,"d":22,"pt":"falar → falo, fala","en":"to speak → I speak, he/she speaks","img":"🗣️","ex":{"t":"Ela fala três línguas!","d":22}}
+111	{"w":4,"d":22,"pt":"morar → moro","en":"to live → I live","img":"🏡","ex":{"t":"Eu moro em Londres e trabalho num escritório.","d":22}}
+112	{"w":4,"d":22,"pt":"trabalhar → trabalho","en":"to work → I work","img":"💼","ex":{"t":"Eu moro em Londres e trabalho num escritório.","d":22}}
+113	{"w":4,"d":22,"pt":"estudar → estudo","en":"to study → I study","img":"📚","ex":{"t":"Eu cozinho mal, mas estudo bem.","d":22}}
+114	{"w":4,"d":22,"pt":"cozinhar → cozinho","en":"to cook → I cook","img":"👨‍🍳","ex":{"t":"Eu cozinho mal, mas estudo bem.","d":22}}
+115	{"w":4,"d":22,"pt":"todos os dias","en":"every day","ex":{"t":"Nós estudamos português todos os dias.","d":22}}
+116	{"w":4,"d":23,"pt":"comer → como","en":"to eat → I eat","img":"🍽️","ex":{"t":"De manhã, como pão com queijo e bebo um café grande.","d":23}}
+117	{"w":4,"d":23,"pt":"beber → bebo","en":"to drink → I drink","img":"🥤","ex":{"t":"De manhã, como pão com queijo e bebo um café grande.","d":23}}
+118	{"w":4,"d":23,"pt":"viver → vivo","en":"to live → I live","ex":{"t":"Vivo na Inglaterra.","d":23}}
+119	{"w":4,"d":23,"pt":"abrir → abro","en":"to open → I open","img":"🚪","ex":{"t":"Abro a janela de manhã.","d":23}}
+120	{"w":4,"d":23,"pt":"escrever → escrevo","en":"to write → I write","img":"✍️","ex":{"t":"À noite, leio um livro e escrevo no meu diário.","d":23}}
+121	{"w":4,"d":23,"pt":"ler → leio","en":"to read → I read","img":"📖","ex":{"t":"À noite, leio um livro e escrevo no meu diário.","d":23}}
+122	{"w":4,"d":24,"pt":"ter → tenho, tem","en":"to have → I have, he/she has","ex":{"t":"Tenho uma bicicleta nova.","d":24}}
+123	{"w":4,"d":24,"pt":"ir → vou, vai","en":"to go → I go, he/she goes","ex":{"t":"Todos os dias, vou ao trabalho de bicicleta.","d":24}}
+124	{"w":4,"d":24,"pt":"vamos","en":"we go / let's go","ex":{"t":"Depois do trabalho, vamos ao supermercado e depois vou para casa.","d":24}}
+125	{"w":4,"d":24,"pt":"vou ao trabalho","en":"I go to work","ex":{"t":"Todos os dias, vou ao trabalho de bicicleta.","d":24}}
+126	{"w":4,"d":24,"pt":"vou para casa","en":"I'm going home","ex":{"t":"Depois do trabalho, vamos ao supermercado e depois vou para casa.","d":24}}
+127	{"w":4,"d":24,"pt":"o {ônibus||autocarro}","en":"bus","img":"🚌","ex":{"t":"A minha colega vai de {ônibus||autocarro}.","d":24}}
+128	{"w":4,"d":24,"pt":"de bicicleta / a pé","en":"by bike / on foot","img":"🚲","ex":{"t":"Todos os dias, vou ao trabalho de bicicleta.","d":24}}
+129	{"w":4,"d":25,"pt":"fazer → faço, faz","en":"to do/make → I do, he/she does","ex":{"t":"O que você faz?","d":25}}
+130	{"w":4,"d":25,"pt":"querer → quero, quer","en":"to want → I want, he/she wants","ex":{"t":"Eu trabalho num banco, mas quero fazer outra coisa.","d":25}}
+131	{"w":4,"d":25,"pt":"poder → posso, pode","en":"can → I can, he/she can","ex":{"t":"Você pode!","d":25}}
+132	{"w":4,"d":25,"pt":"O que você faz?","en":"what do you do?","ex":{"t":"O que você faz?","d":25}}
+133	{"w":4,"d":25,"pt":"quero + verb","en":"I want to …","ex":{"t":"Quero aprender português.","d":25}}
+134	{"w":4,"d":25,"pt":"posso + verb?","en":"may I …?","ex":{"t":"Posso abrir a janela?","d":25}}
+135	{"w":4,"d":26,"pt":"acordo","en":"I wake up","img":"⏰","ex":{"t":"Acordo às sete.","d":26}}
+136	{"w":4,"d":26,"pt":"tomo o {café da manhã||pequeno-almoço}","en":"I have breakfast","img":"🥐","ex":{"t":"Tomo o {café da manhã||pequeno-almoço} às sete e meia.","d":26}}
+137	{"w":4,"d":26,"pt":"almoço","en":"I have lunch","img":"🍲","ex":{"t":"Tomo o {café da manhã||pequeno-almoço} às sete e meia.","d":26}}
+138	{"w":4,"d":26,"pt":"janto","en":"I have dinner","img":"🍽️","ex":{"t":"Janto às oito e durmo às onze.","d":26}}
+139	{"w":4,"d":26,"pt":"durmo","en":"I sleep","img":"😴","ex":{"t":"Janto às oito e durmo às onze.","d":26}}
+140	{"w":4,"d":26,"pt":"às sete horas","en":"at seven o'clock","img":"🕖","ex":{"t":"Acordo às sete horas.","d":26}}
+141	{"w":4,"d":26,"pt":"de manhã / à tarde / à noite","en":"in the morning / afternoon / at night","ex":{"t":"Trabalho de manhã e à tarde.","d":26}}
+142	{"w":4,"d":26,"pt":"cedo / tarde","en":"early / late","ex":{"t":"Trabalho de manhã e à tarde.","d":26}}
+143	{"w":5,"d":29,"pt":"o que","en":"what","ex":{"t":"E o que você faz?","d":29}}
+144	{"w":5,"d":29,"pt":"quem","en":"who","ex":{"t":"Quem é ela?","d":29}}
+145	{"w":5,"d":29,"pt":"onde","en":"where","ex":{"t":"Onde você mora?","d":29}}
+146	{"w":5,"d":29,"pt":"quando","en":"when","ex":{"t":"Quando estuda?","d":29}}
+147	{"w":5,"d":29,"pt":"como","en":"how","ex":{"t":"Como é o seu dia?","d":28}}
+148	{"w":5,"d":29,"pt":"quanto / quantos","en":"how much / how many","ex":{"t":"Quanto custa?","d":14}}
+149	{"w":5,"d":29,"pt":"{por que||porquê}","en":"why","ex":{"t":"{Por que||Porquê}?","d":29}}
+150	{"w":5,"d":29,"pt":"porque","en":"because","ex":{"t":"Porque quero falar com você!","d":29}}
+151	{"w":5,"d":30,"pt":"não + verb","en":"not (Não falo…)","ex":{"t":"Não bebo café.","d":30}}
+152	{"w":5,"d":30,"pt":"vou + verb","en":"I am going to …","ex":{"t":"Vou comer mais tarde.","d":30}}
+153	{"w":5,"d":30,"pt":"vamos + verb","en":"we are going to …","ex":{"t":"Vamos viajar na próxima semana.","d":30}}
+154	{"w":5,"d":30,"pt":"amanhã","en":"tomorrow","ex":{"t":"Amanhã não vou trabalhar.","d":30}}
+155	{"w":5,"d":30,"pt":"na próxima semana","en":"next week","ex":{"t":"Na próxima semana, vou estudar.","d":30}}
+156	{"w":5,"d":30,"pt":"mais tarde","en":"later","ex":{"t":"Falamos mais tarde!","d":30}}
+157	{"w":5,"d":30,"pt":"nada","en":"nothing","ex":{"t":"Vou acordar tarde, vou tomar um café enorme e não vou fazer nada.","d":30}}
+158	{"w":5,"d":31,"pt":"o pão","en":"bread","img":"🥖","ex":{"t":"No {café da manhã||pequeno-almoço}, como pão com queijo e um ovo.","d":31}}
+159	{"w":5,"d":31,"pt":"o queijo","en":"cheese","img":"🧀","ex":{"t":"No {café da manhã||pequeno-almoço}, como pão com queijo e um ovo.","d":31}}
+160	{"w":5,"d":31,"pt":"a carne","en":"meat","img":"🥩","ex":{"t":"Ao almoço, como carne ou peixe com arroz e legumes.","d":31}}
+161	{"w":5,"d":31,"pt":"o peixe","en":"fish","img":"🐟","ex":{"t":"Ao almoço, como carne ou peixe com arroz e legumes.","d":31}}
+162	{"w":5,"d":31,"pt":"o arroz","en":"rice","img":"🍚","ex":{"t":"Ao almoço, como carne ou peixe com arroz e legumes.","d":31}}
+163	{"w":5,"d":31,"pt":"a fruta / a maçã","en":"fruit / apple","img":"🍎","ex":{"t":"À tarde, como uma fruta — normalmente uma maçã.","d":31}}
+164	{"w":5,"d":31,"pt":"o ovo","en":"egg","img":"🥚","ex":{"t":"No {café da manhã||pequeno-almoço}, como pão com queijo e um ovo.","d":31}}
+165	{"w":5,"d":31,"pt":"o leite","en":"milk","img":"🥛","ex":{"t":"Bebo leite ou café.","d":31}}
+166	{"w":5,"d":31,"pt":"os legumes","en":"vegetables","img":"🥦","ex":{"t":"Ao almoço, como carne ou peixe com arroz e legumes.","d":31}}
+167	{"w":5,"d":32,"pt":"uma mesa para dois","en":"a table for two","img":"🍽️","ex":{"t":"Uma mesa para dois?","d":32}}
+168	{"w":5,"d":32,"pt":"{o cardápio||a ementa}","en":"the menu","img":"📋","ex":{"t":"Aqui está {o cardápio||a ementa}.","d":32}}
+169	{"w":5,"d":32,"pt":"para mim…","en":"for me…","ex":{"t":"Para mim, o peixe do dia.","d":32}}
+170	{"w":5,"d":32,"pt":"a sobremesa","en":"dessert","img":"🍮","ex":{"t":"De sobremesa, quero bolo de chocolate.","d":32}}
+171	{"w":5,"d":32,"pt":"para beber","en":"to drink","img":"🥤","ex":{"t":"E para beber?","d":32}}
+172	{"w":5,"d":32,"pt":"está incluído?","en":"is it included?","ex":{"t":"O café está incluído?","d":32}}
+173	{"w":5,"d":33,"pt":"gosto de…","en":"I like…","img":"❤️","ex":{"t":"Gosto de pizza e de massa.","d":33}}
+174	{"w":5,"d":33,"pt":"não gosto de…","en":"I don't like…","img":"💔","ex":{"t":"Não gosto de peixe — desculpe!","d":33}}
+175	{"w":5,"d":33,"pt":"adoro…","en":"I love…","img":"😍","ex":{"t":"Adoro comida italiana.","d":33}}
+176	{"w":5,"d":33,"pt":"prefiro…","en":"I prefer…","img":"⚖️","ex":{"t":"Prefiro carne.","d":33}}
+177	{"w":5,"d":33,"pt":"detesto…","en":"I hate…","img":"🤢","ex":{"t":"Detesto peixe — desculpe!","d":33}}
+178	{"w":5,"d":33,"pt":"Você gosta de…?","en":"do you like…?","ex":{"t":"O que você gosta de comer?","d":33}}
+179	{"w":6,"d":36,"pt":"falei / falou","en":"I spoke / he-she spoke","ex":{"t":"De manhã, falei com dez clientes.","d":36}}
+180	{"w":6,"d":36,"pt":"trabalhei","en":"I worked","ex":{"t":"Ontem trabalhei muito.","d":36}}
+181	{"w":6,"d":36,"pt":"estudei","en":"I studied","ex":{"t":"À tarde, estudei português — trinta minutos, não vinte e cinco!","d":36}}
+182	{"w":6,"d":36,"pt":"cozinhei","en":"I cooked","ex":{"t":"À noite, cozinhei uma sopa.","d":36}}
+183	{"w":6,"d":36,"pt":"acordei","en":"I woke up","ex":{"t":"Ontem acordei às sete.","d":36}}
+184	{"w":6,"d":36,"pt":"ontem","en":"yesterday","ex":{"t":"Ontem trabalhei muito.","d":36}}
+185	{"w":6,"d":37,"pt":"comi / comeu","en":"I ate / he-she ate","ex":{"t":"Hoje de manhã, comi pão com queijo e bebi dois cafés.","d":37}}
+186	{"w":6,"d":37,"pt":"bebi / bebeu","en":"I drank / he-she drank","ex":{"t":"Hoje de manhã, comi pão com queijo e bebi dois cafés.","d":37}}
+187	{"w":6,"d":37,"pt":"escrevi","en":"I wrote","ex":{"t":"À tarde, escrevi três emails em português.","d":37}}
+188	{"w":6,"d":37,"pt":"abri","en":"I opened","ex":{"t":"Abri a janela.","d":37}}
+189	{"w":6,"d":37,"pt":"demais","en":"too much","ex":{"t":"Comi demais!","d":37}}
+190	{"w":6,"d":37,"pt":"juntos","en":"together","ex":{"t":"Ao almoço, comemos juntos.","d":37}}
+191	{"w":6,"d":38,"pt":"fui / foi","en":"I went, I was / he-she went, was","ex":{"t":"Ontem fui ao centro da cidade.","d":38}}
+192	{"w":6,"d":38,"pt":"fiz / fez","en":"I did-made / he-she did-made","ex":{"t":"Fiz compras e tive uma surpresa: encontrei um café inglês!","d":38}}
+193	{"w":6,"d":38,"pt":"tive / teve","en":"I had / he-she had","ex":{"t":"Fiz compras e tive uma surpresa: encontrei um café inglês!","d":38}}
+194	{"w":6,"d":38,"pt":"estive","en":"I was (somewhere)","ex":{"t":"Ontem estive em casa.","d":38}}
+195	{"w":6,"d":38,"pt":"a surpresa","en":"surprise","img":"🎁","ex":{"t":"Fiz compras e tive uma surpresa: encontrei um café inglês!","d":38}}
+196	{"w":6,"d":38,"pt":"as compras","en":"shopping","img":"🛍️","ex":{"t":"Fiz compras e tive uma surpresa: encontrei um café inglês!","d":38}}
+197	{"w":6,"d":39,"pt":"primeiro","en":"first","img":"🥇","ex":{"t":"Primeiro, trabalhei muito.","d":39}}
+198	{"w":6,"d":39,"pt":"depois","en":"then / afterwards","img":"➡️","ex":{"t":"Depois, na quarta-feira, tive um problema com o carro.","d":39}}
+199	{"w":6,"d":39,"pt":"finalmente","en":"finally","img":"🏁","ex":{"t":"Finalmente, no sábado, descansei.","d":39}}
+200	{"w":6,"d":39,"pt":"a semana passada","en":"last week","ex":{"t":"A semana passada foi intensa.","d":39}}
+201	{"w":6,"d":39,"pt":"o ano passado","en":"last year","ex":{"t":"O ano passado, fui a Portugal.","d":39}}
+202	{"w":6,"d":39,"pt":"anteontem","en":"the day before yesterday","ex":{"t":"Anteontem trabalhei muito.","d":39}}
+203	{"w":6,"d":40,"pt":"acordo → acordei","en":"I wake → I woke","ex":{"t":"Ontem acordei às sete e meia.","d":40}}
+204	{"w":6,"d":40,"pt":"como → comi","en":"I eat → I ate","ex":{"t":"Bebi um café e comi um bolo.","d":38}}
+205	{"w":6,"d":40,"pt":"vou → fui","en":"I go → I went","ex":{"t":"Tomei um café e fui ao trabalho.","d":40}}
+206	{"w":6,"d":40,"pt":"faço → fiz","en":"I do → I did","ex":{"t":"Depois, fiz compras e cozinhei o jantar.","d":40}}
+207	{"w":6,"d":40,"pt":"tenho → tive","en":"I have → I had","ex":{"t":"Depois, na quarta-feira, tive um problema com o carro.","d":39}}
+208	{"w":7,"d":43,"pt":"Onde fica…?","en":"where is…?","ex":{"t":"Desculpe, onde fica a farmácia?","d":43}}
+209	{"w":7,"d":43,"pt":"à esquerda / à direita","en":"on the left / right","img":"↔️","ex":{"t":"Em frente, depois à esquerda.","d":43}}
+210	{"w":7,"d":43,"pt":"em frente","en":"straight ahead","img":"⬆️","ex":{"t":"Em frente, depois à esquerda.","d":43}}
+211	{"w":7,"d":43,"pt":"perto de / longe de","en":"near / far from","img":"📍","ex":{"t":"O banco fica perto da estação.","d":43}}
+212	{"w":7,"d":43,"pt":"ao lado de","en":"next to","ex":{"t":"Fica ao lado do banco.","d":43}}
+213	{"w":7,"d":43,"pt":"o banco / a farmácia","en":"bank / pharmacy","img":"🏦","ex":{"t":"Desculpe, onde fica a farmácia?","d":43}}
+214	{"w":7,"d":43,"pt":"o supermercado","en":"supermarket","img":"🛒","ex":{"t":"À tarde, fui ao supermercado e comprei pão, queijo e fruta.","d":42}}
+215	{"w":7,"d":43,"pt":"a estação / a rua","en":"station / street","img":"🚉","ex":{"t":"E a estação?","d":43}}
+216	{"w":7,"d":44,"pt":"gosto de ler","en":"I like to read","img":"📖","ex":{"t":"Gosto de ler à noite e adoro viajar.","d":44}}
+217	{"w":7,"d":44,"pt":"adoro viajar","en":"I love to travel","img":"✈️","ex":{"t":"Gosto de ler à noite e adoro viajar.","d":44}}
+218	{"w":7,"d":44,"pt":"detesto acordar cedo","en":"I hate waking up early","img":"🥱","ex":{"t":"Detesto acordar cedo — detesto!","d":44}}
+219	{"w":7,"d":44,"pt":"prefiro ficar em casa","en":"I prefer to stay home","img":"🛋️","ex":{"t":"Hoje prefiro ficar em casa.","d":44}}
+220	{"w":7,"d":44,"pt":"ficar","en":"to stay","ex":{"t":"Vou ficar em casa amanhã.","d":44}}
+221	{"w":7,"d":45,"pt":"sempre","en":"always","ex":{"t":"Nos tempos livres, ouço música — sempre!","d":45}}
+222	{"w":7,"d":45,"pt":"muitas vezes","en":"often","ex":{"t":"Cozinho muitas vezes para os amigos.","d":45}}
+223	{"w":7,"d":45,"pt":"às vezes","en":"sometimes","ex":{"t":"Às vezes, cozinho para os amigos.","d":45}}
+224	{"w":7,"d":45,"pt":"raramente","en":"rarely","ex":{"t":"Raramente vejo televisão, mas vejo muitos filmes.","d":45}}
+225	{"w":7,"d":45,"pt":"nunca","en":"never","img":"🚫","ex":{"t":"E nunca, nunca faço {esporte||desporto} ao domingo.","d":45}}
+226	{"w":7,"d":45,"pt":"ver filmes","en":"to watch films","img":"🎬","ex":{"t":"Adoro ver filmes à noite.","d":45}}
+227	{"w":7,"d":45,"pt":"ouvir música","en":"to listen to music","img":"🎵","ex":{"t":"Gosto de ouvir música de manhã.","d":45}}
+228	{"w":7,"d":45,"pt":"nos tempos livres","en":"in my free time","ex":{"t":"Nos tempos livres, ouço música — sempre!","d":45}}
+229	{"w":7,"d":46,"pt":"está calor / está frio","en":"it's hot / cold","img":"🌡️","ex":{"t":"Hoje está calor!","d":46}}
+230	{"w":7,"d":46,"pt":"está sol / está vento","en":"it's sunny / windy","img":"☀️","ex":{"t":"Hoje o tempo está bom: está sol, mas está um pouco frio.","d":46}}
+231	{"w":7,"d":46,"pt":"está {chovendo||a chover}","en":"it's raining","img":"🌧️","ex":{"t":"Está {chovendo||a chover} — que pena!","d":46}}
+232	{"w":7,"d":46,"pt":"o tempo está bom","en":"the weather is good","img":"🌤️","ex":{"t":"Hoje o tempo está bom: está sol, mas está um pouco frio.","d":46}}
+233	{"w":7,"d":46,"pt":"o verão / o inverno","en":"summer / winter","img":"☀️❄️","ex":{"t":"No verão, está sempre calor na minha cidade.","d":46}}
+234	{"w":7,"d":46,"pt":"que pena!","en":"what a pity!","img":"😔","ex":{"t":"Amanhã vai chover, que pena.","d":46}}
+235	{"w":7,"d":47,"pt":"durante","en":"during / for (time)","ex":{"t":"Todos os dias, estudo português durante vinte e cinco minutos.","d":47}}
+236	{"w":7,"d":47,"pt":"obrigado por ouvir","en":"thanks for listening","img":"🎧","ex":{"t":"Obrigado por ouvir!","d":47}}
+237	{"w":7,"d":47,"pt":"a minha cidade","en":"my city","img":"🏙️","ex":{"t":"No verão, está sempre calor na minha cidade.","d":46}}
+238	{"w":8,"d":51,"pt":"Como é a sua família?","en":"what is your family like?","ex":{"t":"Como é a sua família?","d":51}}
+239	{"w":8,"d":51,"pt":"O que você fez ontem?","en":"what did you do yesterday?","ex":{"t":"O que você fez ontem?","d":51}}
+240	{"w":8,"d":51,"pt":"O que você vai fazer amanhã?","en":"what are you going to do tomorrow?","ex":{"t":"O que você vai fazer amanhã?","d":51}}
+241	{"w":8,"d":52,"pt":"um momento","en":"one moment","img":"⏳","ex":{"t":"Um momento…","d":52}}
+242	{"w":8,"d":52,"pt":"não sei","en":"I don't know","img":"🤷","ex":{"t":"Não sei.","d":52}}
+243	{"w":8,"d":52,"pt":"acho que…","en":"I think that…","img":"🤔","ex":{"t":"Acho que sim!","d":52}}
+244	{"w":8,"d":52,"pt":"claro!","en":"of course!","img":"👌","ex":{"t":"De sobremesa, vamos comer bolo de chocolate, claro.","d":35}}
+245	{"w":9,"d":57,"pt":"agora","en":"now","ex":{"t":"Ela está {trabalhando||a trabalhar} agora.","d":57}}
+246	{"w":9,"d":57,"pt":"neste momento","en":"at this moment","ex":{"t":"Neste momento, {estou trabalhando||estou a trabalhar}.","d":57}}
+247	{"w":9,"d":57,"pt":"{estou trabalhando||estou a trabalhar}","en":"I am working","img":"💼","ex":{"t":"Estou {trabalhando||a trabalhar}… mais ou menos.","d":57}}
+248	{"w":9,"d":57,"pt":"{ela está comendo||ela está a comer}","en":"she is eating","img":"🍽️","ex":{"t":"Ela está {comendo||a comer} agora.","d":57}}
+249	{"w":9,"d":57,"pt":"{o que você está fazendo?||o que estás a fazer?}","en":"what are you doing?","ex":{"t":"{O que você está fazendo?||O que estás a fazer?}","d":57}}
+250	{"w":9,"d":57,"pt":"{estou aprendendo||estou a aprender} português","en":"I am learning Portuguese","img":"📚","ex":{"t":"{Estou aprendendo||Estou a aprender} português.","d":57}}
+251	{"w":9,"d":58,"pt":"estou com fome","en":"I'm hungry","img":"😋","ex":{"t":"Estou com muita fome.","d":58}}
+252	{"w":9,"d":58,"pt":"estou com sede","en":"I'm thirsty","img":"🥤","ex":{"t":"Também estou com sede.","d":58}}
+253	{"w":9,"d":58,"pt":"estou com sono","en":"I'm sleepy","img":"😴","ex":{"t":"Não estou com sono.","d":58}}
+254	{"w":9,"d":58,"pt":"estou com frio / calor","en":"I'm cold / hot","img":"🌡️","ex":{"t":"Você está com frio?","d":58}}
+255	{"w":9,"d":58,"pt":"estou com medo","en":"I'm scared","img":"😨","ex":{"t":"Estou com medo do teste.","d":58}}
+256	{"w":9,"d":58,"pt":"estou com pressa","en":"I'm in a hurry","img":"🏃","ex":{"t":"Estou com pressa…","d":58}}
+257	{"w":9,"d":59,"pt":"a cabeça","en":"head","ex":{"t":"{Estou com dor de cabeça||Dói-me a cabeça}.","d":59}}
+258	{"w":9,"d":59,"pt":"a garganta","en":"throat","ex":{"t":"A cabeça, a garganta, a barriga, as costas.","d":59}}
+259	{"w":9,"d":59,"pt":"a barriga","en":"belly / stomach","ex":{"t":"{Estou com dor de barriga||Dói-me a barriga}.","d":59}}
+260	{"w":9,"d":59,"pt":"as costas","en":"back","ex":{"t":"{Estou com dor nas costas||Doem-me as costas}.","d":59}}
+261	{"w":9,"d":59,"pt":"{estou com dor de cabeça||dói-me a cabeça}","en":"I have a headache","img":"🤕","ex":{"t":"{Estou com dor de cabeça||Dói-me a cabeça}.","d":59}}
+262	{"w":9,"d":59,"pt":"{estou com dor de garganta||dói-me a garganta}","en":"my throat hurts","img":"😷","ex":{"t":"{Estou com dor de garganta||Dói-me a garganta}.","d":59}}
+263	{"w":9,"d":59,"pt":"estou doente","en":"I'm sick","img":"🤒","ex":{"t":"Estou doente.","d":59}}
+264	{"w":9,"d":60,"pt":"preciso de…","en":"I need…","ex":{"t":"Preciso de um remédio.","d":60}}
+265	{"w":9,"d":60,"pt":"o remédio","en":"medicine","img":"💊","ex":{"t":"Preciso de um remédio.","d":60}}
+266	{"w":9,"d":60,"pt":"a febre","en":"fever","img":"🤒","ex":{"t":"Estou com febre.","d":60}}
+267	{"w":9,"d":60,"pt":"Tem alguma coisa para a dor de cabeça?","en":"do you have something for a headache?","ex":{"t":"Tem alguma coisa para a dor de cabeça?","d":60}}
+268	{"w":9,"d":60,"pt":"descansar","en":"to rest","img":"🛌","ex":{"t":"Você precisa de descansar.","d":60}}
+269	{"w":9,"d":60,"pt":"a farmácia","en":"pharmacy","img":"⚕️","ex":{"t":"Onde fica a farmácia?","d":60}}
+270	{"w":9,"d":61,"pt":"ainda","en":"still","ex":{"t":"Ainda estou {aprendendo||a aprender}.","d":61}}
+271	{"w":9,"d":61,"pt":"ainda não","en":"not yet","ex":{"t":"Ainda não comi.","d":61}}
+272	{"w":9,"d":61,"pt":"já","en":"already","ex":{"t":"Ela já foi para casa.","d":61}}
+273	{"w":9,"d":61,"pt":"também","en":"also / too","ex":{"t":"Também estou com fome.","d":61}}
+274	{"w":9,"d":61,"pt":"também não","en":"neither / not either","ex":{"t":"Eu também não.","d":61}}
+275	{"w":9,"d":61,"pt":"Já comeu?","en":"have you eaten already?","ex":{"t":"Já comeu?","d":61}}
+276	{"w":10,"d":64,"pt":"a camisa","en":"shirt","img":"👕","ex":{"t":"A camisa azul tem dez anos.","d":64}}
+277	{"w":10,"d":64,"pt":"as calças","en":"trousers / pants","img":"👖","ex":{"t":"As calças são verdes.","d":64}}
+278	{"w":10,"d":64,"pt":"o casaco","en":"coat / jacket","img":"🧥","ex":{"t":"Estou {usando||a usar} um casaco azul.","d":64}}
+279	{"w":10,"d":64,"pt":"os sapatos","en":"shoes","img":"👟","ex":{"t":"Os sapatos novos são brancos.","d":64}}
+280	{"w":10,"d":64,"pt":"vermelho / azul / verde / amarelo","en":"red / blue / green / yellow","img":"🌈","ex":{"t":"Gosto do vermelho, do azul, do verde e do amarelo.","d":64}}
+281	{"w":10,"d":64,"pt":"preto / branco","en":"black / white","ex":{"t":"O casaco é preto e a camisa é branca.","d":64}}
+282	{"w":10,"d":64,"pt":"usar","en":"to wear","img":"🧥","ex":{"t":"Estou {usando||a usar} um casaco azul.","d":64}}
+283	{"w":10,"d":65,"pt":"mais barato (do) que","en":"cheaper than","img":"💸","ex":{"t":"A camisa é mais barata (do) que o casaco.","d":65}}
+284	{"w":10,"d":65,"pt":"mais caro (do) que","en":"more expensive than","img":"💰","ex":{"t":"O casaco é mais caro (do) que a camisa.","d":65}}
+285	{"w":10,"d":65,"pt":"tão bonito {quanto||como}","en":"as pretty as","ex":{"t":"A camisa é tão bonita {quanto||como} o vestido.","d":65}}
+286	{"w":10,"d":65,"pt":"melhor / pior","en":"better / worse","ex":{"t":"Hoje é melhor (do) que ontem.","d":65}}
+287	{"w":10,"d":65,"pt":"maior / menor","en":"bigger / smaller","img":"📏","ex":{"t":"A minha casa é menor (do) que a sua casa.","d":65}}
+288	{"w":10,"d":65,"pt":"Qual é melhor?","en":"which one is better?","ex":{"t":"Qual é melhor?","d":65}}
+289	{"w":10,"d":66,"pt":"o mais bonito","en":"the prettiest","img":"🌟","ex":{"t":"Este casaco é o mais bonito da loja.","d":66}}
+290	{"w":10,"d":66,"pt":"o melhor / o pior","en":"the best / the worst","ex":{"t":"É o melhor café da cidade.","d":66}}
+291	{"w":10,"d":66,"pt":"o maior do mundo","en":"the biggest in the world","ex":{"t":"É a maior cidade do mundo.","d":66}}
+292	{"w":10,"d":66,"pt":"a cidade mais bonita","en":"the prettiest city","ex":{"t":"Na minha opinião, é a cidade mais bonita.","d":66}}
+293	{"w":10,"d":66,"pt":"na minha opinião","en":"in my opinion","ex":{"t":"Na minha opinião, é a cidade mais bonita.","d":66}}
+294	{"w":10,"d":66,"pt":"favorito / favorita","en":"favorite","img":"⭐","ex":{"t":"É o meu café favorito.","d":66}}
+295	{"w":10,"d":67,"pt":"Posso experimentar?","en":"can I try it on?","ex":{"t":"Posso experimentar o casaco?","d":67}}
+296	{"w":10,"d":67,"pt":"o tamanho","en":"size","img":"📏","ex":{"t":"Tem num tamanho maior?","d":67}}
+297	{"w":10,"d":67,"pt":"Tem em tamanho M?","en":"do you have it in size M?","ex":{"t":"Tem em tamanho M?","d":67}}
+298	{"w":10,"d":67,"pt":"Fica bem","en":"it fits / looks good","img":"👍","ex":{"t":"Fica bem — vou levar!","d":67}}
+299	{"w":10,"d":67,"pt":"fica pequeno / grande","en":"it's too small / big","ex":{"t":"Fica pequeno.","d":67}}
+300	{"w":10,"d":67,"pt":"Vou levar","en":"I'll take it","img":"🛍️","ex":{"t":"Fica bem — vou levar!","d":67}}
+301	{"w":10,"d":68,"pt":"este / esta","en":"this (near me)","ex":{"t":"Gosto desta camisa.","d":68}}
+302	{"w":10,"d":68,"pt":"esse / essa","en":"that (near you)","ex":{"t":"Prefiro essa, a branca.","d":68}}
+303	{"w":10,"d":68,"pt":"aquele / aquela","en":"that one over there","ex":{"t":"Prefiro aquele azul.","d":68}}
+304	{"w":10,"d":68,"pt":"Prefiro aquele","en":"I prefer that one","ex":{"t":"Prefiro aquele azul.","d":68}}
+305	{"w":10,"d":68,"pt":"O que é isso?","en":"what is that?","ex":{"t":"O que é isso?","d":68}}
+306	{"w":10,"d":68,"pt":"Quero este, por favor","en":"I want this one, please","img":"👉","ex":{"t":"Quero este, por favor.","d":68}}
+307	{"w":11,"d":71,"pt":"era","en":"was / used to be","ex":{"t":"Quando eu era criança…","d":71}}
+308	{"w":11,"d":71,"pt":"tinha","en":"had / used to have","ex":{"t":"Tinha um cão.","d":71}}
+309	{"w":11,"d":71,"pt":"estava","en":"was (state/place)","ex":{"t":"Estava sempre cansado / cansada.","d":71}}
+310	{"w":11,"d":71,"pt":"quando eu era criança","en":"when I was a child","ex":{"t":"Quando eu era criança…","d":71}}
+311	{"w":11,"d":71,"pt":"antigamente","en":"in the old days","ex":{"t":"Antigamente, tudo era mais barato!","d":71}}
+312	{"w":11,"d":71,"pt":"naquela época","en":"at that time","ex":{"t":"Naquela época, o jardim era o meu mundo.","d":71}}
+313	{"w":11,"d":72,"pt":"morava","en":"used to live","ex":{"t":"Morava numa cidade pequena.","d":72}}
+314	{"w":11,"d":72,"pt":"falava","en":"used to speak","ex":{"t":"Antigamente, falava só inglês.","d":72}}
+315	{"w":11,"d":72,"pt":"brincava","en":"used to play (as a kid)","img":"🧸","ex":{"t":"Brincava no jardim.","d":72}}
+316	{"w":11,"d":72,"pt":"comia","en":"used to eat","img":"🍫","ex":{"t":"Ela comia muito chocolate.","d":72}}
+317	{"w":11,"d":72,"pt":"dormia","en":"used to sleep","img":"😴","ex":{"t":"Dormia dez horas!","d":72}}
+318	{"w":11,"d":73,"pt":"uma vez","en":"once / one time","ex":{"t":"Uma vez, encontrei um gato.","d":73}}
+319	{"w":11,"d":73,"pt":"de repente","en":"suddenly","ex":{"t":"De repente, o gato abriu a porta!","d":73}}
+320	{"w":11,"d":73,"pt":"o telefone tocou","en":"the phone rang","img":"☎️","ex":{"t":"Estava em casa quando o telefone tocou.","d":73}}
+321	{"w":11,"d":73,"pt":"aconteceu","en":"it happened","ex":{"t":"O que aconteceu?","d":73}}
+322	{"w":11,"d":73,"pt":"enquanto","en":"while","ex":{"t":"Enquanto eu trabalhava, ela dormia.","d":73}}
+323	{"w":11,"d":74,"pt":"a infância","en":"childhood","ex":{"t":"Como era a sua infância?","d":74}}
+324	{"w":11,"d":74,"pt":"brincar","en":"to play (as a kid)","img":"🧸","ex":{"t":"Quando era criança, gostava de brincar na rua.","d":74}}
+325	{"w":11,"d":74,"pt":"o brinquedo","en":"toy","img":"🧸","ex":{"t":"Tinha muitos brinquedos.","d":74}}
+326	{"w":11,"d":74,"pt":"a escola","en":"school","img":"🏫","ex":{"t":"A escola era perto da minha casa.","d":74}}
+327	{"w":11,"d":74,"pt":"o melhor amigo / a melhor amiga","en":"best friend","img":"🤝","ex":{"t":"O meu melhor amigo era engraçado.","d":74}}
+328	{"w":11,"d":74,"pt":"gostava de…","en":"used to like…","ex":{"t":"Quando era criança, gostava de brincar na rua.","d":74}}
+329	{"w":11,"d":75,"pt":"havia","en":"there was / were","ex":{"t":"Havia um café pequeno na minha rua.","d":75}}
+330	{"w":11,"d":75,"pt":"era uma vez","en":"once upon a time","img":"📖","ex":{"t":"Era uma vez um rei.","d":75}}
+331	{"w":11,"d":75,"pt":"um dia…","en":"one day…","ex":{"t":"Um dia, encontrou um gato.","d":75}}
+332	{"w":11,"d":75,"pt":"o rei / a rainha","en":"king / queen","img":"👑","ex":{"t":"Era uma vez uma rainha.","d":75}}
+333	{"w":11,"d":75,"pt":"a floresta","en":"forest","img":"🌲","ex":{"t":"Ele tinha uma casa grande perto da floresta.","d":75}}
+334	{"w":11,"d":75,"pt":"feliz para sempre","en":"happily ever after","ex":{"t":"E foram felizes para sempre!","d":75}}
+335	{"w":12,"d":78,"pt":"{eu te amo||amo-te}","en":"I love you","img":"❤️","ex":{"t":"{Eu te amo||Amo-te}.","d":78}}
+336	{"w":12,"d":78,"pt":"{eu o conheço / eu a conheço||conheço-o / conheço-a}","en":"I know him / her","ex":{"t":"{Eu o conheço||Conheço-o}, sim!","d":78}}
+337	{"w":12,"d":78,"pt":"{ela me viu||ela viu-me}","en":"she saw me","ex":{"t":"{Ela me viu ontem||Ela viu-me ontem}.","d":78}}
+338	{"w":12,"d":78,"pt":"{eu te ajudo||ajudo-te}","en":"I('ll) help you","img":"🤝","ex":{"t":"{Eu te ajudo||Ajudo-te}, não se preocupe!","d":78}}
+339	{"w":12,"d":78,"pt":"{você me entende?||entendes-me?}","en":"do you understand me?","ex":{"t":"{Você me entende?||Entendes-me?}","d":78}}
+340	{"w":12,"d":78,"pt":"Não te vejo","en":"I don't see you","ex":{"t":"Não te vejo.","d":78}}
+341	{"w":12,"d":79,"pt":"{ela me deu…||ela deu-me…}","en":"she gave me…","img":"🎁","ex":{"t":"{Ela me deu um presente||Ela deu-me um presente}.","d":79}}
+342	{"w":12,"d":79,"pt":"dar","en":"to give (dei, deu, deram in the past)","ex":{"t":"Dei o livro para ela.","d":79}}
+343	{"w":12,"d":79,"pt":"para mim","en":"for / to me","ex":{"t":"Isto é para mim?","d":79}}
+344	{"w":12,"d":79,"pt":"para você / para ti","en":"for / to you","ex":{"t":"Comprei um café para você.","d":79}}
+345	{"w":12,"d":79,"pt":"para ele / para ela","en":"for / to him / her","ex":{"t":"Dei o livro para ela.","d":79}}
+346	{"w":12,"d":79,"pt":"um presente","en":"a gift","img":"🎁","ex":{"t":"{Ela me deu um presente||Ela deu-me um presente}.","d":79}}
+347	{"w":12,"d":80,"pt":"conhecer","en":"to know (people, places)","ex":{"t":"Conhece o Porto?","d":80}}
+348	{"w":12,"d":80,"pt":"saber","en":"to know (facts, skills)","ex":{"t":"Sabe que horas são?","d":80}}
+349	{"w":12,"d":80,"pt":"Sei cozinhar","en":"I know how to cook","img":"👨‍🍳","ex":{"t":"Sei fazer um bolo.","d":80}}
+350	{"w":12,"d":80,"pt":"Não sei onde…","en":"I don't know where…","ex":{"t":"Não sei onde fica a estação.","d":80}}
+351	{"w":12,"d":80,"pt":"Você conhece…?","en":"do you know (person/place)…?","ex":{"t":"Você conhece a nova padaria?","d":80}}
+352	{"w":12,"d":80,"pt":"Sei que…","en":"I know that…","ex":{"t":"Sei que o pão é excelente.","d":80}}
+353	{"w":12,"d":81,"pt":"{Alô?||Estou?}","en":"hello? (answering the phone)","img":"☎️","ex":{"t":"{Alô?||Estou?}","d":81}}
+354	{"w":12,"d":81,"pt":"Quem fala?","en":"who's speaking?","ex":{"t":"Quem fala?","d":81}}
+355	{"w":12,"d":81,"pt":"Posso falar com…?","en":"may I speak with…?","ex":{"t":"Posso falar com o Pedro?","d":81}}
+356	{"w":12,"d":81,"pt":"ligar para…","en":"to call…","img":"📞","ex":{"t":"Ligo mais tarde.","d":81}}
+357	{"w":12,"d":81,"pt":"deixar {um recado||uma mensagem}","en":"to leave a message","ex":{"t":"Quer deixar {um recado||uma mensagem}?","d":81}}
+358	{"w":12,"d":81,"pt":"Ela não está","en":"she's not in / not here","ex":{"t":"Ela não está.","d":81}}
+359	{"w":12,"d":82,"pt":"anotar","en":"to write down / note","img":"✍️","ex":{"t":"Um momento, vou anotar.","d":82}}
+360	{"w":12,"d":82,"pt":"o número de telefone","en":"phone number","ex":{"t":"Pode repetir o número de telefone?","d":82}}
+361	{"w":12,"d":82,"pt":"Pode repetir o número?","en":"can you repeat the number?","ex":{"t":"Pode repetir o número, por favor?","d":82}}
+362	{"w":12,"d":82,"pt":"combinar","en":"to arrange / agree on","ex":{"t":"Vamos combinar um dia.","d":82}}
+363	{"w":12,"d":82,"pt":"Combinado!","en":"deal! / agreed!","img":"🤝","ex":{"t":"Combinado! Sábado às oito.","d":82}}
+364	{"w":12,"d":82,"pt":"desligar","en":"to hang up","ex":{"t":"Desculpe, tenho {que||de} desligar — estou com pressa!","d":82}}
+365	{"w":13,"d":85,"pt":"Quer ir…?","en":"do you want to go…?","ex":{"t":"Quer ir ao cinema no sábado?","d":85}}
+366	{"w":13,"d":85,"pt":"Vamos…?","en":"shall we…?","ex":{"t":"Vamos almoçar no domingo?","d":85}}
+367	{"w":13,"d":85,"pt":"Claro! / Boa ideia!","en":"of course! / good idea!","img":"👍","ex":{"t":"Claro! Boa ideia!","d":85}}
+368	{"w":13,"d":85,"pt":"Não posso…","en":"I can't…","ex":{"t":"Não posso, tenho {que||de} trabalhar.","d":85}}
+369	{"w":13,"d":85,"pt":"Fica para a próxima?","en":"rain check? (lit.: stays for the next one)","ex":{"t":"Fica para a próxima?","d":85}}
+370	{"w":13,"d":85,"pt":"o convite","en":"invitation","img":"💌","ex":{"t":"Obrigado! Que convite bom!","d":85}}
+371	{"w":13,"d":86,"pt":"tenho {que||de} trabalhar","en":"I have to work","ex":{"t":"Tenho {que||de} trabalhar amanhã.","d":86}}
+372	{"w":13,"d":86,"pt":"ela tem {que||de} estudar","en":"she has to study","ex":{"t":"Ela tem {que||de} estudar hoje.","d":86}}
+373	{"w":13,"d":86,"pt":"tive {que||de} ficar em casa","en":"I had to stay home","ex":{"t":"Ontem tive {que||de} ficar em casa.","d":86}}
+374	{"w":13,"d":86,"pt":"acordar cedo","en":"to wake up early","img":"⏰","ex":{"t":"Temos {que||de} acordar cedo.","d":86}}
+375	{"w":13,"d":86,"pt":"a reunião","en":"meeting","img":"📅","ex":{"t":"Ela tem uma reunião — está ocupada.","d":86}}
+376	{"w":13,"d":86,"pt":"ocupado / ocupada","en":"busy","img":"⏳","ex":{"t":"Ela tem uma reunião — está ocupada.","d":86}}
+377	{"w":13,"d":87,"pt":"se","en":"if","ex":{"t":"Se chover, ficamos em casa.","d":87}}
+378	{"w":13,"d":87,"pt":"se chover","en":"if it rains","img":"🌧️","ex":{"t":"Se chover, ficamos em casa.","d":87}}
+379	{"w":13,"d":87,"pt":"se estiver sol","en":"if it's sunny","img":"☀️","ex":{"t":"Se estiver sol, vamos ao parque.","d":87}}
+380	{"w":13,"d":87,"pt":"se você quiser","en":"if you want (frozen chunk)","ex":{"t":"Se você quiser, podemos ir de {ônibus||autocarro}.","d":87}}
+381	{"w":13,"d":87,"pt":"ficamos em casa","en":"we stay home","img":"🏠","ex":{"t":"Se chover, ficamos em casa.","d":87}}
+382	{"w":13,"d":87,"pt":"o plano B","en":"plan B","ex":{"t":"Plano B: almoço na minha casa.","d":87}}
+383	{"w":13,"d":88,"pt":"será","en":"it will be","ex":{"t":"Será que vai chover?","d":88}}
+384	{"w":13,"d":88,"pt":"Será que…?","en":"I wonder if…?","ex":{"t":"Será que vai chover?","d":88}}
+385	{"w":13,"d":88,"pt":"falarei / falaremos","en":"I / we will speak","ex":{"t":"Um dia, falaremos português perfeitamente.","d":88}}
+386	{"w":13,"d":88,"pt":"terá","en":"will have","ex":{"t":"Ela terá uma boa surpresa.","d":88}}
+387	{"w":13,"d":88,"pt":"o futuro","en":"the future","img":"🔮","ex":{"t":"O que será o futuro?","d":88}}
+388	{"w":13,"d":88,"pt":"ela vem","en":"she comes / is coming","ex":{"t":"Será que ela vem à festa?","d":88}}
+389	{"w":13,"d":89,"pt":"marcar","en":"to book / schedule","img":"📅","ex":{"t":"Vamos marcar para domingo à uma.","d":89}}
+390	{"w":13,"d":89,"pt":"Você está livre…?","en":"are you free…?","ex":{"t":"Você está livre no domingo?","d":89}}
+391	{"w":13,"d":89,"pt":"estou ocupado / ocupada","en":"I'm busy","ex":{"t":"No sábado estou ocupado/a, mas no domingo estou livre.","d":89}}
+392	{"w":13,"d":89,"pt":"o fim de semana","en":"weekend","img":"📆","ex":{"t":"Vamos marcar o fim de semana.","d":89}}
+393	{"w":13,"d":89,"pt":"Que tal…?","en":"how about…?","ex":{"t":"Que tal um almoço à uma?","d":89}}
+394	{"w":13,"d":89,"pt":"às oito em ponto","en":"at eight sharp","img":"🕗","ex":{"t":"Às oito em ponto.","d":89}}
+395	{"w":14,"d":92,"pt":"Podia repetir?","en":"could you repeat?","ex":{"t":"Podia repetir, por favor?","d":92}}
+396	{"w":14,"d":92,"pt":"Podia {me ajudar||ajudar-me}?","en":"could you help me?","ex":{"t":"Podia {me ajudar||ajudar-me}?","d":92}}
+397	{"w":14,"d":92,"pt":"Queria pedir uma coisa","en":"I'd like to ask for something","ex":{"t":"Queria pedir uma coisa…","d":92}}
+398	{"w":14,"d":92,"pt":"Podia trazer a conta?","en":"could you bring the bill?","img":"🧾","ex":{"t":"Podia trazer a conta, por favor?","d":92}}
+399	{"w":14,"d":92,"pt":"Sem problema!","en":"no problem!","img":"👌","ex":{"t":"Sem problema!","d":92}}
+400	{"w":14,"d":92,"pt":"Com certeza!","en":"certainly!","ex":{"t":"Com certeza!","d":92}}
+401	{"w":14,"d":93,"pt":"Fale mais devagar!","en":"speak more slowly!","ex":{"t":"Fale mais devagar!","d":93}}
+402	{"w":14,"d":93,"pt":"Coma!","en":"eat!","img":"🍽️","ex":{"t":"Coma bem.","d":93}}
+403	{"w":14,"d":93,"pt":"Abra a janela","en":"open the window","img":"🪟","ex":{"t":"Abra a janela, por favor.","d":93}}
+404	{"w":14,"d":93,"pt":"Entre!","en":"come in!","img":"🚪","ex":{"t":"Entre!","d":93}}
+405	{"w":14,"d":93,"pt":"Espere um momento","en":"wait a moment","img":"✋","ex":{"t":"Espere um momento, por favor.","d":93}}
+406	{"w":14,"d":93,"pt":"Não se preocupe","en":"don't worry","ex":{"t":"Não se preocupe!","d":93}}
+407	{"w":14,"d":94,"pt":"você {deveria||devia}…","en":"you should…","ex":{"t":"Você {deveria||devia} descansar mais.","d":94}}
+408	{"w":14,"d":94,"pt":"eu {deveria||devia}…","en":"I should…","ex":{"t":"Eu {deveria||devia} beber menos café.","d":94}}
+409	{"w":14,"d":94,"pt":"{Por que você não…?||Porque não…?}","en":"why don't you…?","ex":{"t":"{Por que você não dorme um pouco?||Porque não dormes um pouco?}","d":94}}
+410	{"w":14,"d":94,"pt":"descansar mais","en":"to rest more","img":"🛌","ex":{"t":"Você {deveria||devia} descansar mais.","d":94}}
+411	{"w":14,"d":94,"pt":"Coitado! / Coitada!","en":"poor thing!","img":"😔","ex":{"t":"Coitada! Você {deveria||devia} descansar.","d":94}}
+412	{"w":14,"d":95,"pt":"corte","en":"cut (imperative)","img":"🔪","ex":{"t":"Corte a cebola!","d":95}}
+413	{"w":14,"d":95,"pt":"misture","en":"mix","img":"🥣","ex":{"t":"Misture tudo.","d":95}}
+414	{"w":14,"d":95,"pt":"adicione","en":"add","img":"➕","ex":{"t":"Adicione alho e azeite.","d":95}}
+415	{"w":14,"d":95,"pt":"cozinhe","en":"cook","img":"🍳","ex":{"t":"Cozinhe durante vinte minutos.","d":95}}
+416	{"w":14,"d":95,"pt":"a cebola / o alho","en":"onion / garlic","img":"🧅","ex":{"t":"Corte a cebola e adicione o alho.","d":95}}
+417	{"w":14,"d":95,"pt":"o azeite / o sal","en":"olive oil / salt","img":"🧂","ex":{"t":"Adicione azeite e sal.","d":95}}
+418	{"w":14,"d":96,"pt":"vire à esquerda / à direita","en":"turn left / right","img":"↔️","ex":{"t":"Vire à direita no banco.","d":96}}
+419	{"w":14,"d":96,"pt":"siga em frente","en":"go straight ahead","img":"⬆️","ex":{"t":"Siga em frente até à praça.","d":96}}
+420	{"w":14,"d":96,"pt":"atravesse a rua","en":"cross the street","img":"🚸","ex":{"t":"Atravesse a rua e pare.","d":96}}
+421	{"w":14,"d":96,"pt":"continue até…","en":"keep going until…","ex":{"t":"Continue até ao fim da rua.","d":96}}
+422	{"w":14,"d":96,"pt":"pare","en":"stop","img":"🛑","ex":{"t":"Atravesse a rua e pare.","d":96}}
+423	{"w":14,"d":96,"pt":"pronto!","en":"done! / there you go!","ex":{"t":"Siga em frente, vire à esquerda, e pronto!","d":96}}
+424	{"w":15,"d":99,"pt":"por isso","en":"that's why / so","ex":{"t":"Estava cansado/a, por isso dormi cedo.","d":99}}
+425	{"w":15,"d":99,"pt":"antes de + verb","en":"before doing","ex":{"t":"Antes de dormir, leio um pouco.","d":99}}
+426	{"w":15,"d":99,"pt":"depois de + verb","en":"after doing","ex":{"t":"Depois de jantar, saímos.","d":99}}
+427	{"w":15,"d":99,"pt":"então","en":"so / then","ex":{"t":"Então olhei para o {celular||telemóvel}: sábado.","d":99}}
+428	{"w":15,"d":100,"pt":"alegre / triste","en":"cheerful / sad","ex":{"t":"Quando chove, fico triste… mas depois bebo café!","d":100}}
+429	{"w":15,"d":100,"pt":"nervoso / nervosa","en":"nervous","img":"😬","ex":{"t":"Não fique nervoso/a!","d":100}}
+430	{"w":15,"d":100,"pt":"preocupado / preocupada","en":"worried","img":"😟","ex":{"t":"Estava preocupado/a, mas agora estou calmo/a.","d":100}}
+431	{"w":15,"d":100,"pt":"surpreso / surpresa","en":"surprised","img":"😲","ex":{"t":"Ela ficou surpresa quando viu o presente.","d":100}}
+432	{"w":15,"d":100,"pt":"orgulhoso / orgulhosa","en":"proud","img":"😊","ex":{"t":"Estou orgulhoso/a — é o dia cem!","d":100}}
+433	{"w":15,"d":100,"pt":"fiquei feliz","en":"I got / became happy","img":"😄","ex":{"t":"Fiquei feliz quando vi a nota.","d":100}}
+434	{"w":15,"d":101,"pt":"Acho que sim / que não","en":"I think so / I don't think so","ex":{"t":"Acho que sim! Acho que não!","d":101}}
+435	{"w":15,"d":101,"pt":"Concordo","en":"I agree","img":"👍","ex":{"t":"Concordo!","d":101}}
+436	{"w":15,"d":101,"pt":"Não concordo","en":"I disagree","img":"👎","ex":{"t":"Não concordo, porque o verão é melhor.","d":101}}
+437	{"w":15,"d":101,"pt":"Tem razão","en":"you're right","ex":{"t":"Tem razão!","d":101}}
+438	{"w":15,"d":101,"pt":"a minha opinião","en":"my opinion","ex":{"t":"Na minha opinião, o outono é o melhor.","d":101}}
+439	{"w":15,"d":102,"pt":"era de noite","en":"it was nighttime","img":"🌙","ex":{"t":"Era uma noite fria de novembro.","d":102}}
+440	{"w":15,"d":102,"pt":"chovia","en":"it was raining (imperfect)","img":"🌧️","ex":{"t":"Estava frio e chovia.","d":102}}
+441	{"w":15,"d":102,"pt":"ouvi um barulho","en":"I heard a noise","img":"👂","ex":{"t":"De repente, ouvi um barulho!","d":102}}
+442	{"w":15,"d":102,"pt":"a porta","en":"door","img":"🚪","ex":{"t":"Fiquei com medo, mas abri a porta.","d":102}}
+443	{"w":15,"d":102,"pt":"Fiquei com medo!","en":"I got scared!","img":"😱","ex":{"t":"Fiquei com medo, mas abri a porta.","d":102}}
+444	{"w":15,"d":103,"pt":"{Sabe||Sabes} o que aconteceu?","en":"you know what happened?","ex":{"t":"{Sabe||Sabes} o que aconteceu ontem?","d":103}}
+445	{"w":15,"d":103,"pt":"Não vai acreditar!","en":"you won't believe it!","img":"😱","ex":{"t":"Não vai acreditar!","d":103}}
+446	{"w":15,"d":103,"pt":"Conta! / Conta tudo!","en":"tell me! / tell me everything!","ex":{"t":"Conta tudo!","d":103}}
+447	{"w":15,"d":103,"pt":"A sério?","en":"really? / seriously?","ex":{"t":"A sério?! E depois?","d":103}}
+448	{"w":15,"d":103,"pt":"E depois?","en":"and then?","ex":{"t":"A sério?! E depois?","d":103}}
+449	{"w":16,"d":106,"pt":"rever","en":"to review","img":"🔁","ex":{"t":"{Estou revendo||Estou a rever} tudo e estou com sono!","d":106}}
+450	{"w":16,"d":106,"pt":"o ponto fraco","en":"weak point","ex":{"t":"Vou treinar os meus pontos fracos.","d":106}}
+451	{"w":16,"d":106,"pt":"treinar","en":"to train / practice","img":"💪","ex":{"t":"Vou treinar os meus pontos fracos.","d":106}}
+452	{"w":16,"d":106,"pt":"a apresentação","en":"presentation / talk","img":"🎤","ex":{"t":"Vou fazer a apresentação final.","d":106}}
+453	{"w":16,"d":106,"pt":"o objetivo","en":"goal","img":"🎯","ex":{"t":"O meu objetivo é falar melhor.","d":106}}
+454	{"w":16,"d":106,"pt":"quase lá","en":"almost there","ex":{"t":"Quase lá!","d":106}}
+455	{"w":16,"d":107,"pt":"o bairro","en":"neighbourhood","img":"🏘️","ex":{"t":"O meu bairro é tranquilo.","d":107}}
+456	{"w":16,"d":107,"pt":"a praça","en":"square","ex":{"t":"Há uma praça com cafés e um rio perto.","d":107}}
+457	{"w":16,"d":107,"pt":"o prédio","en":"building","img":"🏢","ex":{"t":"É o maior prédio do mundo.","d":107}}
+458	{"w":16,"d":107,"pt":"o rio","en":"river","img":"🏞️","ex":{"t":"Aos domingos, ando sempre perto do rio.","d":107}}
+459	{"w":16,"d":107,"pt":"barulhento / tranquilo","en":"noisy / calm","ex":{"t":"A minha cidade é grande, mas o meu bairro é tranquilo.","d":107}}
+460	{"w":16,"d":107,"pt":"Vale a pena visitar","en":"it's worth visiting","ex":{"t":"Acho que vale a pena visitar.","d":107}}
+461	{"w":16,"d":108,"pt":"o colega / a colega","en":"colleague","img":"🧑‍🤝‍🧑","ex":{"t":"Gosto dos meus colegas.","d":108}}
+462	{"w":16,"d":108,"pt":"o chefe / a chefe","en":"boss","img":"🧑‍💼","ex":{"t":"O meu chefe é simpático.","d":108}}
+463	{"w":16,"d":108,"pt":"o projeto","en":"project","img":"📋","ex":{"t":"No próximo ano, quero um projeto novo.","d":108}}
+464	{"w":16,"d":108,"pt":"ganhar","en":"to earn","img":"💰","ex":{"t":"Hoje ganho mais do que antes.","d":108}}
+465	{"w":16,"d":108,"pt":"mudar de emprego","en":"to change jobs","ex":{"t":"Quero mudar de emprego.","d":108}}
+466	{"w":16,"d":109,"pt":"a minha vida","en":"my life","ex":{"t":"Esta é a minha vida.","d":109}}
+467	{"w":16,"d":109,"pt":"o capítulo","en":"chapter","ex":{"t":"A minha história tem quatro capítulos.","d":109}}
+468	{"w":16,"d":109,"pt":"resumir","en":"to summarize","ex":{"t":"Vou resumir a minha semana.","d":109}}
+469	{"w":16,"d":109,"pt":"em resumo","en":"in short","ex":{"t":"Em resumo: a minha vida é boa.","d":109}}
+470	{"w":16,"d":109,"pt":"o sonho","en":"dream","img":"💭","ex":{"t":"O meu sonho é viajar.","d":109}}
+471	{"w":16,"d":109,"pt":"daqui a um ano","en":"a year from now","ex":{"t":"Daqui a um ano, quero falar melhor.","d":109}}
+472	{"w":16,"d":110,"pt":"o ensaio","en":"rehearsal","ex":{"t":"Última pergunta do ensaio.","d":110}}
+473	{"w":16,"d":110,"pt":"decorar","en":"to memorize","ex":{"t":"Não preciso de decorar tudo.","d":110}}
+474	{"w":16,"d":110,"pt":"a pergunta difícil","en":"tough question","ex":{"t":"Esta é uma pergunta difícil.","d":110}}
+475	{"w":16,"d":110,"pt":"respirar","en":"to breathe","img":"🫁","ex":{"t":"Respire e continue.","d":110}}
+476	{"w":16,"d":110,"pt":"Não importa!","en":"doesn't matter!","ex":{"t":"Não importa!","d":110}}
+477	{"w":16,"d":110,"pt":"mais uma vez","en":"one more time","ex":{"t":"Mais uma vez — do início!","d":110}}
+478	{"w":16,"d":111,"pt":"a conversa","en":"conversation","img":"💬","ex":{"t":"A conversa começa agora.","d":111}}
+479	{"w":16,"d":111,"pt":"durante quinze minutos","en":"for fifteen minutes","ex":{"t":"Consegui! Falei durante quinze minutos!","d":111}}
+480	{"w":16,"d":111,"pt":"sem medo","en":"without fear","ex":{"t":"Fale sem medo!","d":111}}
+481	{"w":16,"d":111,"pt":"conseguir","en":"to manage / succeed","ex":{"t":"Vou conseguir!","d":111}}
+482	{"w":16,"d":111,"pt":"Consegui!","en":"I did it!","img":"🎉","ex":{"t":"Consegui! Falei quinze minutos!","d":111}}
+483	{"w":16,"d":111,"pt":"o nível B1","en":"level B1 (the next one)","ex":{"t":"Estou pronto para o nível B1.","d":111}}

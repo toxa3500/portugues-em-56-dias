@@ -1,4 +1,4 @@
-// Writing journal: Portuguese — 56 micro-prompts (one per course day) + weekly checking prompt.
+// Writing journal: Portuguese — 112 micro-prompts (one per course day) + weekly checking prompt.
 // prompts[i] = [prompt, model answer] for day i+1; length defines the journal's day count.
 window.STUDY_CONTENT = window.STUDY_CONTENT || {};
 window.STUDY_CONTENT.journal = {
@@ -71,8 +71,72 @@ window.STUDY_CONTENT.journal = {
    ["Write the 5 rescue phrases from memory — no peeking.","Mais devagar, por favor. Pode repetir? Como se diz…? Não {entendo||percebo}. Um momento…"],
    ["Write 3 sentences you WANT to say in the conversation.","Estudo português há oito semanas. Adoro a língua. Quero visitar o seu país!"],
    ["Game day: after the conversation, write 3 lines about how it went — in Portuguese.","Hoje falei português com uma pessoa! Foi difícil, mas foi real. Estou muito feliz."],
-   ["Graduation: write a 5-line letter to your future B1 self.","Olá! Hoje é o dia cinquenta e seis. Falo um pouco de português. Você fala muito mais. Continua — funciona! Um abraço do passado."]
+   ["Graduation: write a 5-line letter to your future B1 self.","Olá! Hoje é o dia cinquenta e seis. Falo um pouco de português. Você fala muito mais. Continua — funciona! Um abraço do passado."],
+   // WEEK 9
+   ["Write 2 things you're doing right now, using the present continuous.","{Estou escrevendo||Estou a escrever} no meu diário e estou {bebendo||a beber} um chá."],
+   ["Write 3 true estar com sentences about how you feel right now.","Estou com fome. Estou com um pouco de sono. Não estou com frio."],
+   ["Write 2 lines: something that hurts today, and how you're coping.","{Estou com dor de cabeça||Dói-me a cabeça} hoje. Não estou doente, só estou cansado/a."],
+   ["Write a 3-line pharmacy exchange: what you need, then the price.","— Preciso de um remédio para a dor de cabeça.\n— Temos, sim. Duas vezes por dia.\n— Quanto custa?"],
+   ["Write 3 lines using ainda, já and também — all true for you today.","Já tomei café. Ainda não almocei. Estou com fome também!"],
+   ["Write 3 lines mixing this week's tools: something happening now, an estar com feeling, and an ache.","Estou {trabalhando||a trabalhar} agora e estou com sono. {Estou com dor de cabeça||Dói-me a cabeça}, mas ainda não tomei um remédio."],
+   ["Test day: write a 5-line ‘bad day’ diary entry mixing the present continuous, an estar com feeling, an ache, and one já/ainda line.","Estou doente hoje. {Estou com dor de cabeça||Dói-me a cabeça} e estou com frio. Neste momento, estou {bebendo||a beber} um chá quente na cama. Já falei com o meu chefe — não vou trabalhar hoje. Ainda estou cansado/a, mas o chá já ajuda."],
+   // WEEK 10
+   ["Write 2 lines naming 3 clothing items you own, each with its color.","Tenho uma camisa azul e um casaco preto. Hoje estou {usando||a usar} sapatos brancos."],
+   ["Write 3 comparisons about real things in your life, using mais/menos (do) que.","O café é mais barato (do) que o restaurante. A minha casa é menor (do) que a casa dos meus pais. Hoje é melhor (do) que ontem."],
+   ["Write your top superlative opinion: the best or worst thing in your city, using de.","Na minha opinião, o Café Central tem o melhor bolo da cidade. E o pior café do mundo!"],
+   ["Write a 3-line fitting-room moment: ask to try something on, the wrong size, then the fix.","— Posso experimentar este casaco?\n— Claro, que tamanho?\n— Fica pequeno… tem em G?"],
+   ["Write 3 lines pointing at things at different distances: este, esse, aquele.","Prefiro esta camisa. Essa branca é bonita também. Mas aquele casaco ali é o mais caro da loja."],
+   ["Write 2 lines comparing this test to last week's, with a comparative and a superlative.","Este teste foi mais fácil (do) que o teste oito. Na minha opinião, foi o melhor de todos!"],
+   ["Test day: write a 6-line shopping-quest diary — three items compared, one tried on, and your final opinion.","Precisava de uma camisa nova. Na loja, havia três: uma azul, uma branca e uma verde. A verde era mais barata (do) que a branca e mais bonita (do) que a azul. Posso experimentar esta, perguntei. Ficou perfeita! Na minha opinião, foi a melhor camisa da loja."],
+   // WEEK 11
+   ["Write 3 sentences about your childhood using era, tinha and estava.","Quando eu era criança, tinha um cão. A nossa casa era pequena. Eu estava sempre feliz."],
+   ["Write 3 sentences about what you used to do, with -ava/-ia verbs.","Antigamente, eu morava numa cidade pequena. Brincava na rua todos os dias. Dormia dez horas!"],
+   ["Write one scene-plus-event sentence: what you were doing when something happened.","Estava em casa, {lendo||a ler}, quando o telefone tocou."],
+   ["Write 3 lines about your childhood: where you lived, your best friend, one thing you liked.","Quando era criança, morava perto da escola. O meu melhor amigo chamava-se Tomek. Gostava de brincar na rua."],
+   ["Write the opening 3 lines of a tiny fairy tale: era uma vez, havia, and one um dia event.","Era uma vez um gato que morava perto de uma floresta. Ele tinha uma casa pequena e estava sempre feliz. Um dia, encontrou um cão."],
+   ["Write one imperfeito line and one perfeito line about this week of studying.","Esta semana, eu não sabia nada sobre o imperfeito. Ontem, finalmente, {entendi||percebi} tudo."],
+   ["Test day: write a 6-line childhood memory — scene in the imperfeito, one event in the perfeito, and how it made you feel.","Quando eu era criança, o verão era enorme. Morava numa rua pequena onde {brincávamos||brincávamos} todos os dias. A minha avó fazia bolo aos domingos. Um dia, encontrei uma foto antiga dela com um cão igual ao meu. {Entendi||Percebi} uma coisa bonita naquele momento: as histórias da família são círculos."],
+   // WEEK 12
+   ["Write 3 lines using me, te and o/a, about real people you know.","{Eu a conheço||Conheço-a} bem. Ela {me viu||viu-me} ontem no mercado. {Eu te ajudo||Ajudo-te} sempre!"],
+   ["Write 2 lines about a gift: who gave what to whom, using para + person.","A minha mãe deu um livro para mim. Comprei um bolo para ela."],
+   ["Write 2 lines: one with conhecer, one with saber, about the same place.","Conheço a nova padaria da minha rua. Sei que o pão lá é excelente."],
+   ["Write a 3-line phone call opening: answer, ask who's speaking, state your business.","— {Alô?||Estou?}\n— Quem fala?\n— É o Mark. Posso falar com a Rita?"],
+   ["Write a 4-line phone call: ask for someone, hear they're out, leave a message with one detail.","— Posso falar com a Rita?\n— Ela não está. Quer deixar {um recado||uma mensagem}?\n— Sim: o jantar é às oito, não às sete.\n— Anotado!"],
+   ["Write 2 lines using a direct-object pronoun and the verb conhecer, about this week's material.","{Eu os conheço||Conheço-os} bem, os pronomes da semana passada. Mas ainda preciso de estudar mais!"],
+   ["Test day: write a 6-line phone-call story — an unexpected call at night, who it was, and how the night ended.","Ontem à noite, o telefone tocou. {Alô?||Estou?} Era a vizinha: o meu gato estava na cozinha dela! Não sabia o que dizer — não a conhecia ainda. Corri até lá. {Eu a conheço||Conheço-a} agora, e o gato tem uma vida secreta. Uma noite estranha, mas boa."],
+   // WEEK 13
+   ["Write a 3-line invitation exchange: invite, decline politely with a reason, counter-offer.","— Quer ir ao cinema no sábado?\n— Não posso, tenho {que||de} trabalhar. Fica para a próxima?\n— Vamos almoçar no domingo, então?"],
+   ["Write your real tomorrow in 3 obligations, using ter {que||de}.","Amanhã tenho {que||de} acordar cedo. Tenho {que||de} trabalhar até tarde. E tenho {que||de} cozinhar o jantar!"],
+   ["Write 2 weekend plan-B sentences with se.","Se estiver sol no sábado, vamos ao parque. Se chover, ficamos em casa e vemos um filme."],
+   ["Write one ‘Será que…?’ wondering about your week, plus your confident vou-answer.","Será que vai chover no fim de semana? Não sei — mas vou ao parque de qualquer maneira!"],
+   ["Write a 3-line plan negotiation: are you free, suggest a time, seal it.","— Você está livre no domingo?\n— Estou! Que tal um almoço à uma?\n— Vamos marcar. Combinado!"],
+   ["Write one invitation and one se-condition about celebrating this test.","Quer celebrar o fim do teste doze? Se correr bem, vamos tomar um café!"],
+   ["Test day: write a 6-line invitation story — two people who couldn't come, one who could, and a weather plan B.","Convidei o Pedro para um café, mas ele tinha {que||de} trabalhar. Convidei a Marta, mas ela estava doente. Finalmente, o Pedro ligou: você está livre no sábado? Se estiver sol, vamos ao parque; se chover, vamos a um café novo. Combinado! No sábado, choveu — não importa. Foi a melhor tarde do mês."],
+   // WEEK 14
+   ["Write 2 very polite requests using podia.","Podia repetir, por favor? Podia {me ajudar||ajudar-me}?"],
+   ["Write 3 imperative orders you'd give a guest in your home.","Entre! Coma alguma coisa. Não se preocupe com nada!"],
+   ["Write an advice sandwich for a tired friend: sympathize, devia, suggest with que tal.","Coitado! Você {deveria||devia} descansar. Que tal um chá?"],
+   ["Write your simplest recipe in 3 imperative steps.","Corte a cebola. Adicione o azeite e o sal. Cozinhe durante vinte minutos e prove!"],
+   ["Write 3-step directions from your home to a nearby place, in the imperative.","Siga em frente até à praça. Vire à esquerda no banco. Pronto!"],
+   ["Write 2 imperative orders to calm your future self before an exam.","Respire! Não se preocupe com a perfeição."],
+   ["Test day: write a 6-line ‘grandma's recipe’ story — a request for the recipe, three imperative steps, and the secret discovered.","— Avó, como se faz a sua sopa?\n— Corte a cebola sem pressa — falava ela. — Depois adicione o azeite e o alho.\nAnos depois, tentei fazer a sopa. Cortei, adicionei, cozinhei… mas faltava alguma coisa.\n— Você {devia||deveria} adicionar o segredo — riu a minha mãe. — O segredo é tempo!\nCozinhei mais devagar, e finalmente… o cheiro da cozinha da minha avó."],
+   // WEEK 15
+   ["Write 2 sentences joined with porque and por isso, using real reasons from your day.","Fiquei em casa porque estava cansado/a. Estava com sono, por isso dormi cedo."],
+   ["Day 100! Write 3 lines: how you felt on day 1, your first small win, and how you feel today.","No dia um, eu estava nervoso/a. No dia sete, fiquei surpreso/a: {entendi||percebi} tudo! Hoje estou orgulhoso/a — dia cem!"],
+   ["Write your opinion machine: acho que + porque, about anything true.","Acho que o outono é a melhor estação porque não é frio nem quente."],
+   ["Write the full weave in 4 lines: scene in the imperfeito, event in the perfeito, then a feeling with ficar.","Estava sozinho/a em casa, {bebendo||a beber} um chá, quando ouvi um barulho na cozinha. Fiquei com medo! Abri a porta devagar — era só o gato da vizinha."],
+   ["Write a mini-anecdote with a hype opener and an ‘e depois?’ beat.","{Sabe||Sabes} o que aconteceu ontem? Não vai acreditar! Ouvi uma música no mercado e todo o mercado parou para escutar."],
+   ["Write one honest opinion about this course so far, with porque.","Acho que este curso é excelente porque pratico todos os dias e já {entendo||percebo} muito mais."],
+   ["Test day: write a 6-line blackout story — set the scene, one sudden event, a feeling, and a final opinion with porque.","Era uma sexta-feira à noite e eu estava cansado/a. Enquanto jantava, de repente, faltou a luz. Fiquei nervoso/a, mas encontrei uma vela. Quando abri a porta, todos os vizinhos estavam no corredor, com velas também! Foi a melhor festa do ano. Acho que uma cidade precisa de um apagão às vezes, porque é preciso escuro para ver os vizinhos."],
+   // WEEK 16
+   ["Write one strong example sentence for two different A2 tools you've learned, then name your weakest topic.","Estou {aprendendo||a aprender} muito. Quando era criança, morava perto do mar. O meu ponto mais fraco: os pronomes!"],
+   ["Write 4 lines describing your neighbourhood: size, what's there, a habit, and how it used to be.","O meu bairro é tranquilo. Há uma praça pequena e dois cafés. Aos sábados, tomo café lá. Antigamente, havia um mercado na praça."],
+   ["Write 4 lines about your work or studies: what you do, one like, one dislike with porque, and a future plan.","Trabalho como {engenheiro||engenheira} num escritório. Gosto dos colegas, mas detesto reuniões longas, porque prefiro trabalhar sozinho/a. No próximo ano, quero um projeto novo."],
+   ["Write chapter 2 of your graduation talk: 3 imperfect lines about your childhood.","Quando eu era criança, morava numa cidade pequena. Gostava de brincar na rua com os amigos. Não tinha {celular||telemóvel}, mas estava sempre feliz."],
+   ["Write your answer to a mock-interview question: qual é melhor, X ou Y, e por quê?","Qual é melhor, o café ou o chá? Na minha opinião, o café é melhor, porque adoro café de manhã!"],
+   ["Game day: after your 15-minute conversation, write 3 lines about how it went and how you ficou.","Hoje falei português durante quinze minutos! Foi difícil às vezes, mas consegui. Fiquei muito orgulhoso/a."],
+   ["Graduation: write a 6-line letter to your future B1 self, closing the whole 112-day journey.","Olá! Hoje é o dia cento e doze — o último do A2. Já falo do passado, dou conselhos e conto histórias inteiras. Quando eu era criança, não sabia dizer nada — e hoje sei tanto! Você, no B1, vai ler livros de verdade e ver séries sem medo. Continua — sempre funcionou. Um abraço grande do passado, e obrigado por continuar todos os dias."]
   ],
   check: 'You are my Portuguese writing coach ({Brazilian||European} Portuguese, A1, following the 56-day course). Below are my journal entries for this week (day numbers included). For each: 1) correct it minimally, keeping MY sentence, not rewriting it; 2) explain each fix in a few words; 3) mark anything that was already perfect with a ✓. End with the ONE grammar pattern I should review, and one slightly upgraded (still A1) version of my best sentence.\n\nMY ENTRIES:\n[PASTE YOUR WEEK\u2019S ENTRIES HERE]',
-  weekTitles: ["Sounds & first words","Polite survival kit","Ser & estar","Verbs in the present","Questions, no\u2019s & food","The past","Getting around & opinions","The conversation"]
+  weekTitles: ["Sounds & first words","Polite survival kit","Ser & estar","Verbs in the present","Questions, no\u2019s & food","The past","Getting around & opinions","The conversation","Right now & feelings","Compare everything","The imperfect","Pronouns & phone calls","Plans, invitations & if","Advice & the imperative","Longer stories, real opinions","The B1 gate"]
 };

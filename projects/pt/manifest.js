@@ -17,6 +17,11 @@ window.STUDY_MANIFESTS['pt'] = {
   variantHint:'Pick one — the lessons, dialogues, and listening texts below adapt automatically (word choice and forms differ slightly). Defaulting to Brazilian until you choose.',
   ttsLang:'pt',
 
+  /* v4 audio overlay — the private, gitignored projects/pt/audio/index.js of real Matilda
+     clips. STUDY.boot loads it silently-optional (API.md §9.3): absent/failed ⇒ device voice,
+     exactly as before. Present ⇒ a play button whose text has a minted clip speaks Matilda. */
+  audioIndex:'audio/index.js',
+
   /* course levels — the book engine loads every level file and gates locked ones */
   levels:[
     { id:'a1', file:'content/course-a1.js', label:'A1 · days 1–56' },
@@ -45,7 +50,7 @@ window.STUDY_MANIFESTS['pt'] = {
     course:    { tag:'book',
                  tile:{icon:'📘', title:'The Course Book — A1 + A2 study packs', desc:'every lesson, exercise, test, and listening text — type-in checking, device audio, search'} },
     flashcards:{ file:'content/flashcards.js', tag:'flashcards',
-                 tile:{icon:'🃏', title:'Flashcards', desc:'all 245 course words with voice, hints, and real example dialogues — spaced repetition'} },
+                 tile:{icon:'🃏', title:'Flashcards', desc:'all 484 course words (A1 + A2) with voice, hints, and real example dialogues — spaced repetition'} },
     journal:   { file:'content/journal.js', tag:'journal',
                  tile:{icon:'✏️', title:'Writing journal', desc:'one micro-prompt per day, written right in the app — bundle a week for Claude to check'} },
     listening: { file:'content/listening.js', tag:'listening',

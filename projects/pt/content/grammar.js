@@ -1,8 +1,8 @@
-// Grammar compendium content: Portuguese — 16 printable sections (verbatim HTML).
+// Grammar compendium content: Portuguese — A1 + A2 printable sections (verbatim HTML).
 // The engine injects `html` into the two-column layout; keep <section>/<table> structure.
 window.STUDY_CONTENT = window.STUDY_CONTENT || {};
 window.STUDY_CONTENT.grammar = {
-  eyebrow: 'Companion to «Português em 56 Dias» · everything from weeks 1–8 on one page',
+  eyebrow: 'Companion to «Português em 56 Dias» · the whole ladder, A1 + A2, on one page',
   h1em: 'the glance-at-it page',
   sub: 'Both variants shown side by side as 🇧🇷 / 🇵🇹. Print it, fold it, keep it next to your coffee during week-8 conversations.',
   html: `
@@ -192,6 +192,183 @@ window.STUDY_CONTENT.grammar = {
     <tr><td>it's raining</td><td>está chovendo</td><td>está a chover</td></tr>
   </table>
   <p class="flagline"><b>you:</b> 🇧🇷 uses você everywhere; 🇵🇹 uses tu with friends (tu falas) and o senhor/a senhora formally — você is understood everywhere. Both variants understand each other completely; pick one, stay consistent, smile at the other.</p>
+</section>
+
+
+<section class="lvl-divider">
+  <h2>— A2 · weeks 9–16 —</h2>
+</section>
+
+<section>
+  <h2>17 · Right now — the present continuous</h2>
+  <table>
+    <tr><th></th><th>🇧🇷 Brazil</th><th>🇵🇹 Portugal</th></tr>
+    <tr><td>formula</td><td>estar + gerúndio (-ando/-endo/-indo)</td><td>estar a + infinitivo</td></tr>
+    <tr><td>I am speaking</td><td>estou falando</td><td>estou a falar</td></tr>
+    <tr><td>she is eating</td><td>ela está comendo</td><td>ela está a comer</td></tr>
+    <tr><td>we are learning</td><td>estamos aprendendo</td><td>estamos a aprender</td></tr>
+  </table>
+  <p class="flagline">Use it only for NOW — agora, neste momento. Habits still take the plain present: Trabalho todos os dias (not the continuous) — that sentence never changes tense just because it's happening today too.</p>
+</section>
+
+<section>
+  <h2>18 · Estar com — the feelings machine</h2>
+  <table>
+    <tr><th>estar com + noun</th><th>meaning</th></tr>
+    <tr><td>fome</td><td>hungry</td></tr>
+    <tr><td>sede</td><td>thirsty</td></tr>
+    <tr><td>sono</td><td>sleepy</td></tr>
+    <tr><td>frio / calor</td><td>cold / hot</td></tr>
+    <tr><td>medo</td><td>scared</td></tr>
+    <tr><td>pressa</td><td>in a hurry</td></tr>
+  </table>
+  <h3>Ouch — describing pain</h3>
+  <table>
+    <tr><th>English</th><th>🇧🇷 Brazil</th><th>🇵🇹 Portugal</th></tr>
+    <tr><td>I have a headache</td><td>estou com dor de cabeça</td><td>dói-me a cabeça</td></tr>
+    <tr><td>my throat hurts</td><td>estou com dor de garganta</td><td>dói-me a garganta</td></tr>
+    <tr><td>my back hurts (plural!)</td><td>estou com dor nas costas</td><td>doem-me as costas</td></tr>
+  </table>
+  <p class="flagline">Body core: a cabeça, a garganta, a barriga, as costas. At the pharmacy: Preciso de um remédio · Tem alguma coisa para a dor de…? Negate and intensify like any noun: Não estou com fome · Estou com muito sono.</p>
+</section>
+
+<section>
+  <h2>19 · Comparing everything — mais, menos, o mais</h2>
+  <table>
+    <tr><th></th><th>form</th><th>example</th></tr>
+    <tr><td>more … than</td><td>mais … (do) que</td><td>mais caro (do) que</td></tr>
+    <tr><td>less … than</td><td>menos … (do) que</td><td>menos barato (do) que</td></tr>
+    <tr><td>as … as</td><td>tão … quanto 🇧🇷 / tão … como 🇵🇹</td><td>tão bonito quanto / tão bonito como</td></tr>
+    <tr><td>the most …</td><td>o/a mais + adjective (+ de)</td><td>o mais bonito da loja</td></tr>
+  </table>
+  <h3>Four irregulars</h3>
+  <table>
+    <tr><th></th><th>comparative</th><th>superlative</th></tr>
+    <tr><td>good</td><td>melhor</td><td>o melhor</td></tr>
+    <tr><td>bad</td><td>pior</td><td>o pior</td></tr>
+    <tr><td>big</td><td>maior</td><td>o maior</td></tr>
+    <tr><td>small</td><td>menor</td><td>o menor</td></tr>
+  </table>
+  <p class="flagline">Add de for "in/of": o melhor café da cidade · a cidade mais bonita do mundo. In fast speech the "do" of "(do) que" often drops — both forms are correct, so don't sweat it.</p>
+</section>
+
+<section>
+  <h2>20 · This, that, that over there</h2>
+  <table>
+    <tr><th></th><th>masc.</th><th>fem.</th><th>distance</th></tr>
+    <tr><td>this</td><td>este</td><td>esta</td><td>near me</td></tr>
+    <tr><td>that</td><td>esse</td><td>essa</td><td>near you</td></tr>
+    <tr><td>that (over there)</td><td>aquele</td><td>aquela</td><td>far from both</td></tr>
+  </table>
+  <p>Alone, they mean "this one / that one": Prefiro aquele. Quero este, por favor. They agree in number too: estes sapatos, aquelas calças.</p>
+  <p class="flagline">Neuter forms, for ideas rather than nouns: isto, isso, aquilo — O que é isso?</p>
+</section>
+
+<section>
+  <h2>21 · How things were — the imperfeito</h2>
+  <table>
+    <tr><th></th><th>ser → era</th><th>ter → tinha</th><th>estar → estava</th></tr>
+    <tr><td>eu / você / ele</td><td>era</td><td>tinha</td><td>estava</td></tr>
+  </table>
+  <h3>Regular imperfeito</h3>
+  <table>
+    <tr><th></th><th>-AR falar</th><th>-ER comer</th><th>-IR viver</th></tr>
+    <tr><td>eu/você/ele</td><td>falava</td><td>comia</td><td>vivia</td></tr>
+    <tr><td>nós</td><td>falávamos</td><td>comíamos</td><td>vivíamos</td></tr>
+  </table>
+  <p>Meaning: background, description, "used to" — never a one-time event. Quando era criança, tinha um cão e brincava na rua todos os dias.</p>
+  <div class="note">eu and você/ele share the SAME form throughout the imperfeito (era, tinha, falava, comia) — context, not the verb ending, tells you who.</div>
+</section>
+
+<section>
+  <h2>22 · Two pasts, one story — imperfeito vs perfeito</h2>
+  <p><b>Imperfeito</b> = the scenery and habits (was, used to, background): Estava em casa, chovia, eu era feliz.</p>
+  <p><b>Perfeito</b> = the events (happened once, done): O telefone tocou. Abri a porta. Um dia, encontrei um gato.</p>
+  <table>
+    <tr><th>if you can add…</th><th>use</th></tr>
+    <tr><td>todos os dias / sempre / antigamente</td><td>imperfeito</td></tr>
+    <tr><td>ontem / uma vez / de repente</td><td>perfeito</td></tr>
+  </table>
+  <p>The classic weave: scenery in imperfeito + event in perfeito — <b>Estava</b> em casa quando o telefone <b>tocou</b>.</p>
+  <div class="note">Fairy-tale recipe: era uma vez + who (era) + what they had (tinha) + the scene (havia/estava) → then ONE event in perfeito: um dia, … → feliz para sempre.</div>
+</section>
+
+<section>
+  <h2>23 · Me, te, o, a — object pronouns</h2>
+  <table>
+    <tr><th></th><th>direct (me/you/him/her/it)</th><th>indirect (to me/you/him…)</th></tr>
+    <tr><td>me</td><td>me</td><td>me</td></tr>
+    <tr><td>you (informal)</td><td>te</td><td>te</td></tr>
+    <tr><td>him / her / it</td><td>o / a</td><td>lhe</td></tr>
+    <tr><td>us</td><td>nos</td><td>nos</td></tr>
+    <tr><td>them</td><td>os / as</td><td>lhes</td></tr>
+  </table>
+  <h3>Where does it go?</h3>
+  <table>
+    <tr><th>English</th><th>🇧🇷 Brazil (before the verb)</th><th>🇵🇹 Portugal (after, hyphenated)</th></tr>
+    <tr><td>I love you</td><td>eu te amo</td><td>amo-te</td></tr>
+    <tr><td>I know him</td><td>eu o conheço</td><td>conheço-o</td></tr>
+    <tr><td>she saw me</td><td>ela me viu</td><td>ela viu-me</td></tr>
+    <tr><td>she gave me…</td><td>ela me deu…</td><td>ela deu-me…</td></tr>
+  </table>
+  <p class="flagline">Escape hatches, always legal at A2: repeat the noun (Conheço o João) or use para + person (Dei o livro para ela · Isto é para mim?). One rule both variants share: after não, the pronoun moves before the verb — Não te vejo, Não te entendo.</p>
+</section>
+
+<section>
+  <h2>24 · Two ways to know — conhecer vs saber</h2>
+  <table>
+    <tr><th></th><th>use for</th><th>example</th></tr>
+    <tr><td>conhecer</td><td>people, places — be acquainted</td><td>Conheço o João · Conheço Lisboa</td></tr>
+    <tr><td>saber</td><td>facts, skills</td><td>Sei o número · Sei cozinhar</td></tr>
+  </table>
+  <p>The classic pair: Você <b>conhece</b> a Ana? / Você <b>sabe</b> onde a Ana mora?</p>
+  <p class="flagline"><b>saber + verb</b> = know how to: Sei fazer um bolo, mas mal! Both are irregular in eu: eu conheço, eu sei.</p>
+</section>
+
+<section>
+  <h2>25 · The future — vou falar, será, falarei</h2>
+  <table>
+    <tr><th></th><th>form</th><th>example</th></tr>
+    <tr><td>speaking future (your everyday tool)</td><td>ir + infinitivo</td><td>Vou falar · Vamos viajar</td></tr>
+    <tr><td>futuro simples (recognize it, don't sweat producing it)</td><td>infinitivo + -ei/-á/-emos/-ão</td><td>falarei, será, teremos, irão</td></tr>
+  </table>
+  <p><b>Será que…?</b> = I wonder if…?: Será que vai chover? Será que ela vem?</p>
+  <p class="flagline">Keep speaking with vou/vamos at A2 — just recognize será, terá, falaremos when natives use them: amanhã será um dia bom = amanhã vai ser um dia bom, same meaning, fancier outfit.</p>
+</section>
+
+<section>
+  <h2>26 · Orders, requests & advice — the imperative kit</h2>
+  <table>
+    <tr><th></th><th>-AR falar</th><th>-ER comer</th><th>-IR abrir</th></tr>
+    <tr><td>imperative (você)</td><td>fale</td><td>coma</td><td>abra</td></tr>
+    <tr><td>negative</td><td>não fale</td><td>não coma</td><td>não abra</td></tr>
+  </table>
+  <h3>Politer than an order</h3>
+  <table>
+    <tr><th></th><th>meaning</th><th>example</th></tr>
+    <tr><td>Podia + verb?</td><td>could you…?</td><td>Podia repetir, por favor?</td></tr>
+    <tr><td>Queria + verb</td><td>I'd like to…</td><td>Queria pedir uma coisa…</td></tr>
+    <tr><td>Você deveria 🇧🇷 / devia 🇵🇹 + verb</td><td>you should…</td><td>Você devia descansar mais</td></tr>
+  </table>
+  <p class="flagline">Stack the softeners for armor-plated politeness: Desculpe, podia falar mais devagar, por favor? Recipes and directions live in pure imperative — corte, misture, vire à esquerda, siga em frente, pronto!</p>
+</section>
+
+<section>
+  <h2>27 · The A2 leap — what changed</h2>
+  <p>A1 gave you the present and one past (fui, fiz, tive, estive). A2 gave you TIME in full: a second past for scenery and habits, the machinery to weave both into real stories, and the tools to shape the future.</p>
+  <table>
+    <tr><th>A1 could</th><th>A2 adds</th></tr>
+    <tr><td>say what happens / happened once</td><td>say what's happening NOW (estar a + infinitivo / estar + -ndo) and what used to happen (imperfeito)</td></tr>
+    <tr><td>name basic feelings (estou cansado)</td><td>estar com fome/sono/dor — and survive a pharmacy visit</td></tr>
+    <tr><td>say things are cheap/expensive</td><td>compare and rank them (mais…do que, o melhor, o maior)</td></tr>
+    <tr><td>point at "this"</td><td>point at exactly the right distance (este/esse/aquele)</td></tr>
+    <tr><td>talk about people in the third person</td><td>drop them into the sentence as pronouns (te amo/amo-te, o conheço/conheço-o)</td></tr>
+    <tr><td>ask "do you know X?"</td><td>choose the right verb for it (conhecer vs saber)</td></tr>
+    <tr><td>invite with "quer"</td><td>negotiate a full plan: invite, decline, ter que, se-conditions, marcar, Combinado!</td></tr>
+    <tr><td>ask politely (por favor)</td><td>request, instruct and advise (podia, o imperativo, devia)</td></tr>
+    <tr><td>describe with adjectives</td><td>connect it into flowing stories with feelings and opinions (porque, enquanto, por isso, ficar + adj, acho que)</td></tr>
+  </table>
+  <p class="flagline">One hundred and twelve days, two pasts, one future, and a fifteen-minute conversation behind you — B1 is next, and it's mostly more of this, spoken longer and read for real.</p>
 </section>
 
 `
